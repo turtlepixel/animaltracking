@@ -1,0 +1,99 @@
+import type { Rarity } from './rarity';
+
+export type SpeciesCategory = 'sea' | 'land' | 'air';
+
+export interface Species {
+  id: string;
+  common_name: string;
+  scientific_name: string | null;
+  category: SpeciesCategory;
+  iucn_status: string | null;
+  habitat: string | null;
+  diet: string | null;
+  range_description: string | null;
+  threats: { name: string; severity: number }[];
+  fun_facts: string[];
+  hero_image: string | null;
+  range_map_image: string | null;
+  conservation_notes: string | null;
+}
+
+export interface Animal {
+  id: string;
+  species_id: string;
+  name: string;
+  rarity: Rarity;
+  tagged_place: string | null;
+  tagged_on: string | null;
+  tracker_type: string | null;
+  status: string;
+  hero_image: string | null;
+  card_art: string | null;
+  total_km: number;
+  total_days: number;
+  last_known_at: string | null;
+  species?: Species | null;
+}
+
+export interface Adoption {
+  id: string;
+  animal_id: string;
+  source: string;
+  rarity_revealed: Rarity | null;
+  dedication: string | null;
+  certificate_url: string | null;
+  adopted_at: string;
+  animal?: (Animal & { species?: Species | null }) | null;
+}
+
+export interface Product {
+  id: string;
+  type: string;
+  title: string;
+  unlock_species_id: string | null;
+  unlock_category: SpeciesCategory | null;
+  price_cents: number;
+  currency: string;
+  variants: string[];
+  description: string | null;
+  images: string[];
+  conservation_cents: number;
+}
+
+export interface JourneyPoint {
+  t: number; // epoch ms
+  lat: number;
+  lng: number;
+  km: number;
+}
+
+export interface JourneyMilestone {
+  day: number;
+  t: number;
+  title: string;
+  description: string | null;
+  place: string | null;
+  km: number;
+}
+
+export interface Journey {
+  animal_id: string;
+  total_raw: number;
+  stride: number;
+  points: JourneyPoint[];
+  milestones: JourneyMilestone[];
+}
+
+export interface RevealResult {
+  adoption_id: string;
+  animal: {
+    id: string;
+    name: string;
+    rarity: Rarity;
+    species_id: string;
+    total_km: number;
+    total_days: number;
+    tagged_place: string | null;
+    hero_image: string | null;
+  };
+}

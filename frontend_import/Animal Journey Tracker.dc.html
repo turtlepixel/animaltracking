@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E2D1;font-family:Nunito,system-ui,sans-serif}
+a{color:#3F6B44}a:hover{color:#24422C}
+@keyframes ww-pulse{0%{transform:scale(.5);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+.dv-turn{padding:40px 44px 32px;border-bottom:1px solid rgba(0,0,0,.08);scroll-margin-top:16px}
+.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 20px}
+.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#22301E;color:#fff;border-radius:4px;text-decoration:none}
+.dv-tname{font:600 13px/1.2 Nunito,system-ui,sans-serif;color:#22301E}
+.dv-flow{font:900 12px/1 Nunito,system-ui,sans-serif;letter-spacing:2.5px;text-transform:uppercase;color:#77806B;margin:36px 0 18px}
+.dv-opts{display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start}
+.dv-opt{flex:none;display:flex;flex-direction:column;gap:10px;scroll-margin-top:16px}
+.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(34,48,30,.1);color:#22301E;border-radius:5px;text-decoration:none}
+.dv-olabel{display:flex;align-items:baseline;gap:8px;font:600 11.5px/1.3 Nunito,system-ui,sans-serif;color:rgba(34,48,30,.6)}
+.dv-opt:target .dv-oid{background:#3F6B44;color:#fff}
+</style>
+</helmet>
+
+<section class="dv-turn" id="t1">
+<div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Wanderwild — animal journey tracker · one polished direction, iOS</span></div>
+<div style="max-width:720px;background:#F7F2E7;border:1px solid rgba(34,48,30,0.1);border-radius:12px;padding:16px 20px;font-size:12.5px;line-height:1.6;color:#4A5442">
+<strong style="color:#22301E">Assumptions:</strong> app named “Wanderwild”; hero animal is Lola, a loggerhead sea turtle tagged in Cabo Verde (rare). Earthy greens &amp; sand, Nunito throughout, conservation impact surfaced on profile, shop, cart and account. Photos are placeholders — drop in real imagery. Tweaks: reveal rarity tier, show/hide undiscovered cards.
+</div>
+
+<div class="dv-flow">1 · Welcome &amp; onboarding</div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="1a"><div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a>Welcome</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" hint-size="402px,874px">
+<div data-screen-label="Welcome" style="position:relative;height:100%;display:flex;flex-direction:column;background:linear-gradient(180deg,#14251A 0%,#1E3826 100%);font-family:Nunito,system-ui,sans-serif;overflow:hidden">
+  <div style="position:absolute;inset:0 0 46% 0;background:repeating-linear-gradient(45deg,#1B3122,#1B3122 14px,#22402C 14px,#22402C 28px);display:flex;align-items:center;justify-content:center">
+    <span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#6E8A72">( hero photo: sea turtle underwater )</span>
+  </div>
+  <div style="position:absolute;inset:30% 0 0 0;background:linear-gradient(180deg,rgba(20,37,26,0) 0%,#14251A 42%)"></div>
+  <div style="position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:0 28px 48px;gap:0">
+    <div style="display:flex;align-items:center;gap:9px;margin-bottom:14px">
+      <div style="width:26px;height:26px;border-radius:8px;background:#E8DFC8;display:flex;align-items:center;justify-content:center"><div style="width:10px;height:10px;border-radius:50% 50% 50% 0;background:#3F6B44;transform:rotate(45deg)"></div></div>
+      <div style="font-weight:900;font-size:15px;letter-spacing:3px;color:#E8DFC8">WANDERWILD</div>
+    </div>
+    <div style="font-weight:900;font-size:34px;line-height:1.12;color:#F7F2E7;letter-spacing:-0.5px">Follow a real<br>wild animal.</div>
+    <div style="font-size:15.5px;line-height:1.55;color:#B9C4AD;margin-top:12px;max-width:310px">Every Wanderwild keepsake unlocks a living, satellite-tracked animal. Watch its real journey, collect its card, and fund its protection.</div>
+    <div style="display:flex;gap:6px;margin-top:18px">
+      <div style="width:18px;height:6px;border-radius:999px;background:#E8DFC8"></div>
+      <div style="width:6px;height:6px;border-radius:999px;background:rgba(232,223,200,0.35)"></div>
+      <div style="width:6px;height:6px;border-radius:999px;background:rgba(232,223,200,0.35)"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:26px">
+      <div style="height:56px;border-radius:999px;background:#E8DFC8;color:#22301E;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;font-size:17px">
+        <svg width="18" height="18" viewBox="0 0 18 18"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="none" stroke="#22301E" stroke-width="2"/><rect x="11" y="1" width="6" height="6" rx="1.5" fill="none" stroke="#22301E" stroke-width="2"/><rect x="1" y="11" width="6" height="6" rx="1.5" fill="none" stroke="#22301E" stroke-width="2"/><rect x="11" y="11" width="6" height="6" rx="1.5" fill="#22301E"/></svg>
+        Scan your code
+      </div>
+      <div style="height:56px;border-radius:999px;border:1.5px solid rgba(232,223,200,0.45);color:#E8DFC8;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px">Create account</div>
+      <div style="text-align:center;font-size:14px;color:#9DAB92;margin-top:6px;font-weight:700">I already have an account</div>
+    </div>
+  </div>
+</div>
+</x-import></div>
+
+<div class="dv-opt" id="1b"><div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a>Sign in</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" keyboard="{{ true }}" hint-size="402px,874px">
+<div data-screen-label="Sign in" style="height:100%;display:flex;flex-direction:column;background:#F2EBDC;font-family:Nunito,system-ui,sans-serif;padding:78px 28px 0">
+  <div style="font-weight:900;font-size:30px;color:#22301E;letter-spacing:-0.5px">Welcome back</div>
+  <div style="font-size:14.5px;color:#77806B;margin-top:6px;font-weight:600">Your animals have been on the move.</div>
+  <div style="display:flex;flex-direction:column;gap:12px;margin-top:26px">
+    <div style="height:54px;border-radius:16px;background:#FBF7ED;border:1.5px solid rgba(34,48,30,0.12);display:flex;align-items:center;padding:0 18px;font-size:16px;color:#22301E;font-weight:600">maya@example.com</div>
+    <div style="height:54px;border-radius:16px;background:#FBF7ED;border:1.5px solid #3F6B44;display:flex;align-items:center;justify-content:space-between;padding:0 18px">
+      <div style="display:flex;gap:5px">
+        <div style="width:7px;height:7px;border-radius:50%;background:#22301E"></div><div style="width:7px;height:7px;border-radius:50%;background:#22301E"></div><div style="width:7px;height:7px;border-radius:50%;background:#22301E"></div><div style="width:7px;height:7px;border-radius:50%;background:#22301E"></div><div style="width:2px;height:18px;background:#3F6B44"></div>
+      </div>
+      <span style="font-size:13px;font-weight:700;color:#77806B">Show</span>
+    </div>
+    <div style="height:54px;border-radius:999px;background:#3F6B44;color:#F7F2E7;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16.5px;margin-top:4px">Sign in</div>
+    <div style="text-align:center;font-size:13px;color:#77806B;font-weight:700">Forgot password?</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;margin-top:18px">
+    <div style="flex:1;height:1px;background:rgba(34,48,30,0.15)"></div>
+    <span style="font-size:12px;font-weight:700;color:#9AA08D">OR</span>
+    <div style="flex:1;height:1px;background:rgba(34,48,30,0.15)"></div>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:14px">
+    <div style="flex:1;height:48px;border-radius:999px;background:#22301E;color:#F7F2E7;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px">Continue with Apple</div>
+    <div style="flex:1;height:48px;border-radius:999px;background:#FBF7ED;border:1.5px solid rgba(34,48,30,0.15);color:#22301E;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px">Continue with Google</div>
+  </div>
+</div>
+</x-import></div>
+</div>
+
+<div class="dv-flow">2 · Scan, claim &amp; reveal</div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="1c"><div class="dv-olabel"><a class="dv-oid" href="#1c">1c</a>QR scan</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" hint-size="402px,874px">
+<div data-screen-label="QR scan" style="position:relative;height:100%;display:flex;flex-direction:column;background:#0E1810;font-family:Nunito,system-ui,sans-serif;overflow:hidden">
+  <div style="position:absolute;inset:0;background:repeating-linear-gradient(45deg,#131F15,#131F15 16px,#182818 16px,#182818 32px);display:flex;align-items:flex-end;justify-content:center;padding-bottom:120px">
+    <span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#4E6152">( live camera view )</span>
+  </div>
+  <div style="position:relative;display:flex;align-items:center;justify-content:space-between;padding:74px 20px 0">
+    <div style="width:40px;height:40px;border-radius:999px;background:rgba(247,242,231,0.14);display:flex;align-items:center;justify-content:center;color:#F7F2E7;font-size:16px;font-weight:800">✕</div>
+    <div style="padding:9px 18px;border-radius:999px;background:rgba(247,242,231,0.14);color:#F7F2E7;font-weight:800;font-size:14px">Scan your code</div>
+    <div style="width:40px;height:40px;border-radius:999px;background:rgba(247,242,231,0.14);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:50%;border:2px solid #F7F2E7"></div></div>
+  </div>
+  <div style="position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px">
+    <div style="position:relative;width:250px;height:250px">
+      <div style="position:absolute;top:0;left:0;width:44px;height:44px;border-top:4px solid #E8DFC8;border-left:4px solid #E8DFC8;border-radius:14px 0 0 0"></div>
+      <div style="position:absolute;top:0;right:0;width:44px;height:44px;border-top:4px solid #E8DFC8;border-right:4px solid #E8DFC8;border-radius:0 14px 0 0"></div>
+      <div style="position:absolute;bottom:0;left:0;width:44px;height:44px;border-bottom:4px solid #E8DFC8;border-left:4px solid #E8DFC8;border-radius:0 0 0 14px"></div>
+      <div style="position:absolute;bottom:0;right:0;width:44px;height:44px;border-bottom:4px solid #E8DFC8;border-right:4px solid #E8DFC8;border-radius:0 0 14px 0"></div>
+      <div style="position:absolute;left:16px;right:16px;top:118px;height:2.5px;background:linear-gradient(90deg,rgba(232,223,200,0),#E8DFC8,rgba(232,223,200,0));border-radius:2px"></div>
+    </div>
+    <div style="text-align:center;color:#C9D3BE;font-size:14.5px;font-weight:700;max-width:250px;line-height:1.5">Point at the QR code on your bracelet tag, card or label</div>
+  </div>
+  <div style="position:relative;padding:0 28px 54px;display:flex;flex-direction:column;gap:10px">
+    <div style="height:52px;border-radius:999px;background:rgba(247,242,231,0.14);color:#F7F2E7;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15.5px;backdrop-filter:blur(8px)">Enter code manually</div>
+    <div style="text-align:center;font-size:12.5px;color:#7B8B77;font-weight:600">The code is printed under the QR — 8 characters</div>
+  </div>
+</div>
+</x-import></div>
+
+<div class="dv-opt" id="1d"><div class="dv-olabel"><a class="dv-oid" href="#1d">1d</a>Enter code manually</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" keyboard="{{ true }}" hint-size="402px,874px">
+<div data-screen-label="Enter code" style="height:100%;display:flex;flex-direction:column;background:#F2EBDC;font-family:Nunito,system-ui,sans-serif;padding:78px 28px 0">
+  <div style="font-size:13px;font-weight:800;letter-spacing:2px;color:#77806B">CLAIM YOUR ANIMAL</div>
+  <div style="font-weight:900;font-size:28px;color:#22301E;letter-spacing:-0.5px;margin-top:8px">Enter your code</div>
+  <div style="font-size:14.5px;color:#77806B;margin-top:6px;font-weight:600;line-height:1.5">Find the 8-character code printed under the QR on your product tag.</div>
+  <div style="display:flex;align-items:center;gap:8px;margin-top:26px;justify-content:center">
+    <div style="width:38px;height:50px;border-radius:12px;background:#FBF7ED;border:1.5px solid rgba(34,48,30,0.15);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#22301E">W</div>
+    <div style="width:38px;height:50px;border-radius:12px;background:#FBF7ED;border:1.5px solid rgba(34,48,30,0.15);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#22301E">N</div>
+    <div style="width:38px;height:50px;border-radius:12px;background:#FBF7ED;border:1.5px solid rgba(34,48,30,0.15);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#22301E">D</div>
+    <div style="width:38px;height:50px;border-radius:12px;background:#FBF7ED;border:1.5px solid rgba(34,48,30,0.15);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#22301E">R</div>
+    <div style="width:10px;height:3px;border-radius:2px;background:#B9B29B"></div>
+    <div style="width:38px;height:50px;border-radius:12px;background:#FBF7ED;border:1.5px solid rgba(34,48,30,0.15);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#22301E">8</div>
+    <div style="width:38px;height:50px;border-radius:12px;background:#FBF7ED;border:1.5px solid #3F6B44;display:flex;align-items:center;justify-content:center"><div style="width:2px;height:22px;background:#3F6B44"></div></div>
+    <div style="width:38px;height:50px;border-radius:12px;background:#FBF7ED;border:1.5px solid rgba(34,48,30,0.15)"></div>
+    <div style="width:38px;height:50px;border-radius:12px;background:#FBF7ED;border:1.5px solid rgba(34,48,30,0.15)"></div>
+  </div>
+  <div style="height:54px;border-radius:999px;background:rgba(63,107,68,0.4);color:#F7F2E7;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16.5px;margin-top:26px">Claim my animal</div>
+  <div style="text-align:center;font-size:13px;color:#77806B;font-weight:700;margin-top:14px">Scan the QR instead</div>
+</div>
+</x-import></div>
+
+<div class="dv-opt" id="1e"><div class="dv-olabel"><a class="dv-oid" href="#1e">1e</a>Anticipation / loading</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" hint-size="402px,874px">
+<div data-screen-label="Reveal loading" style="position:relative;height:100%;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,#0E1810 0%,#1B3122 100%);font-family:Nunito,system-ui,sans-serif;overflow:hidden;padding:0 32px">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0">
+    <div style="position:relative;width:220px;height:220px;display:flex;align-items:center;justify-content:center">
+      {{ radarRings }}
+      <div style="position:absolute;width:140px;height:140px;border-radius:50%;border:1px solid rgba(232,223,200,0.18)"></div>
+      <div style="position:absolute;width:200px;height:200px;border-radius:50%;border:1px solid rgba(232,223,200,0.1)"></div>
+      <div style="width:64px;height:64px;border-radius:50%;background:#E8DFC8;display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(232,223,200,0.35)">
+        <div style="width:16px;height:16px;border-radius:50% 50% 50% 0;background:#3F6B44;transform:rotate(45deg)"></div>
+      </div>
+    </div>
+    <div style="font-weight:900;font-size:26px;color:#F7F2E7;text-align:center;margin-top:34px;letter-spacing:-0.4px">Your animal is out there…</div>
+    <div style="font-size:14.5px;color:#9DAB92;text-align:center;margin-top:10px;font-weight:600;line-height:1.55;max-width:280px">Connecting to the satellite tracker and retrieving its recorded journey.</div>
+    <div style="width:220px;height:6px;border-radius:999px;background:rgba(232,223,200,0.15);margin-top:28px;overflow:hidden">
+      <div style="width:72%;height:100%;border-radius:999px;background:linear-gradient(90deg,#3F6B44,#E8DFC8)"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-top:22px;align-items:flex-start">
+      <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#9DAB92"><div style="width:6px;height:6px;border-radius:50%;background:#7FA86A"></div>Code WNDR-8K4T verified</div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#9DAB92"><div style="width:6px;height:6px;border-radius:50%;background:#7FA86A"></div>Tracker found · Atlantic Ocean</div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#E8DFC8"><div style="width:6px;height:6px;border-radius:50%;border:1.5px solid #E8DFC8;background:none"></div>Loading 412 days of movement…</div>
+    </div>
+  </div>
+</div>
+</x-import></div>
+
+<div class="dv-opt" id="1f"><div class="dv-olabel"><a class="dv-oid" href="#1f">1f</a>Reveal ★</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" hint-size="402px,874px">
+<div data-screen-label="Reveal" style="position:relative;height:100%;display:flex;flex-direction:column;align-items:center;background:radial-gradient(circle at 50% 34%,#2E5238 0%,#16281B 55%,#0E1810 100%);font-family:Nunito,system-ui,sans-serif;overflow:hidden">
+  <div style="position:absolute;top:120px;left:48px;width:8px;height:8px;border-radius:2px;background:#D8A94E;transform:rotate(20deg)"></div>
+  <div style="position:absolute;top:180px;right:52px;width:7px;height:7px;border-radius:50%;background:#7FA86A"></div>
+  <div style="position:absolute;top:88px;right:110px;width:6px;height:6px;border-radius:2px;background:#E8DFC8;transform:rotate(40deg)"></div>
+  <div style="position:absolute;top:300px;left:26px;width:6px;height:6px;border-radius:50%;background:#D8A94E"></div>
+  <div style="position:absolute;top:340px;right:30px;width:8px;height:8px;border-radius:2px;background:#7FA86A;transform:rotate(30deg)"></div>
+  <div style="position:absolute;top:520px;left:44px;width:6px;height:6px;border-radius:2px;background:#E8DFC8;transform:rotate(15deg)"></div>
+  <div style="position:absolute;top:560px;right:60px;width:7px;height:7px;border-radius:50%;background:#D8A94E"></div>
+  <div style="position:relative;display:flex;flex-direction:column;align-items:center;flex:1;justify-content:center;padding:70px 28px 40px;width:100%;box-sizing:border-box">
+    <div style="font-size:13px;font-weight:900;letter-spacing:4px;color:#C9D3BE">YOU ADOPTED</div>
+    <div style="width:280px;margin-top:18px;border-radius:24px;background:#FBF7ED;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.45),0 0 0 5px {{ rarityRing }}">
+      <div style="height:210px;background:repeating-linear-gradient(45deg,#DCE4D2,#DCE4D2 12px,#E7EDDD 12px,#E7EDDD 24px);display:flex;align-items:center;justify-content:center;position:relative">
+        <span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C8A72">( Lola — loggerhead photo )</span>
+        <div style="position:absolute;top:12px;left:12px;padding:5px 12px;border-radius:999px;font-weight:900;font-size:10.5px;letter-spacing:1.8px;background:{{ rarityBg }};color:{{ rarityFg }}">{{ rarityLabel }}</div>
+      </div>
+      <div style="padding:18px 20px 20px;text-align:center">
+        <div style="font-weight:900;font-size:28px;color:#22301E;letter-spacing:-0.5px">Lola</div>
+        <div style="font-size:13.5px;font-weight:700;color:#77806B;margin-top:2px">Loggerhead sea turtle · <span style="font-style:italic">Caretta caretta</span></div>
+        <div style="display:flex;justify-content:center;gap:6px;margin-top:14px;flex-wrap:wrap">
+          <div style="padding:6px 11px;border-radius:999px;background:#EFE8D6;font-size:11.5px;font-weight:800;color:#4A5442">8,412 km traveled</div>
+          <div style="padding:6px 11px;border-radius:999px;background:#EFE8D6;font-size:11.5px;font-weight:800;color:#4A5442">412 days tracked</div>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:13.5px;font-weight:700;color:#9DAB92;margin-top:18px;text-align:center">Tagged in Cabo Verde · now crossing the Atlantic</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:22px;width:100%;max-width:300px">
+      <div style="height:54px;border-radius:999px;background:#E8DFC8;color:#22301E;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16.5px">View her journey</div>
+      <div style="display:flex;gap:10px">
+        <div style="flex:1;height:48px;border-radius:999px;border:1.5px solid rgba(232,223,200,0.4);color:#E8DFC8;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px">Add to collection</div>
+        <div style="flex:1;height:48px;border-radius:999px;border:1.5px solid rgba(232,223,200,0.4);color:#E8DFC8;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px">Share</div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-import></div>
+</div>
+
+<div class="dv-flow">3 · The animal — profile, journey, species</div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="1g"><div class="dv-olabel"><a class="dv-oid" href="#1g">1g</a>Animal profile</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" hint-size="402px,874px">
+<div data-screen-label="Animal profile" style="position:relative;height:100%;display:flex;flex-direction:column;background:#F2EBDC;font-family:Nunito,system-ui,sans-serif;overflow:hidden">
+  <div style="position:relative;height:328px;flex:none;background:repeating-linear-gradient(45deg,#1B3122,#1B3122 14px,#22402C 14px,#22402C 28px);display:flex;align-items:center;justify-content:center">
+    <span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#6E8A72">( Lola hero photo )</span>
+    <div style="position:absolute;inset:auto 0 0 0;height:150px;background:linear-gradient(180deg,rgba(20,37,26,0),rgba(14,24,16,0.85))"></div>
+    <div style="position:absolute;top:66px;left:16px;width:40px;height:40px;border-radius:999px;background:rgba(14,24,16,0.5);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center"><svg width="10" height="17" viewBox="0 0 10 17"><path d="M8.5 1.5L2 8.5l6.5 7" stroke="#F7F2E7" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div>
+    <div style="position:absolute;top:66px;right:16px;width:40px;height:40px;border-radius:999px;background:rgba(14,24,16,0.5);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;color:#F7F2E7;font-weight:900;font-size:15px">↗</div>
+    <div style="position:absolute;left:22px;bottom:18px;right:22px">
+      <div style="display:flex;gap:7px;margin-bottom:9px">
+        <div style="padding:5px 12px;border-radius:999px;font-weight:900;font-size:10.5px;letter-spacing:1.8px;background:{{ rarityBg }};color:{{ rarityFg }}">{{ rarityLabel }}</div>
+        <div style="padding:5px 12px;border-radius:999px;font-weight:800;font-size:10.5px;letter-spacing:1px;background:#C06B3E;color:#FBF7ED">VULNERABLE · IUCN</div>
+      </div>
+      <div style="font-weight:900;font-size:36px;color:#F7F2E7;letter-spacing:-0.5px;line-height:1">Lola</div>
+      <div style="font-size:14px;font-weight:700;color:#C9D3BE;margin-top:5px">Loggerhead sea turtle · <span style="font-style:italic">Caretta caretta</span> · Adopted Mar 12, 2026</div>
+    </div>
+  </div>
+  <div style="flex:1;overflow:hidden;padding:16px 20px 0;display:flex;flex-direction:column;gap:12px">
+    <div style="border-radius:20px;background:#123B4C;overflow:hidden;position:relative;height:150px;flex:none">
+      <div style="position:absolute;inset:0;background:linear-gradient(160deg,#155066 0%,#0E3140 100%)"></div>
+      <svg width="100%" height="100%" viewBox="0 0 360 150" style="position:absolute;inset:0" preserveAspectRatio="none"><path d="M40 118 C 110 128, 150 60, 230 52 S 320 58, 322 44" stroke="#E8DFC8" stroke-width="2.5" stroke-dasharray="1 8" fill="none" stroke-linecap="round"/></svg>
+      <div style="position:absolute;left:32px;bottom:24px;width:9px;height:9px;border-radius:50%;border:2.5px solid #E8DFC8"></div>
+      <div style="position:absolute;right:32px;top:34px;width:11px;height:11px;border-radius:50%;background:#F2C14E;box-shadow:0 0 0 5px rgba(242,193,78,0.25)"></div>
+      <div style="position:absolute;left:16px;top:14px;font-weight:900;font-size:14px;color:#F7F2E7">Her journey so far</div>
+      <div style="position:absolute;left:16px;top:34px;font-size:11.5px;font-weight:700;color:#9FC4CE">8,412 km · last signal 2 h ago</div>
+      <div style="position:absolute;right:14px;bottom:12px;padding:8px 16px;border-radius:999px;background:#E8DFC8;color:#123B4C;font-weight:900;font-size:12.5px">Replay journey ▸</div>
+    </div>
+    <div style="display:flex;gap:12px;flex:none">
+      <div style="flex:1;border-radius:18px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.08);padding:14px 16px">
+        <div style="font-size:10.5px;font-weight:900;letter-spacing:1.5px;color:#9AA08D">FUN FACT</div>
+        <div style="font-size:13px;font-weight:700;color:#22301E;line-height:1.45;margin-top:6px">Lola can hold her breath for over 4 hours while resting.</div>
+      </div>
+      <div style="flex:1;border-radius:18px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.08);padding:14px 16px">
+        <div style="font-size:10.5px;font-weight:900;letter-spacing:1.5px;color:#9AA08D">FUN FACT</div>
+        <div style="font-size:13px;font-weight:700;color:#22301E;line-height:1.45;margin-top:6px">She uses Earth's magnetic field like a built-in compass.</div>
+      </div>
+    </div>
+    <div style="border-radius:18px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.08);padding:15px 18px;display:flex;align-items:center;justify-content:space-between;flex:none">
+      <div>
+        <div style="font-weight:900;font-size:14.5px;color:#22301E">About loggerheads</div>
+        <div style="font-size:12px;font-weight:600;color:#77806B;margin-top:2px">Habitat, diet, threats &amp; range</div>
+      </div>
+      <svg width="8" height="14" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" stroke="#9AA08D" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    </div>
+    <div style="border-radius:18px;background:#3F6B44;padding:15px 18px;display:flex;align-items:center;gap:14px;flex:none">
+      <div style="width:38px;height:38px;border-radius:12px;background:rgba(247,242,231,0.15);display:flex;align-items:center;justify-content:center;color:#E8DFC8;font-weight:900;font-size:16px">$5</div>
+      <div style="font-size:12.5px;font-weight:700;color:#DCE4D2;line-height:1.45">of your purchase funds nest patrols in Cabo Verde, where Lola was tagged.</div>
+    </div>
+  </div>
+</div>
+</x-import></div>
+
+<div class="dv-opt" id="1h"><div class="dv-olabel"><a class="dv-oid" href="#1h">1h</a>Journey map — replay</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" hint-size="402px,874px">
+<div data-screen-label="Journey map" style="position:relative;height:100%;display:flex;flex-direction:column;background:linear-gradient(165deg,#176080 0%,#10485F 48%,#0B3345 100%);font-family:Nunito,system-ui,sans-serif;overflow:hidden">
+  <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(247,242,231,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(247,242,231,0.05) 1px,transparent 1px);background-size:52px 52px"></div>
+  <div style="position:absolute;left:-40px;top:110px;width:150px;height:230px;border-radius:60% 45% 55% 40%;background:#E4D9BC;opacity:0.92"></div>
+  <div style="position:absolute;right:-70px;bottom:190px;width:190px;height:260px;border-radius:45% 60% 40% 55%;background:#E4D9BC;opacity:0.92"></div>
+  <svg width="100%" height="100%" viewBox="0 0 402 874" style="position:absolute;inset:0" preserveAspectRatio="none">
+    <path d="M96 292 C 190 330, 240 420, 232 500 S 300 590, 330 560" stroke="rgba(232,223,200,0.35)" stroke-width="3" stroke-dasharray="2 10" fill="none" stroke-linecap="round"/>
+    <path d="M96 292 C 190 330, 240 420, 232 500" stroke="#F2C14E" stroke-width="3.5" stroke-dasharray="2 10" fill="none" stroke-linecap="round"/>
+  </svg>
+  <div style="position:absolute;left:88px;top:284px;width:10px;height:10px;border-radius:50%;border:3px solid #E8DFC8;background:#176080"></div>
+  <div style="position:absolute;left:64px;top:302px;padding:4px 10px;border-radius:999px;background:rgba(14,24,16,0.55);backdrop-filter:blur(6px);color:#E8DFC8;font-size:10.5px;font-weight:800">Day 1 · Tagged, Boa Vista</div>
+  <div style="position:absolute;left:218px;top:486px;width:28px;height:28px;display:flex;align-items:center;justify-content:center">
+    {{ pulseDot }}
+    <div style="position:relative;width:14px;height:14px;border-radius:50%;background:#F2C14E;box-shadow:0 0 0 3px rgba(242,193,78,0.35)"></div>
+  </div>
+  <div style="position:absolute;left:172px;top:516px;padding:4px 10px;border-radius:999px;background:rgba(14,24,16,0.55);backdrop-filter:blur(6px);color:#F2C14E;font-size:10.5px;font-weight:800">Last known · 2 h ago</div>
+  <div style="position:relative;display:flex;align-items:center;justify-content:space-between;padding:74px 20px 0">
+    <div style="width:40px;height:40px;border-radius:999px;background:rgba(14,24,16,0.45);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center"><svg width="10" height="17" viewBox="0 0 10 17"><path d="M8.5 1.5L2 8.5l6.5 7" stroke="#F7F2E7" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div>
+    <div style="padding:9px 18px;border-radius:999px;background:rgba(14,24,16,0.45);backdrop-filter:blur(8px);color:#F7F2E7;font-weight:800;font-size:14px">Lola’s journey</div>
+    <div style="padding:9px 14px;border-radius:999px;background:rgba(14,24,16,0.45);backdrop-filter:blur(8px);color:#9FC4CE;font-weight:800;font-size:12px">8,412 km</div>
+  </div>
+  <div style="position:relative;margin-top:auto;background:#FBF7ED;border-radius:28px 28px 0 0;padding:18px 22px 44px;box-shadow:0 -12px 40px rgba(0,0,0,0.3)">
+    <div style="width:40px;height:5px;border-radius:999px;background:rgba(34,48,30,0.15);margin:0 auto 16px"></div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <div style="width:52px;height:52px;border-radius:50%;background:#3F6B44;display:flex;align-items:center;justify-content:center;flex:none"><svg width="16" height="18" viewBox="0 0 16 18"><path d="M2 1.5l13 7.5-13 7.5z" fill="#F7F2E7"/></svg></div>
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#77806B;margin-bottom:7px"><span>Day 287 of 412</span><span>Nov 2025</span></div>
+        <div style="height:8px;border-radius:999px;background:#E7DCC6;position:relative">
+          <div style="width:70%;height:100%;border-radius:999px;background:linear-gradient(90deg,#3F6B44,#F2C14E)"></div>
+          <div style="position:absolute;left:70%;top:50%;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:#FBF7ED;border:3px solid #3F6B44;box-shadow:0 2px 6px rgba(0,0,0,0.2)"></div>
+        </div>
+      </div>
+      <div style="font-size:11px;font-weight:800;color:#9AA08D;flex:none">1×</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:0;margin-top:18px">
+      <div style="display:flex;gap:14px">
+        <div style="display:flex;flex-direction:column;align-items:center;flex:none;width:44px"><div style="padding:3px 0;width:44px;text-align:center;border-radius:8px;background:#EFE8D6;font-size:10.5px;font-weight:900;color:#4A5442">DAY 1</div><div style="width:2px;flex:1;background:#E7DCC6;margin:4px 0"></div></div>
+        <div style="padding-bottom:14px"><div style="font-weight:800;font-size:13.5px;color:#22301E">Tagged on Boa Vista beach</div><div style="font-size:12px;font-weight:600;color:#77806B">Cabo Verde · 0 km</div></div>
+      </div>
+      <div style="display:flex;gap:14px">
+        <div style="display:flex;flex-direction:column;align-items:center;flex:none;width:44px"><div style="padding:3px 0;width:44px;text-align:center;border-radius:8px;background:#EFE8D6;font-size:10.5px;font-weight:900;color:#4A5442">D 118</div><div style="width:2px;flex:1;background:#E7DCC6;margin:4px 0"></div></div>
+        <div style="padding-bottom:14px"><div style="font-weight:800;font-size:13.5px;color:#22301E">Crossed the Mid-Atlantic Ridge</div><div style="font-size:12px;font-weight:600;color:#77806B">Open ocean · 3,980 km</div></div>
+      </div>
+      <div style="display:flex;gap:14px">
+        <div style="display:flex;flex-direction:column;align-items:center;flex:none;width:44px"><div style="padding:3px 0;width:44px;text-align:center;border-radius:8px;background:#F2C14E;font-size:10.5px;font-weight:900;color:#4A3708">D 287</div></div>
+        <div><div style="font-weight:800;font-size:13.5px;color:#22301E">Reached the Caribbean shelf</div><div style="font-size:12px;font-weight:600;color:#77806B">Near Anegada · 8,412 km · 78 dives logged</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-import></div>
+
+<div class="dv-opt" id="1i"><div class="dv-olabel"><a class="dv-oid" href="#1i">1i</a>Species info</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+<div data-screen-label="Species info" style="height:100%;display:flex;flex-direction:column;background:#F2EBDC;font-family:Nunito,system-ui,sans-serif;overflow:hidden">
+  <div style="padding:74px 22px 0;flex:1;overflow:hidden;display:flex;flex-direction:column;gap:13px">
+    <div style="flex:none">
+      <div style="font-size:11px;font-weight:900;letter-spacing:2.5px;color:#9AA08D">SPECIES GUIDE</div>
+      <div style="font-weight:900;font-size:27px;color:#22301E;letter-spacing:-0.5px;margin-top:5px">Loggerhead sea turtle</div>
+      <div style="font-size:14px;font-weight:600;font-style:italic;color:#77806B;margin-top:2px">Caretta caretta</div>
+    </div>
+    <div style="border-radius:18px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.08);padding:14px 16px;flex:none">
+      <div style="font-size:10.5px;font-weight:900;letter-spacing:1.5px;color:#9AA08D;margin-bottom:10px">CONSERVATION STATUS</div>
+      <div style="display:flex;gap:5px">
+        <div style="flex:1;height:34px;border-radius:9px;background:#EFE8D6;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#9AA08D">LC</div>
+        <div style="flex:1;height:34px;border-radius:9px;background:#EFE8D6;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#9AA08D">NT</div>
+        <div style="flex:1;height:34px;border-radius:9px;background:#C06B3E;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#FBF7ED;box-shadow:0 3px 10px rgba(192,107,62,0.4)">VU</div>
+        <div style="flex:1;height:34px;border-radius:9px;background:#EFE8D6;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#9AA08D">EN</div>
+        <div style="flex:1;height:34px;border-radius:9px;background:#EFE8D6;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#9AA08D">CR</div>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:#77806B;margin-top:9px">Vulnerable — global population declining (IUCN Red List)</div>
+    </div>
+    <div style="display:flex;gap:12px;flex:none">
+      <div style="flex:1;border-radius:18px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.08);padding:13px 15px">
+        <div style="font-size:10.5px;font-weight:900;letter-spacing:1.5px;color:#9AA08D">HABITAT</div>
+        <div style="font-size:12.5px;font-weight:700;color:#22301E;line-height:1.45;margin-top:6px">Warm coastal bays &amp; open ocean across the Atlantic, Pacific &amp; Mediterranean</div>
+      </div>
+      <div style="flex:1;border-radius:18px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.08);padding:13px 15px">
+        <div style="font-size:10.5px;font-weight:900;letter-spacing:1.5px;color:#9AA08D">DIET</div>
+        <div style="font-size:12.5px;font-weight:700;color:#22301E;line-height:1.45;margin-top:6px">Crabs, conchs &amp; jellyfish — powerful jaws crush hard shells</div>
+      </div>
+    </div>
+    <div style="border-radius:18px;overflow:hidden;border:1px solid rgba(34,48,30,0.08);flex:none">
+      <div style="height:120px;background:repeating-linear-gradient(45deg,#DCE0D0,#DCE0D0 12px,#E5E9D9 12px,#E5E9D9 24px);display:flex;align-items:center;justify-content:center">
+        <span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C8A72">( global range map )</span>
+      </div>
+      <div style="background:#FBF7ED;padding:10px 16px;font-size:12px;font-weight:700;color:#77806B">Range · nests on beaches in 60+ countries</div>
+    </div>
+    <div style="border-radius:18px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.08);padding:14px 16px;flex:none">
+      <div style="font-size:10.5px;font-weight:900;letter-spacing:1.5px;color:#9AA08D;margin-bottom:10px">MAIN THREATS</div>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <div style="display:flex;align-items:center;gap:10px"><div style="width:8px;height:8px;border-radius:2px;background:#C06B3E;flex:none"></div><div style="flex:1;font-size:13px;font-weight:700;color:#22301E">Fishing bycatch</div><div style="width:90px;height:6px;border-radius:999px;background:#EFE8D6"><div style="width:85%;height:100%;border-radius:999px;background:#C06B3E"></div></div></div>
+        <div style="display:flex;align-items:center;gap:10px"><div style="width:8px;height:8px;border-radius:2px;background:#C06B3E;flex:none"></div><div style="flex:1;font-size:13px;font-weight:700;color:#22301E">Plastic pollution</div><div style="width:90px;height:6px;border-radius:999px;background:#EFE8D6"><div style="width:62%;height:100%;border-radius:999px;background:#C06B3E"></div></div></div>
+        <div style="display:flex;align-items:center;gap:10px"><div style="width:8px;height:8px;border-radius:2px;background:#C06B3E;flex:none"></div><div style="flex:1;font-size:13px;font-weight:700;color:#22301E">Warming nesting beaches</div><div style="width:90px;height:6px;border-radius:999px;background:#EFE8D6"><div style="width:48%;height:100%;border-radius:999px;background:#C06B3E"></div></div></div>
+      </div>
+    </div>
+    <div style="border-radius:18px;background:#3F6B44;padding:15px 18px;flex:none">
+      <div style="font-size:10.5px;font-weight:900;letter-spacing:1.5px;color:#B9C4AD">HOW YOUR ADOPTION HELPS</div>
+      <div style="display:flex;gap:16px;margin-top:10px">
+        <div><div style="font-weight:900;font-size:19px;color:#F7F2E7">214</div><div style="font-size:10.5px;font-weight:700;color:#B9C4AD">nests patrolled</div></div>
+        <div><div style="font-weight:900;font-size:19px;color:#F7F2E7">31</div><div style="font-size:10.5px;font-weight:700;color:#B9C4AD">turtles tagged</div></div>
+        <div><div style="font-weight:900;font-size:19px;color:#F7F2E7">2</div><div style="font-size:10.5px;font-weight:700;color:#B9C4AD">partner orgs</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-import></div>
+</div>
+
+<div class="dv-flow">4 · Collection, cards &amp; certificate</div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="1j"><div class="dv-olabel"><a class="dv-oid" href="#1j">1j</a>Card binder</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+<div data-screen-label="Card binder" style="position:relative;height:100%;display:flex;flex-direction:column;background:#F2EBDC;font-family:Nunito,system-ui,sans-serif;overflow:hidden">
+  <div style="padding:74px 22px 0;flex:none">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between">
+      <div style="font-weight:900;font-size:30px;color:#22301E;letter-spacing:-0.5px">Card binder</div>
+      <div style="font-size:12.5px;font-weight:800;color:#77806B;padding-bottom:6px">3 of 24 discovered</div>
+    </div>
+    <div style="height:7px;border-radius:999px;background:#E7DCC6;margin-top:10px"><div style="width:12.5%;height:100%;border-radius:999px;background:#3F6B44"></div></div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <div style="padding:8px 16px;border-radius:999px;background:#22301E;color:#F7F2E7;font-weight:800;font-size:13px">All</div>
+      <div style="padding:8px 16px;border-radius:999px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.12);color:#4A5442;font-weight:800;font-size:13px">Sea</div>
+      <div style="padding:8px 16px;border-radius:999px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.12);color:#4A5442;font-weight:800;font-size:13px">Land</div>
+      <div style="padding:8px 16px;border-radius:999px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.12);color:#4A5442;font-weight:800;font-size:13px">Air</div>
+      <div style="padding:8px 16px;border-radius:999px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.12);color:#4A5442;font-weight:800;font-size:13px;margin-left:auto">Rarity ▾</div>
+    </div>
+  </div>
+  <div style="flex:1;overflow:hidden;padding:18px 22px 0">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+      <div style="border-radius:16px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.1);overflow:hidden;box-shadow:0 3px 10px rgba(34,48,30,0.07)">
+        <div style="height:88px;background:repeating-linear-gradient(45deg,#DCE4D2,#DCE4D2 10px,#E7EDDD 10px,#E7EDDD 20px);position:relative"><div style="position:absolute;top:7px;left:7px;width:9px;height:9px;border-radius:50%;background:#D8A94E;box-shadow:0 0 0 2px #FBF7ED"></div></div>
+        <div style="padding:8px 10px 10px"><div style="font-weight:900;font-size:13px;color:#22301E">Lola</div><div style="font-size:10px;font-weight:700;color:#9AA08D">Sea turtle · Sea</div></div>
+      </div>
+      <div style="border-radius:16px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.1);overflow:hidden;box-shadow:0 3px 10px rgba(34,48,30,0.07)">
+        <div style="height:88px;background:repeating-linear-gradient(45deg,#E3E0D6,#E3E0D6 10px,#ECE9DF 10px,#ECE9DF 20px);position:relative"><div style="position:absolute;top:7px;left:7px;width:9px;height:9px;border-radius:50%;background:#97A18B;box-shadow:0 0 0 2px #FBF7ED"></div></div>
+        <div style="padding:8px 10px 10px"><div style="font-weight:900;font-size:13px;color:#22301E">Juno</div><div style="font-size:10px;font-weight:700;color:#9AA08D">Arctic fox · Land</div></div>
+      </div>
+      <div style="border-radius:16px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.1);overflow:hidden;box-shadow:0 3px 10px rgba(34,48,30,0.07)">
+        <div style="height:88px;background:repeating-linear-gradient(45deg,#DCE1E4,#DCE1E4 10px,#E6EAEC 10px,#E6EAEC 20px);position:relative"><div style="position:absolute;top:7px;left:7px;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,#2E8095,#C2913A);box-shadow:0 0 0 2px #FBF7ED"></div></div>
+        <div style="padding:8px 10px 10px"><div style="font-weight:900;font-size:13px;color:#22301E">Kai</div><div style="font-size:10px;font-weight:700;color:#9AA08D">Osprey · Air</div></div>
+      </div>
+      <sc-if value="{{ showLocked }}" hint-placeholder-val="{{ true }}">
+      <div style="border-radius:16px;background:#E7DFCB;border:1.5px dashed rgba(34,48,30,0.2);height:141px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><div style="font-weight:900;font-size:26px;color:#B9B29B">?</div><div style="font-size:10px;font-weight:800;color:#9AA08D">№ 004</div></div>
+      <div style="border-radius:16px;background:#E7DFCB;border:1.5px dashed rgba(34,48,30,0.2);height:141px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><div style="font-weight:900;font-size:26px;color:#B9B29B">?</div><div style="font-size:10px;font-weight:800;color:#9AA08D">№ 005</div></div>
+      <div style="border-radius:16px;background:#E7DFCB;border:1.5px dashed rgba(34,48,30,0.2);height:141px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><div style="font-weight:900;font-size:26px;color:#B9B29B">?</div><div style="font-size:10px;font-weight:800;color:#9AA08D">№ 006</div></div>
+      <div style="border-radius:16px;background:#E7DFCB;border:1.5px dashed rgba(34,48,30,0.2);height:141px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><div style="font-weight:900;font-size:26px;color:#B9B29B">?</div><div style="font-size:10px;font-weight:800;color:#9AA08D">№ 007</div></div>
+      <div style="border-radius:16px;background:#E7DFCB;border:1.5px dashed rgba(34,48,30,0.2);height:141px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><div style="font-weight:900;font-size:26px;color:#B9B29B">?</div><div style="font-size:10px;font-weight:800;color:#9AA08D">№ 008</div></div>
+      <div style="border-radius:16px;background:#E7DFCB;border:1.5px dashed rgba(34,48,30,0.2);height:141px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><div style="font-weight:900;font-size:26px;color:#B9B29B">?</div><div style="font-size:10px;font-weight:800;color:#9AA08D">№ 009</div></div>
+      </sc-if>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:0;left:0;right:0;padding:26px 18px 32px;background:linear-gradient(180deg,rgba(242,235,220,0),#F2EBDC 45%);display:flex;align-items:flex-end;justify-content:space-around">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:60px"><svg width="21" height="21" viewBox="0 0 21 21"><rect x="1.5" y="1.5" width="7.5" height="7.5" rx="2" fill="#3F6B44"/><rect x="12" y="1.5" width="7.5" height="7.5" rx="2" fill="#3F6B44"/><rect x="1.5" y="12" width="7.5" height="7.5" rx="2" fill="#3F6B44"/><rect x="12" y="12" width="7.5" height="7.5" rx="2" fill="#3F6B44"/></svg><span style="font-size:10px;font-weight:900;color:#3F6B44">Binder</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:60px"><svg width="22" height="21" viewBox="0 0 22 21"><path d="M2 16 C 7 18, 9 8, 14 6 S 20 8, 20 4" stroke="#9AA08D" stroke-width="2" stroke-dasharray="1 4" fill="none" stroke-linecap="round"/><circle cx="20" cy="4" r="2.5" fill="#9AA08D"/></svg><span style="font-size:10px;font-weight:800;color:#9AA08D">Journeys</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;margin-top:-22px"><div style="width:56px;height:56px;border-radius:50%;background:#3F6B44;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(63,107,68,0.45)"><svg width="20" height="20" viewBox="0 0 18 18"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="none" stroke="#F7F2E7" stroke-width="2"/><rect x="11" y="1" width="6" height="6" rx="1.5" fill="none" stroke="#F7F2E7" stroke-width="2"/><rect x="1" y="11" width="6" height="6" rx="1.5" fill="none" stroke="#F7F2E7" stroke-width="2"/><rect x="11" y="11" width="6" height="6" rx="1.5" fill="#F7F2E7"/></svg></div><span style="font-size:10px;font-weight:900;color:#3F6B44">Scan</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:60px"><svg width="20" height="21" viewBox="0 0 20 21"><path d="M3 7h14l-1.5 12h-11z" fill="none" stroke="#9AA08D" stroke-width="2" stroke-linejoin="round"/><path d="M6.5 9V5.5a3.5 3.5 0 017 0V9" fill="none" stroke="#9AA08D" stroke-width="2"/></svg><span style="font-size:10px;font-weight:800;color:#9AA08D">Shop</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:60px"><svg width="20" height="21" viewBox="0 0 20 21"><circle cx="10" cy="6.5" r="4" fill="none" stroke="#9AA08D" stroke-width="2"/><path d="M2.5 19c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6" fill="none" stroke="#9AA08D" stroke-width="2" stroke-linecap="round"/></svg><span style="font-size:10px;font-weight:800;color:#9AA08D">Me</span></div>
+  </div>
+</div>
+</x-import></div>
+
+<div class="dv-opt" id="1k"><div class="dv-olabel"><a class="dv-oid" href="#1k">1k</a>Binder — empty state</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+<div data-screen-label="Binder empty" style="position:relative;height:100%;display:flex;flex-direction:column;background:#F2EBDC;font-family:Nunito,system-ui,sans-serif;overflow:hidden">
+  <div style="padding:74px 22px 0;flex:none">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between">
+      <div style="font-weight:900;font-size:30px;color:#22301E;letter-spacing:-0.5px">Card binder</div>
+      <div style="font-size:12.5px;font-weight:800;color:#77806B;padding-bottom:6px">0 of 24 discovered</div>
+    </div>
+    <div style="height:7px;border-radius:999px;background:#E7DCC6;margin-top:10px"></div>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 44px;text-align:center">
+    <div style="width:150px;height:200px;border-radius:20px;border:2px dashed rgba(34,48,30,0.22);background:#EFE8D6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transform:rotate(-4deg)">
+      <div style="font-weight:900;font-size:44px;color:#C6BEA4">?</div>
+      <div style="font-size:10.5px;font-weight:800;letter-spacing:1.5px;color:#9AA08D">CARD № 001</div>
+    </div>
+    <div style="font-weight:900;font-size:23px;color:#22301E;margin-top:32px;letter-spacing:-0.4px">Your binder is empty</div>
+    <div style="font-size:14.5px;font-weight:600;color:#77806B;line-height:1.55;margin-top:10px">Scan the code on any Wanderwild keepsake to meet your first animal — you never know who you’ll get.</div>
+    <div style="height:54px;padding:0 34px;border-radius:999px;background:#3F6B44;color:#F7F2E7;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;margin-top:26px">Scan a code</div>
+    <div style="font-size:13.5px;font-weight:800;color:#3F6B44;margin-top:16px">Don’t have one? Browse the shop →</div>
+  </div>
+  <div style="position:relative;padding:26px 18px 32px;background:linear-gradient(180deg,rgba(242,235,220,0),#F2EBDC 45%);display:flex;align-items:flex-end;justify-content:space-around;flex:none">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:60px"><svg width="21" height="21" viewBox="0 0 21 21"><rect x="1.5" y="1.5" width="7.5" height="7.5" rx="2" fill="#3F6B44"/><rect x="12" y="1.5" width="7.5" height="7.5" rx="2" fill="#3F6B44"/><rect x="1.5" y="12" width="7.5" height="7.5" rx="2" fill="#3F6B44"/><rect x="12" y="12" width="7.5" height="7.5" rx="2" fill="#3F6B44"/></svg><span style="font-size:10px;font-weight:900;color:#3F6B44">Binder</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:60px"><svg width="22" height="21" viewBox="0 0 22 21"><path d="M2 16 C 7 18, 9 8, 14 6 S 20 8, 20 4" stroke="#9AA08D" stroke-width="2" stroke-dasharray="1 4" fill="none" stroke-linecap="round"/><circle cx="20" cy="4" r="2.5" fill="#9AA08D"/></svg><span style="font-size:10px;font-weight:800;color:#9AA08D">Journeys</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;margin-top:-22px"><div style="width:56px;height:56px;border-radius:50%;background:#3F6B44;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(63,107,68,0.45)"><svg width="20" height="20" viewBox="0 0 18 18"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="none" stroke="#F7F2E7" stroke-width="2"/><rect x="11" y="1" width="6" height="6" rx="1.5" fill="none" stroke="#F7F2E7" stroke-width="2"/><rect x="1" y="11" width="6" height="6" rx="1.5" fill="none" stroke="#F7F2E7" stroke-width="2"/><rect x="11" y="11" width="6" height="6" rx="1.5" fill="#F7F2E7"/></svg></div><span style="font-size:10px;font-weight:900;color:#3F6B44">Scan</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:60px"><svg width="20" height="21" viewBox="0 0 20 21"><path d="M3 7h14l-1.5 12h-11z" fill="none" stroke="#9AA08D" stroke-width="2" stroke-linejoin="round"/><path d="M6.5 9V5.5a3.5 3.5 0 017 0V9" fill="none" stroke="#9AA08D" stroke-width="2"/></svg><span style="font-size:10px;font-weight:800;color:#9AA08D">Shop</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:60px"><svg width="20" height="21" viewBox="0 0 20 21"><circle cx="10" cy="6.5" r="4" fill="none" stroke="#9AA08D" stroke-width="2"/><path d="M2.5 19c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6" fill="none" stroke="#9AA08D" stroke-width="2" stroke-linecap="round"/></svg><span style="font-size:10px;font-weight:800;color:#9AA08D">Me</span></div>
+  </div>
+</div>
+</x-import></div>
+
+<div class="dv-opt" id="1l"><div class="dv-olabel"><a class="dv-oid" href="#1l">1l</a>Card detail — front</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+<div data-screen-label="Card front" style="height:100%;display:flex;flex-direction:column;background:#EBE3D0;font-family:Nunito,system-ui,sans-serif;overflow:hidden">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:70px 20px 0;flex:none">
+    <div style="width:40px;height:40px;border-radius:999px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.1);display:flex;align-items:center;justify-content:center"><svg width="10" height="17" viewBox="0 0 10 17"><path d="M8.5 1.5L2 8.5l6.5 7" stroke="#22301E" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div>
+    <div style="font-weight:900;font-size:15px;color:#22301E">Card № 017 · Sea series</div>
+    <div style="width:40px;height:40px;border-radius:999px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.1);display:flex;align-items:center;justify-content:center;color:#22301E;font-weight:900;font-size:15px">↗</div>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center">
+    <div style="width:296px;border-radius:26px;background:#FBF7ED;overflow:hidden;box-shadow:0 30px 60px rgba(34,48,30,0.28),0 0 0 6px {{ rarityRing }}">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px">
+        <div style="font-weight:900;font-size:12px;letter-spacing:2px;color:#9AA08D">WANDERWILD</div>
+        <div style="padding:4px 11px;border-radius:999px;font-weight:900;font-size:9.5px;letter-spacing:1.5px;background:{{ rarityBg }};color:{{ rarityFg }}">{{ rarityLabel }}</div>
+      </div>
+      <div style="height:240px;margin:0 12px;border-radius:16px;background:repeating-linear-gradient(45deg,#DCE4D2,#DCE4D2 12px,#E7EDDD 12px,#E7EDDD 24px);display:flex;align-items:center;justify-content:center">
+        <span style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#7C8A72">( Lola card art )</span>
+      </div>
+      <div style="padding:16px 20px 8px;text-align:center">
+        <div style="font-weight:900;font-size:26px;color:#22301E;letter-spacing:-0.5px">Lola</div>
+        <div style="font-size:12.5px;font-weight:700;color:#77806B">Loggerhead sea turtle · Sea</div>
+      </div>
+      <div style="display:flex;border-top:1px solid rgba(34,48,30,0.08);margin-top:10px">
+        <div style="flex:1;padding:12px 0;text-align:center;border-right:1px solid rgba(34,48,30,0.08)"><div style="font-weight:900;font-size:16px;color:#22301E">8,412</div><div style="font-size:9.5px;font-weight:800;letter-spacing:1px;color:#9AA08D">KM</div></div>
+        <div style="flex:1;padding:12px 0;text-align:center;border-right:1px solid rgba(34,48,30,0.08)"><div style="font-weight:900;font-size:16px;color:#22301E">412</div><div style="font-size:9.5px;font-weight:800;letter-spacing:1px;color:#9AA08D">DAYS</div></div>
+        <div style="flex:1;padding:12px 0;text-align:center"><div style="font-weight:900;font-size:16px;color:#22301E">ATL</div><div style="font-size:9.5px;font-weight:800;letter-spacing:1px;color:#9AA08D">OCEAN</div></div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:22px;padding:10px 22px;border-radius:999px;background:#22301E;color:#F7F2E7;font-weight:900;font-size:14px">
+      <svg width="15" height="15" viewBox="0 0 15 15"><path d="M2 7.5a5.5 5.5 0 019.6-3.6M13 7.5a5.5 5.5 0 01-9.6 3.6" stroke="#F7F2E7" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M11.5 1v3h-3M3.5 14v-3h3" stroke="#F7F2E7" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Flip card
+    </div>
+  </div>
+  <div style="display:flex;gap:12px;padding:0 24px 46px;flex:none">
+    <div style="flex:1;height:50px;border-radius:999px;background:#FBF7ED;border:1.5px solid rgba(34,48,30,0.15);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#22301E">Full profile</div>
+    <div style="flex:1;height:50px;border-radius:999px;background:#3F6B44;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#F7F2E7">Journey map</div>
+  </div>
+</div>
+</x-import></div>
+
+<div class="dv-opt" id="1m"><div class="dv-olabel"><a class="dv-oid" href="#1m">1m</a>Card detail — back</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+<div data-screen-label="Card back" style="height:100%;display:flex;flex-direction:column;background:#EBE3D0;font-family:Nunito,system-ui,sans-serif;overflow:hidden">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:70px 20px 0;flex:none">
+    <div style="width:40px;height:40px;border-radius:999px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.1);display:flex;align-items:center;justify-content:center"><svg width="10" height="17" viewBox="0 0 10 17"><path d="M8.5 1.5L2 8.5l6.5 7" stroke="#22301E" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div>
+    <div style="font-weight:900;font-size:15px;color:#22301E">Card № 017 · Back</div>
+    <div style="width:40px;height:40px;border-radius:999px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.1);display:flex;align-items:center;justify-content:center;color:#22301E;font-weight:900;font-size:15px">↗</div>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center">
+    <div style="width:296px;height:424px;border-radius:26px;background:linear-gradient(160deg,#24422C,#16281B);box-shadow:0 30px 60px rgba(34,48,30,0.28),0 0 0 6px {{ rarityRing }};display:flex;flex-direction:column;padding:22px;box-sizing:border-box">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:30px;height:30px;border-radius:10px;background:#E8DFC8;display:flex;align-items:center;justify-content:center"><div style="width:11px;height:11px;border-radius:50% 50% 50% 0;background:#3F6B44;transform:rotate(45deg)"></div></div>
+        <div style="font-weight:900;font-size:12px;letter-spacing:2.5px;color:#E8DFC8">WANDERWILD</div>
+        <div style="margin-left:auto;font-weight:900;font-size:11px;color:#9DAB92">№ 017</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0;margin-top:20px;border-top:1px solid rgba(232,223,200,0.15)">
+        <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(232,223,200,0.12)"><span style="font-size:11px;font-weight:800;letter-spacing:1px;color:#9DAB92">ADOPTED</span><span style="font-size:12.5px;font-weight:800;color:#F7F2E7">Mar 12, 2026</span></div>
+        <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(232,223,200,0.12)"><span style="font-size:11px;font-weight:800;letter-spacing:1px;color:#9DAB92">CODE</span><span style="font-size:12.5px;font-weight:800;color:#F7F2E7;font-family:ui-monospace,Menlo,monospace">WNDR-8K4T</span></div>
+        <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(232,223,200,0.12)"><span style="font-size:11px;font-weight:800;letter-spacing:1px;color:#9DAB92">TAGGED</span><span style="font-size:12.5px;font-weight:800;color:#F7F2E7">Boa Vista, Cabo Verde</span></div>
+        <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(232,223,200,0.12)"><span style="font-size:11px;font-weight:800;letter-spacing:1px;color:#9DAB92">TRACKER</span><span style="font-size:12.5px;font-weight:800;color:#F7F2E7">Satellite · Argos PTT</span></div>
+        <div style="display:flex;justify-content:space-between;padding:11px 0"><span style="font-size:11px;font-weight:800;letter-spacing:1px;color:#9DAB92">RARITY</span><span style="font-size:12.5px;font-weight:900;color:#F2C14E">{{ rarityLabel }}</span></div>
+      </div>
+      <div style="margin-top:auto;border-radius:14px;background:rgba(232,223,200,0.08);border:1px solid rgba(232,223,200,0.15);padding:12px 14px">
+        <div style="font-size:9.5px;font-weight:900;letter-spacing:1.5px;color:#9DAB92">DEDICATION</div>
+        <div style="font-size:13px;font-style:italic;color:#E8DFC8;margin-top:5px;line-height:1.45">“For Maya — keep exploring, little navigator.”</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:22px;padding:10px 22px;border-radius:999px;background:#22301E;color:#F7F2E7;font-weight:900;font-size:14px">
+      <svg width="15" height="15" viewBox="0 0 15 15"><path d="M2 7.5a5.5 5.5 0 019.6-3.6M13 7.5a5.5 5.5 0 01-9.6 3.6" stroke="#F7F2E7" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M11.5 1v3h-3M3.5 14v-3h3" stroke="#F7F2E7" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Flip card
+    </div>
+  </div>
+  <div style="display:flex;gap:12px;padding:0 24px 46px;flex:none">
+    <div style="flex:1;height:50px;border-radius:999px;background:#FBF7ED;border:1.5px solid rgba(34,48,30,0.15);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#22301E">Full profile</div>
+    <div style="flex:1;height:50px;border-radius:999px;background:#3F6B44;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#F7F2E7">Journey map</div>
+  </div>
+</div>
+</x-import></div>
+
+<div class="dv-opt" id="1n"><div class="dv-olabel"><a class="dv-oid" href="#1n">1n</a>Digital certificate</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+<div data-screen-label="Certificate" style="height:100%;display:flex;flex-direction:column;background:#F2EBDC;font-family:Nunito,system-ui,sans-serif;overflow:hidden">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:70px 20px 0;flex:none">
+    <div style="width:40px;height:40px;border-radius:999px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.1);display:flex;align-items:center;justify-content:center"><svg width="10" height="17" viewBox="0 0 10 17"><path d="M8.5 1.5L2 8.5l6.5 7" stroke="#22301E" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div>
+    <div style="font-weight:900;font-size:15px;color:#22301E">Adoption certificate</div>
+    <div style="width:40px"></div>
+  </div>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:0 26px">
+    <div style="width:100%;background:#FDFAF1;border:2px solid #C2913A;border-radius:8px;box-shadow:inset 0 0 0 6px #FDFAF1,inset 0 0 0 7.5px rgba(194,145,58,0.5),0 20px 50px rgba(34,48,30,0.18);padding:30px 26px;text-align:center;box-sizing:border-box">
+      <div style="width:74px;height:74px;border-radius:50%;margin:0 auto;border:2.5px solid #C2913A;background:repeating-linear-gradient(45deg,#DCE4D2,#DCE4D2 8px,#E7EDDD 8px,#E7EDDD 16px);display:flex;align-items:center;justify-content:center"><span style="font-family:ui-monospace,Menlo,monospace;font-size:8px;color:#7C8A72">( photo )</span></div>
+      <div style="font-family:Georgia,serif;font-size:11px;letter-spacing:3.5px;color:#C2913A;margin-top:18px">WANDERWILD</div>
+      <div style="font-family:Georgia,serif;font-size:24px;color:#22301E;margin-top:8px;font-style:italic">Certificate of Adoption</div>
+      <div style="width:60px;height:1.5px;background:#C2913A;margin:14px auto"></div>
+      <div style="font-size:13.5px;line-height:1.7;color:#4A5442;font-weight:600">This certifies that<br><span style="font-family:Georgia,serif;font-size:19px;color:#22301E">Maya Rivera</span><br>has adopted<br><span style="font-family:Georgia,serif;font-size:19px;color:#22301E">Lola</span>, a loggerhead sea turtle<br>tracked in the wild since March 2025.</div>
+      <div style="font-size:13px;font-style:italic;color:#77806B;margin-top:16px;line-height:1.55">“Keep exploring, little navigator.”</div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:24px">
+        <div style="text-align:left"><div style="font-size:10px;font-weight:800;letter-spacing:1px;color:#9AA08D">ADOPTED</div><div style="font-size:12.5px;font-weight:800;color:#22301E">March 12, 2026</div></div>
+        <div style="text-align:right"><div style="width:110px;height:1px;background:#9AA08D;margin-bottom:5px"></div><div style="font-size:10px;font-weight:700;color:#9AA08D">Wanderwild Conservation Fund</div></div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px;padding:0 26px 46px;flex:none">
+    <div style="display:flex;gap:10px">
+      <div style="flex:1;height:52px;border-radius:999px;background:#3F6B44;color:#F7F2E7;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px">Download PDF</div>
+      <div style="flex:1;height:52px;border-radius:999px;background:#FBF7ED;border:1.5px solid rgba(34,48,30,0.15);color:#22301E;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px">Share</div>
+    </div>
+    <div style="text-align:center;font-size:13px;font-weight:800;color:#3F6B44">Email me a copy · Edit dedication</div>
+  </div>
+</div>
+</x-import></div>
+</div>
+
+<div class="dv-flow">5 · Shop &amp; checkout</div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="1o"><div class="dv-olabel"><a class="dv-oid" href="#1o">1o</a>Shop</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+<div data-screen-label="Shop" style="position:relative;height:100%;display:flex;flex-direction:column;background:#F2EBDC;font-family:Nunito,system-ui,sans-serif;overflow:hidden">
+  <div style="padding:74px 22px 0;flex:none">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between">
+      <div style="font-weight:900;font-size:30px;color:#22301E;letter-spacing:-0.5px">Shop</div>
+      <div style="width:40px;height:40px;border-radius:999px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.1);display:flex;align-items:center;justify-content:center;position:relative"><svg width="18" height="19" viewBox="0 0 20 21"><path d="M3 7h14l-1.5 12h-11z" fill="none" stroke="#22301E" stroke-width="2" stroke-linejoin="round"/><path d="M6.5 9V5.5a3.5 3.5 0 017 0V9" fill="none" stroke="#22301E" stroke-width="2"/></svg><div style="position:absolute;top:-3px;right:-3px;width:17px;height:17px;border-radius:50%;background:#C06B3E;color:#FBF7ED;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center">1</div></div>
+    </div>
+    <div style="border-radius:16px;background:#24422C;padding:13px 16px;display:flex;align-items:center;gap:12px;margin-top:14px">
+      <div style="width:34px;height:34px;border-radius:11px;background:rgba(232,223,200,0.15);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#E8DFC8">?</div>
+      <div style="font-size:12.5px;font-weight:700;color:#DCE4D2;line-height:1.45">Every product hides a <strong style="color:#F7F2E7">surprise animal</strong>. You won’t know who you’re following until you scan.</div>
+    </div>
+  </div>
+  <div style="flex:1;overflow:hidden;padding:16px 22px 0">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div style="border-radius:18px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.08);overflow:hidden"><div style="height:104px;background:repeating-linear-gradient(45deg,#E2D8C0,#E2D8C0 11px,#EBE2CC 11px,#EBE2CC 22px);display:flex;align-items:center;justify-content:center"><span style="font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#8C8266">( bracelet )</span></div><div style="padding:10px 13px 12px"><div style="font-weight:900;font-size:13.5px;color:#22301E">Journey Bracelet</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px"><span style="font-size:13px;font-weight:800;color:#3F6B44">$29</span><span style="font-size:9.5px;font-weight:800;color:#9AA08D">1 ANIMAL</span></div></div></div>
+      <div style="border-radius:18px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.08);overflow:hidden"><div style="height:104px;background:repeating-linear-gradient(45deg,#E2D8C0,#E2D8C0 11px,#EBE2CC 11px,#EBE2CC 22px);display:flex;align-items:center;justify-content:center"><span style="font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#8C8266">( plush )</span></div><div style="padding:10px 13px 12px"><div style="font-weight:900;font-size:13.5px;color:#22301E">Trail Plush</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px"><span style="font-size:13px;font-weight:800;color:#3F6B44">$39</span><span style="font-size:9.5px;font-weight:800;color:#9AA08D">1 ANIMAL</span></div></div></div>
+      <div style="border-radius:18px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.08);overflow:hidden"><div style="height:104px;background:repeating-linear-gradient(45deg,#E2D8C0,#E2D8C0 11px,#EBE2CC 11px,#EBE2CC 22px);display:flex;align-items:center;justify-content:center"><span style="font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#8C8266">( card pack )</span></div><div style="padding:10px 13px 12px"><div style="font-weight:900;font-size:13.5px;color:#22301E">Collectible Card</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px"><span style="font-size:13px;font-weight:800;color:#3F6B44">$14</span><span style="font-size:9.5px;font-weight:800;color:#9AA08D">1 ANIMAL</span></div></div></div>
+      <div style="border-radius:18px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.08);overflow:hidden"><div style="height:104px;background:repeating-linear-gradient(45deg,#E2D8C0,#E2D8C0 11px,#EBE2CC 11px,#EBE2CC 22px);display:flex;align-items:center;justify-content:center"><span style="font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#8C8266">( pin )</span></div><div style="padding:10px 13px 12px"><div style="font-weight:900;font-size:13.5px;color:#22301E">Trek Pin</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px"><span style="font-size:13px;font-weight:800;color:#3F6B44">$12</span><span style="font-size:9.5px;font-weight:800;color:#9AA08D">1 ANIMAL</span></div></div></div>
+      <div style="border-radius:18px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.08);overflow:hidden"><div style="height:104px;background:repeating-linear-gradient(45deg,#E2D8C0,#E2D8C0 11px,#EBE2CC 11px,#EBE2CC 22px);display:flex;align-items:center;justify-content:center"><span style="font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#8C8266">( tote )</span></div><div style="padding:10px 13px 12px"><div style="font-weight:900;font-size:13.5px;color:#22301E">Field Tote</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px"><span style="font-size:13px;font-weight:800;color:#3F6B44">$24</span><span style="font-size:9.5px;font-weight:800;color:#9AA08D">1 ANIMAL</span></div></div></div>
+      <div style="border-radius:18px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.08);overflow:hidden"><div style="height:104px;background:repeating-linear-gradient(45deg,#E2D8C0,#E2D8C0 11px,#EBE2CC 11px,#EBE2CC 22px);display:flex;align-items:center;justify-content:center"><span style="font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#8C8266">( bottle )</span></div><div style="padding:10px 13px 12px"><div style="font-weight:900;font-size:13.5px;color:#22301E">Trail Bottle</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px"><span style="font-size:13px;font-weight:800;color:#3F6B44">$32</span><span style="font-size:9.5px;font-weight:800;color:#9AA08D">1 ANIMAL</span></div></div></div>
+    </div>
+    <div style="border-radius:18px;background:linear-gradient(120deg,#155066,#0E3140);margin-top:12px;padding:15px 18px;display:flex;align-items:center;justify-content:space-between">
+      <div><div style="font-weight:900;font-size:15px;color:#F7F2E7">Digital adoption</div><div style="font-size:11.5px;font-weight:700;color:#9FC4CE;margin-top:2px">No product — instant animal, all proceeds to conservation</div></div>
+      <div style="padding:8px 16px;border-radius:999px;background:#E8DFC8;color:#123B4C;font-weight:900;font-size:13px;flex:none">$10</div>
+    </div>
+  </div>
+  <div style="position:relative;padding:26px 18px 32px;background:linear-gradient(180deg,rgba(242,235,220,0),#F2EBDC 45%);display:flex;align-items:flex-end;justify-content:space-around;flex:none">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:60px"><svg width="21" height="21" viewBox="0 0 21 21"><rect x="1.5" y="1.5" width="7.5" height="7.5" rx="2" fill="#9AA08D"/><rect x="12" y="1.5" width="7.5" height="7.5" rx="2" fill="#9AA08D"/><rect x="1.5" y="12" width="7.5" height="7.5" rx="2" fill="#9AA08D"/><rect x="12" y="12" width="7.5" height="7.5" rx="2" fill="#9AA08D"/></svg><span style="font-size:10px;font-weight:800;color:#9AA08D">Binder</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:60px"><svg width="22" height="21" viewBox="0 0 22 21"><path d="M2 16 C 7 18, 9 8, 14 6 S 20 8, 20 4" stroke="#9AA08D" stroke-width="2" stroke-dasharray="1 4" fill="none" stroke-linecap="round"/><circle cx="20" cy="4" r="2.5" fill="#9AA08D"/></svg><span style="font-size:10px;font-weight:800;color:#9AA08D">Journeys</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;margin-top:-22px"><div style="width:56px;height:56px;border-radius:50%;background:#3F6B44;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(63,107,68,0.45)"><svg width="20" height="20" viewBox="0 0 18 18"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="none" stroke="#F7F2E7" stroke-width="2"/><rect x="11" y="1" width="6" height="6" rx="1.5" fill="none" stroke="#F7F2E7" stroke-width="2"/><rect x="1" y="11" width="6" height="6" rx="1.5" fill="none" stroke="#F7F2E7" stroke-width="2"/><rect x="11" y="11" width="6" height="6" rx="1.5" fill="#F7F2E7"/></svg></div><span style="font-size:10px;font-weight:900;color:#3F6B44">Scan</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:60px"><svg width="20" height="21" viewBox="0 0 20 21"><path d="M3 7h14l-1.5 12h-11z" fill="none" stroke="#3F6B44" stroke-width="2" stroke-linejoin="round"/><path d="M6.5 9V5.5a3.5 3.5 0 017 0V9" fill="none" stroke="#3F6B44" stroke-width="2"/></svg><span style="font-size:10px;font-weight:900;color:#3F6B44">Shop</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:60px"><svg width="20" height="21" viewBox="0 0 20 21"><circle cx="10" cy="6.5" r="4" fill="none" stroke="#9AA08D" stroke-width="2"/><path d="M2.5 19c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6" fill="none" stroke="#9AA08D" stroke-width="2" stroke-linecap="round"/></svg><span style="font-size:10px;font-weight:800;color:#9AA08D">Me</span></div>
+  </div>
+</div>
+</x-import></div>
+
+<div class="dv-opt" id="1p"><div class="dv-olabel"><a class="dv-oid" href="#1p">1p</a>Product detail</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+<div data-screen-label="Product detail" style="height:100%;display:flex;flex-direction:column;background:#F2EBDC;font-family:Nunito,system-ui,sans-serif;overflow:hidden">
+  <div style="position:relative;height:300px;flex:none;background:repeating-linear-gradient(45deg,#E2D8C0,#E2D8C0 14px,#EBE2CC 14px,#EBE2CC 28px);display:flex;align-items:center;justify-content:center">
+    <span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#8C8266">( journey bracelet product photo )</span>
+    <div style="position:absolute;top:66px;left:16px;width:40px;height:40px;border-radius:999px;background:rgba(251,247,237,0.85);display:flex;align-items:center;justify-content:center"><svg width="10" height="17" viewBox="0 0 10 17"><path d="M8.5 1.5L2 8.5l6.5 7" stroke="#22301E" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div>
+  </div>
+  <div style="flex:1;overflow:hidden;padding:18px 24px 0;display:flex;flex-direction:column;gap:13px">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex:none">
+      <div>
+        <div style="font-weight:900;font-size:25px;color:#22301E;letter-spacing:-0.4px">Journey Bracelet</div>
+        <div style="font-size:13px;font-weight:700;color:#77806B;margin-top:3px">Woven cord · recycled ocean plastic clasp</div>
+      </div>
+      <div style="font-weight:900;font-size:23px;color:#3F6B44">$29</div>
+    </div>
+    <div style="font-size:14px;font-weight:600;color:#4A5442;line-height:1.6;flex:none">Wear the journey. Each bracelet carries a QR-etched tag that unlocks one real, satellite-tracked wild animal in the app.</div>
+    <div style="border-radius:16px;background:#24422C;padding:14px 16px;display:flex;gap:12px;flex:none">
+      <div style="width:34px;height:34px;border-radius:11px;background:rgba(232,223,200,0.15);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#E8DFC8;flex:none">?</div>
+      <div style="font-size:12.5px;font-weight:700;color:#DCE4D2;line-height:1.5"><strong style="color:#F7F2E7">Surprise inside.</strong> You don’t choose your animal — scanning reveals a randomly assigned real animal. It could be common… or legendary.</div>
+    </div>
+    <div style="border-radius:16px;background:#FBF7ED;border:1.5px solid #C2913A;padding:14px 16px;display:flex;align-items:center;gap:12px;flex:none">
+      <div style="width:24px;height:24px;border-radius:8px;background:#C2913A;display:flex;align-items:center;justify-content:center;flex:none"><svg width="12" height="10" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5L11 1.5" stroke="#FDFAF1" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div style="flex:1"><div style="font-weight:900;font-size:13.5px;color:#22301E">Add printed keepsake certificate</div><div style="font-size:11.5px;font-weight:700;color:#77806B">Personalized, mailed with your order</div></div>
+      <div style="font-weight:900;font-size:14px;color:#C2913A;flex:none">+$8</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;flex:none">
+      <div style="display:flex;align-items:center;border:1.5px solid rgba(34,48,30,0.15);border-radius:999px;background:#FBF7ED">
+        <div style="width:42px;height:44px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#9AA08D">−</div>
+        <div style="width:24px;text-align:center;font-weight:900;font-size:16px;color:#22301E">1</div>
+        <div style="width:42px;height:44px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#22301E">+</div>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:#77806B">Ships in 2–4 days ·<br>$5 funds conservation</div>
+    </div>
+  </div>
+  <div style="padding:0 24px 46px;flex:none">
+    <div style="height:56px;border-radius:999px;background:#3F6B44;color:#F7F2E7;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px">Add to cart — $37</div>
+  </div>
+</div>
+</x-import></div>
+
+<div class="dv-opt" id="1q"><div class="dv-olabel"><a class="dv-oid" href="#1q">1q</a>Cart / checkout</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+<div data-screen-label="Cart" style="height:100%;display:flex;flex-direction:column;background:#F2EBDC;font-family:Nunito,system-ui,sans-serif;overflow:hidden">
+  <div style="padding:74px 24px 0;flex:none">
+    <div style="font-weight:900;font-size:30px;color:#22301E;letter-spacing:-0.5px">Your cart</div>
+  </div>
+  <div style="flex:1;overflow:hidden;padding:18px 24px 0;display:flex;flex-direction:column;gap:12px">
+    <div style="border-radius:18px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.08);padding:14px;display:flex;gap:13px;flex:none">
+      <div style="width:64px;height:64px;border-radius:14px;background:repeating-linear-gradient(45deg,#E2D8C0,#E2D8C0 9px,#EBE2CC 9px,#EBE2CC 18px);flex:none"></div>
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between"><div style="font-weight:900;font-size:15px;color:#22301E">Journey Bracelet</div><div style="font-weight:900;font-size:15px;color:#22301E">$29</div></div>
+        <div style="font-size:11.5px;font-weight:700;color:#77806B;margin-top:2px">Includes 1 surprise animal</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+          <div style="display:flex;align-items:center;border:1px solid rgba(34,48,30,0.15);border-radius:999px"><div style="width:30px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#9AA08D">−</div><div style="width:16px;text-align:center;font-weight:900;font-size:13px;color:#22301E">1</div><div style="width:30px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#22301E">+</div></div>
+          <span style="font-size:11.5px;font-weight:700;color:#9AA08D">Remove</span>
+        </div>
+      </div>
+    </div>
+    <div style="border-radius:18px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.08);padding:13px 14px;display:flex;align-items:center;gap:13px;margin-left:26px;flex:none">
+      <div style="width:38px;height:38px;border-radius:10px;background:#FDFAF1;border:1.5px solid #C2913A;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:14px;color:#C2913A;flex:none">✦</div>
+      <div style="flex:1"><div style="font-weight:800;font-size:13.5px;color:#22301E">Printed keepsake certificate</div><div style="font-size:11px;font-weight:700;color:#77806B">Add-on · personalized for Maya</div></div>
+      <div style="font-weight:900;font-size:14px;color:#22301E">$8</div>
+    </div>
+    <div style="border-radius:18px;background:#3F6B44;padding:14px 17px;display:flex;align-items:center;gap:13px;flex:none">
+      <div style="width:36px;height:36px;border-radius:11px;background:rgba(247,242,231,0.15);display:flex;align-items:center;justify-content:center;color:#E8DFC8;font-weight:900;font-size:14px;flex:none">$6</div>
+      <div style="font-size:12.5px;font-weight:700;color:#DCE4D2;line-height:1.45">of this order goes directly to our conservation partners.</div>
+    </div>
+    <div style="border-radius:18px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.08);padding:16px 18px;flex:none">
+      <div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;color:#4A5442;padding:4px 0"><span>Subtotal</span><span>$37.00</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;color:#4A5442;padding:4px 0"><span>Shipping</span><span style="color:#3F6B44">Free</span></div>
+      <div style="height:1px;background:rgba(34,48,30,0.1);margin:8px 0"></div>
+      <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:900;color:#22301E;padding:2px 0"><span>Total</span><span>$37.00</span></div>
+    </div>
+  </div>
+  <div style="padding:0 24px 46px;display:flex;flex-direction:column;gap:10px;flex:none">
+    <div style="height:56px;border-radius:999px;background:#3F6B44;color:#F7F2E7;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px">Checkout</div>
+    <div style="height:50px;border-radius:999px;background:#22301E;color:#F7F2E7;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px">Express pay</div>
+  </div>
+</div>
+</x-import></div>
+</div>
+
+<div class="dv-flow">6 · Account</div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="1r"><div class="dv-olabel"><a class="dv-oid" href="#1r">1r</a>Profile / my account</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+<div data-screen-label="My account" style="position:relative;height:100%;display:flex;flex-direction:column;background:#F2EBDC;font-family:Nunito,system-ui,sans-serif;overflow:hidden">
+  <div style="padding:74px 22px 0;flex:none;display:flex;align-items:center;gap:14px">
+    <div style="width:58px;height:58px;border-radius:50%;background:#3F6B44;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#F7F2E7">MR</div>
+    <div>
+      <div style="font-weight:900;font-size:24px;color:#22301E;letter-spacing:-0.4px">Maya Rivera</div>
+      <div style="font-size:12.5px;font-weight:700;color:#77806B">Explorer since March 2026</div>
+    </div>
+    <div style="margin-left:auto;width:40px;height:40px;border-radius:999px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.1);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="2.5" fill="none" stroke="#22301E" stroke-width="1.8"/><path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2M3.7 3.7l1.4 1.4M12.9 12.9l1.4 1.4M14.3 3.7l-1.4 1.4M5.1 12.9l-1.4 1.4" stroke="#22301E" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+  </div>
+  <div style="flex:1;overflow:hidden;padding:18px 22px 0;display:flex;flex-direction:column;gap:12px">
+    <div style="border-radius:20px;background:#24422C;padding:18px 20px;flex:none">
+      <div style="font-size:10.5px;font-weight:900;letter-spacing:1.5px;color:#B9C4AD">YOUR CONSERVATION IMPACT</div>
+      <div style="display:flex;gap:22px;margin-top:12px">
+        <div><div style="font-weight:900;font-size:26px;color:#F7F2E7">$18</div><div style="font-size:11px;font-weight:700;color:#B9C4AD">donated</div></div>
+        <div><div style="font-weight:900;font-size:26px;color:#F7F2E7">3</div><div style="font-size:11px;font-weight:700;color:#B9C4AD">animals followed</div></div>
+        <div><div style="font-weight:900;font-size:26px;color:#F7F2E7">24,610</div><div style="font-size:11px;font-weight:700;color:#B9C4AD">km watched</div></div>
+      </div>
+    </div>
+    <div style="border-radius:18px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.08);padding:15px 17px;display:flex;align-items:center;gap:12px;flex:none">
+      <div style="display:flex">
+        <div style="width:38px;height:38px;border-radius:50%;background:repeating-linear-gradient(45deg,#DCE4D2,#DCE4D2 6px,#E7EDDD 6px,#E7EDDD 12px);border:2.5px solid #FBF7ED"></div>
+        <div style="width:38px;height:38px;border-radius:50%;background:repeating-linear-gradient(45deg,#E3E0D6,#E3E0D6 6px,#ECE9DF 6px,#ECE9DF 12px);border:2.5px solid #FBF7ED;margin-left:-12px"></div>
+        <div style="width:38px;height:38px;border-radius:50%;background:repeating-linear-gradient(45deg,#DCE1E4,#DCE1E4 6px,#E6EAEC 6px,#E6EAEC 12px);border:2.5px solid #FBF7ED;margin-left:-12px"></div>
+      </div>
+      <div style="flex:1"><div style="font-weight:900;font-size:14.5px;color:#22301E">My animals</div><div style="font-size:12px;font-weight:700;color:#77806B">Lola, Juno &amp; Kai · 3 of 24</div></div>
+      <svg width="8" height="14" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" stroke="#9AA08D" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    </div>
+    <div style="border-radius:18px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.08);overflow:hidden;flex:none">
+      <div style="padding:13px 17px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(34,48,30,0.08)"><div><div style="font-weight:800;font-size:14px;color:#22301E">Order #1042 · Journey Bracelet</div><div style="font-size:11.5px;font-weight:700;color:#77806B">Mar 10, 2026 · Delivered</div></div><svg width="8" height="14" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" stroke="#9AA08D" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+      <div style="padding:13px 17px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-weight:800;font-size:14px;color:#22301E">Order #0981 · Trail Plush + certificate</div><div style="font-size:11.5px;font-weight:700;color:#77806B">Jan 4, 2026 · Delivered</div></div><svg width="8" height="14" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" stroke="#9AA08D" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+    </div>
+    <div style="border-radius:18px;background:#FBF7ED;border:1px solid rgba(34,48,30,0.08);overflow:hidden;flex:none">
+      <div style="padding:13px 17px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(34,48,30,0.08)"><div style="font-weight:800;font-size:14px;color:#22301E">Notifications</div><div style="font-size:12px;font-weight:700;color:#77806B">Journey updates on</div></div>
+      <div style="padding:13px 17px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(34,48,30,0.08)"><div style="font-weight:800;font-size:14px;color:#22301E">Shipping address</div><svg width="8" height="14" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" stroke="#9AA08D" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+      <div style="padding:13px 17px;display:flex;align-items:center;justify-content:space-between"><div style="font-weight:800;font-size:14px;color:#22301E">Help &amp; FAQ</div><svg width="8" height="14" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" stroke="#9AA08D" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+    </div>
+    <div style="text-align:center;font-size:13px;font-weight:800;color:#C06B3E;flex:none">Sign out</div>
+  </div>
+  <div style="position:relative;padding:26px 18px 32px;background:linear-gradient(180deg,rgba(242,235,220,0),#F2EBDC 45%);display:flex;align-items:flex-end;justify-content:space-around;flex:none">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:60px"><svg width="21" height="21" viewBox="0 0 21 21"><rect x="1.5" y="1.5" width="7.5" height="7.5" rx="2" fill="#9AA08D"/><rect x="12" y="1.5" width="7.5" height="7.5" rx="2" fill="#9AA08D"/><rect x="1.5" y="12" width="7.5" height="7.5" rx="2" fill="#9AA08D"/><rect x="12" y="12" width="7.5" height="7.5" rx="2" fill="#9AA08D"/></svg><span style="font-size:10px;font-weight:800;color:#9AA08D">Binder</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:60px"><svg width="22" height="21" viewBox="0 0 22 21"><path d="M2 16 C 7 18, 9 8, 14 6 S 20 8, 20 4" stroke="#9AA08D" stroke-width="2" stroke-dasharray="1 4" fill="none" stroke-linecap="round"/><circle cx="20" cy="4" r="2.5" fill="#9AA08D"/></svg><span style="font-size:10px;font-weight:800;color:#9AA08D">Journeys</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;margin-top:-22px"><div style="width:56px;height:56px;border-radius:50%;background:#3F6B44;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(63,107,68,0.45)"><svg width="20" height="20" viewBox="0 0 18 18"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="none" stroke="#F7F2E7" stroke-width="2"/><rect x="11" y="1" width="6" height="6" rx="1.5" fill="none" stroke="#F7F2E7" stroke-width="2"/><rect x="1" y="11" width="6" height="6" rx="1.5" fill="none" stroke="#F7F2E7" stroke-width="2"/><rect x="11" y="11" width="6" height="6" rx="1.5" fill="#F7F2E7"/></svg></div><span style="font-size:10px;font-weight:900;color:#3F6B44">Scan</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:60px"><svg width="20" height="21" viewBox="0 0 20 21"><path d="M3 7h14l-1.5 12h-11z" fill="none" stroke="#9AA08D" stroke-width="2" stroke-linejoin="round"/><path d="M6.5 9V5.5a3.5 3.5 0 017 0V9" fill="none" stroke="#9AA08D" stroke-width="2"/></svg><span style="font-size:10px;font-weight:800;color:#9AA08D">Shop</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:60px"><svg width="20" height="21" viewBox="0 0 20 21"><circle cx="10" cy="6.5" r="4" fill="none" stroke="#3F6B44" stroke-width="2"/><path d="M2.5 19c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6" fill="none" stroke="#3F6B44" stroke-width="2" stroke-linecap="round"/></svg><span style="font-size:10px;font-weight:900;color:#3F6B44">Me</span></div>
+  </div>
+</div>
+</x-import></div>
+</div>
+
+<p style="margin:28px 0 0;font:12px/1.5 Nunito,system-ui,sans-serif;color:rgba(34,48,30,0.55)">Try next: “make the reveal legendary” (Tweaks panel) · “design the journey replay mid-animation” · “add a home / today feed screen”</p>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;$preview&quot;: {&quot;width&quot;: 1600, &quot;height&quot;: 1100},
+  &quot;rarity&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;common&quot;, &quot;rare&quot;, &quot;legendary&quot;], &quot;default&quot;: &quot;rare&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Reveal &amp; cards&quot;},
+  &quot;showLockedCards&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Card binder&quot;}
+}">
+class Component extends DCLogic {
+  renderVals() {
+    const r = this.props.rarity ?? 'rare';
+    const tiers = {
+      common: { label: 'COMMON', bg: '#97A18B', fg: '#22301E', ring: 'rgba(151,161,139,0.9)' },
+      rare: { label: 'RARE', bg: 'linear-gradient(135deg,#D8A94E,#B27A26)', fg: '#2E2107', ring: 'rgba(216,169,78,0.9)' },
+      legendary: { label: 'LEGENDARY', bg: 'linear-gradient(135deg,#2E8095,#C2913A)', fg: '#FFFFFF', ring: 'rgba(46,128,149,0.9)' },
+    };
+    const t = tiers[r] || tiers.rare;
+
+    const ring = (delay, size) => React.createElement('div', {
+      key: size + '-' + delay,
+      style: {
+        position: 'absolute', width: size, height: size, borderRadius: '50%',
+        border: '2px solid rgba(232,223,200,0.5)',
+        animation: 'ww-pulse 2.4s ease-out ' + delay + 's infinite',
+      },
+    });
+
+    return {
+      rarityLabel: t.label,
+      rarityBg: t.bg,
+      rarityFg: t.fg,
+      rarityRing: t.ring,
+      showLocked: this.props.showLockedCards ?? true,
+      radarRings: React.createElement('div', { style: { position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' } },
+        ring(0, 90), ring(0.8, 90), ring(1.6, 90)),
+      pulseDot: React.createElement('div', {
+        style: {
+          position: 'absolute', width: 28, height: 28, borderRadius: '50%',
+          background: 'rgba(242,193,78,0.5)',
+          animation: 'ww-pulse 2s ease-out infinite',
+        },
+      }),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "Wanderwild",
+    "slug": "wanderwild",
+    "version": "0.1.0",
+    "scheme": "wanderwild",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#14251A",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.wanderwild.app"
+    },
+    "android": {
+      "package": "com.wanderwild.app"
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Wanderwild uses the camera to scan the QR code on your keepsake."
+        }
+      ]
+    ]
+  }
+}

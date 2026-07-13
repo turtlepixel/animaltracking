@@ -1,0 +1,76 @@
+import { supabase } from './supabase';
+import type { Adoption, Animal, Journey, Product, RevealResult, Species } from './types';
+
+/** Normalize whatever a QR encodes (URL or raw) down to the bare code. */
+export function extractCode(raw: string): string {
+  const trimmed = raw.trim();
+  // If it's a URL like wanderwild://claim?code=WNDR8K4T or https://.../c/WNDR8K4T
+  const m = trimmed.match(/(?:code=|\/c\/)([A-Za-z0-9-]+)/);
+  const candidate = m ? m[1] : trimmed;
+  return candidate.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+}
+
+/** Scan → reveal. Calls the SECURITY DEFINER claim_animal() RPC. */
+export async function claimAnimal(code: string): Promise<RevealResult> {
+  const { data, error } = await supabase.rpc('claim_animal', { p_code: code });
+  if (error) throw new Error(error.message);
+  return data as RevealResult;
+}
+
+const ADOPTION_SELECT =
+  'id, animal_id, source, rarity_revealed, dedication, certificate_url, adopted_at, animal:animals(*, species:species(*))';
+
+export async function getMyAnimals(): Promise<Adoption[]> {
+  const { data, error } = await supabase
+    .from('adoptions')
+    .select(ADOPTION_SELECT)
+    .order('adopted_at', { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as unknown as Adoption[];
+}
+
+export async function getAdoption(animalId: string): Promise<Adoption | null> {
+  const { data, error } = await supabase
+    .from('adoptions')
+    .select(ADOPTION_SELECT)
+    .eq('animal_id', animalId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data as unknown as Adoption) ?? null;
+}
+
+export async function getAnimal(id: string): Promise<Animal | null> {
+  const { data, error } = await supabase
+    .from('animals')
+    .select('*, species:species(*)')
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data as unknown as Animal) ?? null;
+}
+
+export async function getSpecies(id: string): Promise<Species | null> {
+  const { data, error } = await supabase.from('species').select('*').eq('id', id).maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data as unknown as Species) ?? null;
+}
+
+export async function getJourney(animalId: string, maxPoints = 500): Promise<Journey> {
+  const { data, error } = await supabase.rpc('get_journey', {
+    p_animal_id: animalId,
+    p_max_points: maxPoints,
+  });
+  if (error) throw new Error(error.message);
+  return data as Journey;
+}
+
+export async function getProducts(): Promise<Product[]> {
+  const { data, error } = await supabase.from('products').select('*').eq('active', true);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as unknown as Product[];
+}
+
+export async function updateDedication(adoptionId: string, dedication: string): Promise<void> {
+  const { error } = await supabase.from('adoptions').update({ dedication }).eq('id', adoptionId);
+  if (error) throw new Error(error.message);
+}
