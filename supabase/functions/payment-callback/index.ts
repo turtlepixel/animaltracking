@@ -49,7 +49,9 @@ Deno.serve(async (req) => {
       const res = await markPaidAndAllocate(supabase, orderId);
       return new Response(JSON.stringify({ ok: true, codes: res.codes }), {
         status: 200,
-        headers: { 'Content-Type': 'application/json' },
+        // ACAO: the mock page runs as inline HTML inside the app's WebView,
+        // whose origin varies by platform — real providers call server-to-server.
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
       });
     }
 

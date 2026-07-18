@@ -1,5 +1,15 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Dimensions,
+  Keyboard,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
@@ -41,6 +51,55 @@ export default function Checkout() {
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState('');
+
+  // Manual keyboard handling: Android edge-to-edge (SDK 54) breaks adjustResize,
+  // so KeyboardAvoidingView leaves fields covered. Instead we pad the scroll
+  // content by the keyboard height and scroll the focused field into view.
+  const scrollRef = useRef<ScrollView>(null);
+  const scrollY = useRef(0);
+  const kbHeight = useRef(0);
+  const focusedInput = useRef<TextInput | null>(null);
+  const inputRefs = useRef<Partial<Record<keyof FormState, TextInput | null>>>({});
+  const [kbPad, setKbPad] = useState(0);
+
+  const ensureVisible = useCallback(() => {
+    const input = focusedInput.current;
+    const kb = kbHeight.current;
+    if (!input || !kb) return;
+    input.measureInWindow((_x, y, _w, h) => {
+      const winH = Dimensions.get('window').height;
+      const overlap = y + h + 16 - (winH - kb);
+      if (overlap > 0) scrollRef.current?.scrollTo({ y: scrollY.current + overlap, animated: true });
+    });
+  }, []);
+
+  useEffect(() => {
+    const showEvt = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvt = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const show = Keyboard.addListener(showEvt, (e) => {
+      kbHeight.current = e.endCoordinates.height;
+      setKbPad(e.endCoordinates.height);
+      setTimeout(ensureVisible, 60);
+    });
+    const hide = Keyboard.addListener(hideEvt, () => {
+      kbHeight.current = 0;
+      setKbPad(0);
+    });
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, [ensureVisible]);
+
+  const focusProps = (key: keyof FormState) => ({
+    ref: (r: TextInput | null) => {
+      inputRefs.current[key] = r;
+    },
+    onFocus: () => {
+      focusedInput.current = inputRefs.current[key] ?? null;
+      setTimeout(ensureVisible, 60);
+    },
+  });
 
   const quantity = Math.max(1, Math.min(5, Number(qty) || 1));
   const chosenVariant = variant && variant.length > 0 ? variant : null;
@@ -102,14 +161,20 @@ export default function Checkout() {
   if (!product) return <View style={styles.fill} />;
 
   return (
-    <KeyboardAvoidingView
-      style={styles.fill}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={insets.top}
-    >
+    <View style={styles.fill}>
       <ScrollView
-        contentContainerStyle={{ padding: 24, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 40, gap: 18 }}
+        ref={scrollRef}
+        contentContainerStyle={{
+          padding: 24,
+          paddingTop: insets.top + 16,
+          paddingBottom: insets.bottom + 40 + kbPad,
+          gap: 18,
+        }}
         keyboardShouldPersistTaps="handled"
+        onScroll={(e) => {
+          scrollY.current = e.nativeEvent.contentOffset.y;
+        }}
+        scrollEventThrottle={16}
       >
         <View style={styles.headerRow}>
           <Pressable onPress={() => router.back()} style={styles.back}>
@@ -155,21 +220,22 @@ export default function Checkout() {
             autoCorrect={false}
             placeholder="you@example.com"
             error={errors.email}
+            {...focusProps('email')}
           />
         </View>
 
         <View style={{ gap: 14 }}>
           <Text style={styles.sectionLabel}>SHIPPING ADDRESS</Text>
-          <Input label="Full name" value={form.name} onChangeText={(v) => setField('name', v)} error={errors.name} />
-          <Input label="Address line 1" value={form.line1} onChangeText={(v) => setField('line1', v)} error={errors.line1} />
-          <Input label="Address line 2 (optional)" value={form.line2} onChangeText={(v) => setField('line2', v)} />
+          <Input label="Full name" value={form.name} onChangeText={(v) => setField('name', v)} error={errors.name} {...focusProps('name')} />
+          <Input label="Address line 1" value={form.line1} onChangeText={(v) => setField('line1', v)} error={errors.line1} {...focusProps('line1')} />
+          <Input label="Address line 2 (optional)" value={form.line2} onChangeText={(v) => setField('line2', v)} {...focusProps('line2')} />
           <View style={styles.row2}>
-            <Input label="City" value={form.city} onChangeText={(v) => setField('city', v)} error={errors.city} style={{ flex: 1 }} />
-            <Input label="Region / state (optional)" value={form.region} onChangeText={(v) => setField('region', v)} style={{ flex: 1 }} />
+            <Input label="City" value={form.city} onChangeText={(v) => setField('city', v)} error={errors.city} style={{ flex: 1 }} {...focusProps('city')} />
+            <Input label="Region / state (optional)" value={form.region} onChangeText={(v) => setField('region', v)} style={{ flex: 1 }} {...focusProps('region')} />
           </View>
           <View style={styles.row2}>
-            <Input label="Postal code" value={form.postal} onChangeText={(v) => setField('postal', v)} error={errors.postal} style={{ flex: 1 }} />
-            <Input label="Country" value={form.country} onChangeText={(v) => setField('country', v)} error={errors.country} style={{ flex: 1 }} />
+            <Input label="Postal code" value={form.postal} onChangeText={(v) => setField('postal', v)} error={errors.postal} style={{ flex: 1 }} {...focusProps('postal')} />
+            <Input label="Country" value={form.country} onChangeText={(v) => setField('country', v)} error={errors.country} style={{ flex: 1 }} {...focusProps('country')} />
           </View>
         </View>
 
@@ -177,7 +243,7 @@ export default function Checkout() {
 
         <Button label="Pay" loading={submitting} onPress={onPay} />
       </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
