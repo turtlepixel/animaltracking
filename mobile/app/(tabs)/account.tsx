@@ -59,6 +59,7 @@ export default function Account() {
         </Pressable>
 
         <View style={styles.menu}>
+          <MenuItem label="My orders" onPress={() => router.push('/orders')} />
           <MenuItem label="Notifications" />
           <MenuItem label="Shipping address" />
           <MenuItem label="Help & FAQ" last />
@@ -87,12 +88,12 @@ function Stat({ value, label }: { value: string; label: string }) {
   );
 }
 
-function MenuItem({ label, last }: { label: string; last?: boolean }) {
+function MenuItem({ label, last, onPress }: { label: string; last?: boolean; onPress?: () => void }) {
   return (
-    <View style={[styles.menuItem, !last && styles.menuDivider]}>
+    <Pressable style={[styles.menuItem, !last && styles.menuDivider]} onPress={onPress}>
       <Text style={styles.menuText}>{label}</Text>
       <Text style={styles.chev}>›</Text>
-    </View>
+    </Pressable>
   );
 }
 

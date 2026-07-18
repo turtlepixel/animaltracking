@@ -1,6 +1,19 @@
 import { supabase } from './supabase';
 import type { Rarity } from './rarity';
-import type { Adoption, Animal, Journey, Product, RevealResult, Species, SpeciesCategory } from './types';
+import type {
+  Adoption,
+  Animal,
+  Journey,
+  Order,
+  Product,
+  RevealResult,
+  ShippingAddress,
+  Species,
+  SpeciesCategory,
+} from './types';
+
+const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
 /** Normalize whatever a QR encodes (URL or raw) down to the bare code. */
 export function extractCode(raw: string): string {
@@ -93,4 +106,61 @@ export async function getProducts(): Promise<Product[]> {
 export async function updateDedication(adoptionId: string, dedication: string): Promise<void> {
   const { error } = await supabase.from('adoptions').update({ dedication }).eq('id', adoptionId);
   if (error) throw new Error(error.message);
+}
+
+export interface CartLine {
+  product_id: string;
+  variant: string | null;
+  qty: number;
+}
+
+export interface CreatePaymentResult {
+  order_id: string;
+  payment_url: string;
+  total_cents: number;
+  currency: string;
+}
+
+/** Kicks off checkout: server re-prices the cart and returns a hosted payment page. */
+export async function createPayment(
+  cart: CartLine[],
+  email: string,
+  shipping: ShippingAddress,
+): Promise<CreatePaymentResult> {
+  const { data: sessionData } = await supabase.auth.getSession();
+  const token = sessionData.session?.access_token;
+  if (!token) throw new Error('Not signed in.');
+
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/create-payment`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      apikey: SUPABASE_ANON_KEY ?? '',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ cart, email, shipping }),
+  });
+
+  const body = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(body?.error ?? 'Payment could not be started.');
+  }
+  return body as CreatePaymentResult;
+}
+
+const ORDER_SELECT = '*, order_items(*, products(title))';
+
+export async function getMyOrders(): Promise<Order[]> {
+  const { data, error } = await supabase
+    .from('orders')
+    .select(ORDER_SELECT)
+    .order('created_at', { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as unknown as Order[];
+}
+
+export async function getOrder(id: string): Promise<Order | null> {
+  const { data, error } = await supabase.from('orders').select(ORDER_SELECT).eq('id', id).maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data as unknown as Order) ?? null;
 }

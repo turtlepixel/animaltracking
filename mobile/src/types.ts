@@ -84,6 +84,42 @@ export interface Journey {
   milestones: JourneyMilestone[];
 }
 
+export type OrderStatus = 'pending' | 'paid' | 'fulfilled' | 'cancelled';
+
+export interface ShippingAddress {
+  name: string;
+  line1: string;
+  line2?: string | null;
+  city: string;
+  region?: string | null;
+  postal: string;
+  country: string;
+}
+
+export interface OrderItem {
+  id: string;
+  order_id: string;
+  product_id: string;
+  variant: string | null;
+  qty: number;
+  unit_price_cents: number;
+  products?: { title: string } | null;
+}
+
+export interface Order {
+  id: string;
+  status: OrderStatus;
+  email: string;
+  currency: string;
+  subtotal_cents: number;
+  shipping_cents: number;
+  total_cents: number;
+  conservation_cents: number;
+  shipping_address: ShippingAddress | null;
+  created_at: string;
+  order_items?: OrderItem[];
+}
+
 export interface RevealResult {
   adoption_id: string;
   animal: {
