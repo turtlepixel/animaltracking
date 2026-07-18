@@ -1,17 +1,23 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { colors, font } from '@/theme';
 
+const HERO_PHOTO = 'https://images.unsplash.com/photo-1515335648329-2c4104f5f758?auto=format&fit=crop&w=1200&q=80';
+
 export default function Welcome() {
   const insets = useSafeAreaInsets();
   return (
     <LinearGradient colors={[colors.night2, colors.night3]} style={styles.fill}>
       <View style={styles.heroArt}>
-        <Text style={styles.placeholder}>( hero photo: sea turtle underwater )</Text>
+        {HERO_PHOTO ? (
+          <Image source={{ uri: HERO_PHOTO }} resizeMode="cover" style={StyleSheet.absoluteFillObject} />
+        ) : (
+          <Text style={styles.placeholder}>( hero photo: sea turtle underwater )</Text>
+        )}
       </View>
       <LinearGradient
         colors={['rgba(20,37,26,0)', colors.night2]}

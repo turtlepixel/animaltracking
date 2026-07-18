@@ -1,0 +1,246 @@
+import React, { useEffect, useMemo, useRef } from 'react';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import Mapbox, { Atmosphere, Camera, MapView, MarkerView, ShapeSource, LineLayer } from '@rnmapbox/maps';
+import type { GlobePoint } from '@/api';
+
+// pk.… public token — safe to embed; billing is by monthly active users.
+Mapbox.setAccessToken(process.env.EXPO_PUBLIC_MAPBOX_TOKEN ?? null);
+
+const COLOR: Record<string, string> = { sea: '#39D5C8', land: '#F2C14E', air: '#9AD0EC' };
+
+// Auto-spin only while zoomed out enough to see the whole globe. Once the user
+// zooms past this level, spinning stops. Higher = keeps spinning when closer.
+const SPIN_MAX_ZOOM = 2.6;
+
+export type GlobeProjection = 'globe' | 'mercator';
+
+/**
+ * Native Mapbox globe (no WebView). 3D globe projection with satellite tiles,
+ * a Fahlo-style photo-bubble marker per unlocked animal at its last-known
+ * position, and a great-circle arc back to where it was tagged.
+ * Tapping a bubble calls `onSelect` with the animal id.
+ *
+ * `styleURL` / `projection` switch the visual view; `spin` auto-rotates the
+ * globe (pausing while the user is interacting).
+ */
+export function Globe({
+  points,
+  onSelect,
+  styleURL = 'mapbox://styles/mapbox/satellite-streets-v12',
+  projection = 'globe',
+  spin = true,
+}: {
+  points: GlobePoint[];
+  onSelect?: (animalId: string) => void;
+  styleURL?: string;
+  projection?: GlobeProjection;
+  spin?: boolean;
+}) {
+  const pts = useMemo(
+    () => points.filter((p) => p.lat != null && p.lng != null),
+    [points],
+  );
+
+  // One great-circle LineString per animal (tagged → last known).
+  const arcs = useMemo(
+    () => ({
+      type: 'FeatureCollection' as const,
+      features: pts
+        .filter((p) => p.from_lat != null && p.from_lng != null)
+        .map((p) => ({
+          type: 'Feature' as const,
+          properties: { color: COLOR[p.category] ?? '#F2C14E' },
+          geometry: {
+            type: 'LineString' as const,
+            coordinates: greatCircle(p.from_lng!, p.from_lat!, p.lng!, p.lat!),
+          },
+        })),
+    }),
+    [pts],
+  );
+
+  const center: [number, number] = pts.length ? [pts[0].lng!, pts[0].lat!] : [-40, 20];
+
+  // Auto-spin: nudge the camera's longitude on a timer, pausing while the user
+  // is dragging. camPos tracks the live camera so spin resumes from wherever
+  // the user left it (preserving their zoom, since we omit zoomLevel).
+  const cameraRef = useRef<any>(null);
+  const interacting = useRef(false);
+  const zoom = useRef(pts.length ? 2.2 : 1);
+  const camPos = useRef({ lng: center[0], lat: center[1] });
+
+  useEffect(() => {
+    if (!spin) return;
+    const id = setInterval(() => {
+      // Pause while the user drags OR once they've zoomed in past the threshold.
+      if (interacting.current || zoom.current > SPIN_MAX_ZOOM || !cameraRef.current) return;
+      let lng = camPos.current.lng + 0.25;
+      if (lng > 180) lng -= 360;
+      camPos.current.lng = lng;
+      cameraRef.current.setCamera({
+        centerCoordinate: [lng, camPos.current.lat],
+        animationDuration: 100,
+        animationMode: 'linear',
+      });
+    }, 100);
+    return () => clearInterval(id);
+  }, [spin]);
+
+  const onCameraChanged = (state: any) => {
+    interacting.current = !!state?.gestures?.isGestureActive;
+    const c = state?.properties?.center;
+    if (Array.isArray(c) && c.length === 2) {
+      camPos.current.lng = c[0];
+      camPos.current.lat = c[1];
+    }
+    if (typeof state?.properties?.zoom === 'number') zoom.current = state.properties.zoom;
+  };
+
+  return (
+    <MapView
+      style={styles.fill}
+      styleURL={styleURL}
+      projection={projection}
+      scaleBarEnabled={false}
+      compassEnabled={false}
+      pitchEnabled={false}
+      rotateEnabled={false}
+      gestureSettings={{
+        panDecelerationFactor: 0, // glide after a flick: 0 = stops dead, higher = slides longer
+        zoomAnimationAmount: 1.0, // double-tap zoom step size (Android)
+        quickZoomEnabled: true, // one-finger double-tap-drag to zoom
+        pinchPanEnabled: true, // allow panning during a pinch
+      }}
+      onCameraChanged={onCameraChanged}
+    >
+      <Camera
+        ref={cameraRef}
+        defaultSettings={{ centerCoordinate: center, zoomLevel: pts.length ? 2.2 : 1 }}
+        minZoomLevel={0.8}
+        maxZoomLevel={20}
+      />
+
+      {/* Atmosphere / space glow around the globe (restores the three.js halo look) */}
+      <Atmosphere
+        style={{
+          color: 'rgb(24, 64, 70)', // fog color near the horizon
+          highColor: 'rgb(70, 190, 180)', // upper-atmosphere teal glow
+          horizonBlend: 0.08, // how far the glow bleeds up from the rim
+          spaceColor: 'rgb(6, 14, 22)', // background "space"
+          starIntensity: 0.2, // faint stars
+        }}
+      />
+
+      <ShapeSource id="journey-arcs" shape={arcs}>
+        <LineLayer
+          id="journey-arcs-line"
+          style={{
+            lineColor: ['get', 'color'],
+            lineWidth: 2.5,
+            lineDasharray: [1, 1.6],
+            lineCap: 'round',
+            lineOpacity: 0.9,
+          }}
+        />
+      </ShapeSource>
+
+      {pts.map((p) => {
+        const c = COLOR[p.category] ?? '#F2C14E';
+        return (
+          <MarkerView
+            key={p.animal_id}
+            coordinate={[p.lng!, p.lat!]}
+            anchor={{ x: 0.5, y: 1 }}
+            allowOverlap
+          >
+            <Pressable style={styles.pin} onPress={() => onSelect?.(p.animal_id)}>
+              <Text style={styles.name}>{p.name}</Text>
+              <View style={[styles.bubble, { borderColor: c }]}>
+                {p.hero_image ? (
+                  <Image source={{ uri: p.hero_image }} resizeMode="cover" style={styles.photo} />
+                ) : null}
+              </View>
+              <View style={[styles.stem, { borderTopColor: c }]} />
+            </Pressable>
+          </MarkerView>
+        );
+      })}
+    </MapView>
+  );
+}
+
+/** Great-circle interpolation (spherical linear) between two lng/lat points. */
+function greatCircle(
+  fromLng: number,
+  fromLat: number,
+  toLng: number,
+  toLat: number,
+  segments = 48,
+): [number, number][] {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const deg = (r: number) => (r * 180) / Math.PI;
+  const toVec = (lng: number, lat: number): [number, number, number] => [
+    Math.cos(rad(lat)) * Math.cos(rad(lng)),
+    Math.cos(rad(lat)) * Math.sin(rad(lng)),
+    Math.sin(rad(lat)),
+  ];
+  const a = toVec(fromLng, fromLat);
+  const b = toVec(toLng, toLat);
+  const dot = Math.min(1, Math.max(-1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
+  const omega = Math.acos(dot);
+  if (omega < 1e-6) {
+    return [
+      [fromLng, fromLat],
+      [toLng, toLat],
+    ];
+  }
+  const sinOmega = Math.sin(omega);
+  const coords: [number, number][] = [];
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments;
+    const A = Math.sin((1 - t) * omega) / sinOmega;
+    const B = Math.sin(t * omega) / sinOmega;
+    const x = A * a[0] + B * b[0];
+    const y = A * a[1] + B * b[1];
+    const z = A * a[2] + B * b[2];
+    coords.push([deg(Math.atan2(y, x)), deg(Math.asin(Math.min(1, Math.max(-1, z))))]);
+  }
+  return coords;
+}
+
+// Styles for the bubble marker, name label, and stem triangle.
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  pin: { alignItems: 'center' },
+  name: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#EAF5F0',
+    textShadowColor: 'rgba(0,0,0,0.8)',
+    textShadowRadius: 3,
+    marginBottom: 3,
+  },
+  bubble: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    borderWidth: 3,
+    backgroundColor: '#0d1b1a',
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOpacity: 0.5,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 6,
+  },
+  photo: { width: '100%', height: '100%' },
+  stem: {
+    width: 0,
+    height: 0,
+    borderLeftWidth: 6,
+    borderRightWidth: 6,
+    borderTopWidth: 10,
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+  },
+});

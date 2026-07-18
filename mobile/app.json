@@ -30,6 +30,13 @@
           "cameraPermission": "Wanderwild uses the camera to scan the QR code on your keepsake."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "3e1a76ee-7b04-4f8e-8d21-50a6c8827085"
+      }
+    },
+    "owner": "denis.nasi"
   }
 }

@@ -1,0 +1,132 @@
+import React, { useMemo } from 'react';
+import { WebView } from 'react-native-webview';
+import type { GlobePoint } from '@/api';
+
+const COLOR: Record<string, string> = { sea: '#39D5C8', land: '#F2C14E', air: '#9AD0EC' };
+
+/**
+ * Interactive WebGL globe (globe.gl / three.js) rendered inside a WebView.
+ * Each unlocked animal is a Fahlo-style photo bubble floating above its
+ * last-known position, with an animated arc back to where it was tagged.
+ * Tapping a bubble posts the animal id back to React Native via `onSelect`.
+ *
+ * globe.gl + the Earth texture load from CDN, so the device needs a connection
+ * on first paint (there's a loading state until the globe is ready). The Earth
+ * is a single fixed-resolution texture — deep zoom is allowed but gets soft up
+ * close; a tiled map engine would be needed for Google-Earth-style detail.
+ */
+export function Globe({
+  points,
+  onSelect,
+}: {
+  points: GlobePoint[];
+  onSelect?: (animalId: string) => void;
+}) {
+  const html = useMemo(() => buildHtml(points), [points]);
+
+  return (
+    <WebView
+      originWhitelist={['*']}
+      source={{ html }}
+      style={{ backgroundColor: 'transparent', flex: 1 }}
+      javaScriptEnabled
+      domStorageEnabled
+      scrollEnabled={false}
+      androidLayerType="hardware"
+      onMessage={(e) => {
+        try {
+          const msg = JSON.parse(e.nativeEvent.data);
+          if (msg?.type === 'select' && msg.animal_id) onSelect?.(msg.animal_id);
+        } catch {
+          /* ignore non-JSON messages */
+        }
+      }}
+    />
+  );
+}
+
+function buildHtml(points: GlobePoint[]): string {
+  const pts = points
+    .filter((p) => p.lat != null && p.lng != null)
+    .map((p) => ({
+      animal_id: p.animal_id,
+      name: p.name,
+      rarity: p.rarity,
+      color: COLOR[p.category] ?? '#F2C14E',
+      photo: p.hero_image ?? '',
+      lat: p.lat,
+      lng: p.lng,
+      fromLat: p.from_lat,
+      fromLng: p.from_lng,
+    }));
+  const data = JSON.stringify(pts);
+
+  return `<!doctype html><html><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<style>
+  html,body{margin:0;height:100%;background:transparent;overflow:hidden;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+  #g{position:absolute;inset:0;}
+  #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#7FB6AE;font-weight:700;letter-spacing:1px;font-size:13px;}
+  /* Fahlo-style photo bubble marker */
+  .pin{position:relative;cursor:pointer;pointer-events:auto;transform:translateY(-26px);
+    transition:transform .12s ease;}
+  .pin:active{transform:translateY(-26px) scale(.94);}
+  .bub{width:46px;height:46px;border-radius:50%;border:3px solid var(--c);
+    background:#0d1b1a center/cover no-repeat;
+    box-shadow:0 4px 12px rgba(0,0,0,.55),0 0 0 2px rgba(0,0,0,.35);}
+  .stem{position:absolute;left:50%;top:100%;width:0;height:0;transform:translateX(-50%);
+    border-left:6px solid transparent;border-right:6px solid transparent;
+    border-top:10px solid var(--c);filter:drop-shadow(0 2px 2px rgba(0,0,0,.4));}
+  .name{position:absolute;left:50%;top:-20px;transform:translateX(-50%);white-space:nowrap;
+    font-size:11px;font-weight:800;color:#EAF5F0;text-shadow:0 1px 3px rgba(0,0,0,.8);}
+</style></head>
+<body>
+  <div id="g"></div>
+  <div id="load">Spinning up the globe…</div>
+  <script src="https://unpkg.com/globe.gl"></script>
+  <script>
+    var POINTS = ${data};
+    var arcs = POINTS.filter(function(p){return p.fromLat!=null&&p.fromLng!=null;})
+      .map(function(p){return {startLat:p.fromLat,startLng:p.fromLng,endLat:p.lat,endLng:p.lng,color:p.color};});
+    var rgb = function(c){return c==='#39D5C8'?'57,213,200':c==='#9AD0EC'?'154,208,236':'242,193,78';};
+
+    function makePin(p){
+      var el = document.createElement('div');
+      el.className='pin';
+      el.style.setProperty('--c', p.color);
+      var bubStyle = p.photo ? ' style="background-image:url(\\''+p.photo+'\\')"' : '';
+      el.innerHTML = '<div class="name">'+p.name+'</div><div class="bub"'+bubStyle+'></div><div class="stem"></div>';
+      el.onclick = function(){ if(window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({type:'select',animal_id:p.animal_id})); };
+      return el;
+    }
+
+    var world = Globe()(document.getElementById('g'))
+      .backgroundColor('rgba(0,0,0,0)')
+      .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
+      .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
+      .showAtmosphere(true).atmosphereColor('#4FD1C5').atmosphereAltitude(0.22)
+      .arcsData(arcs).arcColor('color').arcAltitude(0.28).arcStroke(0.5)
+      .arcDashLength(0.4).arcDashGap(0.6).arcDashAnimateTime(2600)
+      // Pulsing ring under each bubble
+      .ringsData(POINTS).ringColor(function(p){var c=rgb(p.color);return function(t){return 'rgba('+c+','+(1-t)+')';};})
+      .ringMaxRadius(4).ringPropagationSpeed(2.2).ringRepeatPeriod(1100)
+      // Photo-bubble markers
+      .htmlElementsData(POINTS).htmlLat('lat').htmlLng('lng').htmlElement(makePin);
+
+    // Frame the collection: center on the first (most recent) animal, else a default view.
+    var view = POINTS.length ? {lat:POINTS[0].lat, lng:POINTS[0].lng, altitude:1.9} : {lat:20,lng:-40,altitude:2.6};
+    world.pointOfView(view, 0);
+    var c = world.controls();
+    c.autoRotate = true; c.autoRotateSpeed = 0.5; c.enableZoom = true;
+    c.minDistance = 110; c.maxDistance = 400;   // deeper zoom-in than before
+    c.addEventListener('start', function(){ c.autoRotate = false; });
+
+    function size(){ world.width(window.innerWidth).height(window.innerHeight); }
+    window.addEventListener('resize', size); size();
+    world.onGlobeReady(function(){ var l=document.getElementById('load'); if(l) l.style.display='none'; });
+    setTimeout(function(){ var l=document.getElementById('load'); if(l) l.style.display='none'; }, 4000);
+  </script>
+</body></html>`;
+}

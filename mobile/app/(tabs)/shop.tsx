@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -51,7 +51,11 @@ export default function Shop() {
               </View>
             </View>
             <View style={styles.cardPhoto}>
-              <Text style={styles.cardPhotoText}>( photo )</Text>
+              {p.images?.[0] ? (
+                <Image source={{ uri: p.images[0] }} resizeMode="cover" style={StyleSheet.absoluteFillObject} />
+              ) : (
+                <Text style={styles.cardPhotoText}>( photo )</Text>
+              )}
             </View>
           </Pressable>
         ))}

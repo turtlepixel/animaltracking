@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,7 +28,11 @@ export default function AnimalProfile() {
   return (
     <View style={styles.fill}>
       <View style={styles.hero}>
-        <Text style={styles.heroText}>( {animal.name} hero photo )</Text>
+        {animal.hero_image ? (
+          <Image source={{ uri: animal.hero_image }} resizeMode="cover" style={StyleSheet.absoluteFillObject} />
+        ) : (
+          <Text style={styles.heroText}>( {animal.name} hero photo )</Text>
+        )}
         <LinearGradient colors={['rgba(20,37,26,0)', 'rgba(14,24,16,0.85)']} style={styles.heroFade} />
         <Pressable style={[styles.back, { top: insets.top + 6 }]} onPress={() => router.back()}>
           <Text style={styles.backText}>‹</Text>

@@ -22,15 +22,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const { data } = await supabase.auth.getSession();
       if (!active) return;
 
-      if (data.session) {
-        setSession(data.session);
-      } else if (hasConfig) {
+      let current = data.session;
+
+      // A persisted anonymous session may already be expired (token lives ~1h).
+      // Force a refresh; if the refresh token is stale/invalid, drop it so we
+      // fall through to a fresh anonymous sign-in instead of using a dead token.
+      if (current && (current.expires_at ?? 0) * 1000 < Date.now()) {
+        const { data: refreshed } = await supabase.auth.refreshSession();
+        current = refreshed.session ?? null;
+      }
+
+      if (!current && hasConfig) {
         // MVP: give every visitor an anonymous identity so claim_animal() works
         // immediately. Upgrade to email/Apple/Google later without losing the collection.
         const { data: anon } = await supabase.auth.signInAnonymously();
-        if (active) setSession(anon.session ?? null);
+        current = anon.session ?? null;
       }
-      if (active) setLoading(false);
+
+      if (active) {
+        setSession(current);
+        setLoading(false);
+      }
     }
 
     bootstrap();

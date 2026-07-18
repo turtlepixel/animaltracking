@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
@@ -28,7 +28,11 @@ export default function ProductDetail() {
   return (
     <View style={styles.fill}>
       <View style={styles.hero}>
-        <Text style={styles.heroText}>( {product.title} photo )</Text>
+        {product.images?.[0] ? (
+          <Image source={{ uri: product.images[0] }} resizeMode="cover" style={StyleSheet.absoluteFillObject} />
+        ) : (
+          <Text style={styles.heroText}>( {product.title} photo )</Text>
+        )}
         <Pressable style={[styles.back, { top: insets.top + 6 }]} onPress={() => router.back()}>
           <Text style={styles.backText}>‹</Text>
         </Pressable>

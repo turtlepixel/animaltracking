@@ -1,17 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Slider from '@react-native-community/slider';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Mapbox, { Camera, LineLayer, MapView, MarkerView, ShapeSource } from '@rnmapbox/maps';
 import { getAnimal, getJourney } from '@/api';
-import { colors, font, radius } from '@/theme';
+import { colors, font } from '@/theme';
 import type { Animal, Journey } from '@/types';
 
-const W = 380;
-const H = 460;
-const PAD = 56;
+// Ensure the token is set even if the journey screen is opened directly.
+Mapbox.setAccessToken(process.env.EXPO_PUBLIC_MAPBOX_TOKEN ?? null);
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export default function JourneyMap() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -28,52 +28,53 @@ export default function JourneyMap() {
     getAnimal(String(id)).then(setAnimal).catch(() => {});
   }, [id]);
 
-  // Project lng/lat into the SVG box with uniform scaling.
-  const projected = useMemo(() => {
-    const pts = journey?.points ?? [];
-    if (pts.length === 0) return [];
-    const lngs = pts.map((p) => p.lng);
-    const lats = pts.map((p) => p.lat);
-    const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
-    const minLat = Math.min(...lats), maxLat = Math.max(...lats);
-    const spanLng = Math.max(0.0001, maxLng - minLng);
-    const spanLat = Math.max(0.0001, maxLat - minLat);
-    const scale = Math.min((W - 2 * PAD) / spanLng, (H - 2 * PAD) / spanLat);
-    const offX = (W - spanLng * scale) / 2;
-    const offY = (H - spanLat * scale) / 2;
-    return pts.map((p) => ({
-      x: offX + (p.lng - minLng) * scale,
-      y: offY + (maxLat - p.lat) * scale, // invert: north = up
-      km: p.km,
-      t: p.t,
-    }));
-  }, [journey]);
+  const pts = journey?.points ?? [];
+  const n = pts.length;
 
-  const n = projected.length;
+  // Interpolate the current position (and cumulative km) at `progress`.
   const cursor = n > 0 ? progress * (n - 1) : 0;
   const idx = Math.floor(cursor);
   const frac = cursor - idx;
   const cur = useMemo(() => {
     if (n === 0) return null;
-    const a = projected[Math.min(idx, n - 1)];
-    const b = projected[Math.min(idx + 1, n - 1)];
+    const a = pts[Math.min(idx, n - 1)];
+    const b = pts[Math.min(idx + 1, n - 1)];
     return {
-      x: a.x + (b.x - a.x) * frac,
-      y: a.y + (b.y - a.y) * frac,
-      km: Math.round(a.km + (b.km - a.km) * frac),
+      lng: lerp(a.lng, b.lng, frac),
+      lat: lerp(a.lat, b.lat, frac),
+      km: Math.round(lerp(a.km, b.km, frac)),
     };
-  }, [projected, idx, frac, n]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [journey, idx, frac, n]);
 
-  const fullPath = useMemo(
-    () => (projected.length ? 'M' + projected.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' L ') : ''),
-    [projected],
+  // Full track (faint dashed) and the travelled portion (solid gold).
+  const fullLine = useMemo(
+    () => lineFeature(pts.map((p) => [p.lng, p.lat])),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [journey],
   );
-  const donePath = useMemo(() => {
-    if (n === 0) return '';
-    const upto = projected.slice(0, idx + 1).map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
-    if (cur) upto.push(`${cur.x.toFixed(1)} ${cur.y.toFixed(1)}`);
-    return 'M' + upto.join(' L ');
-  }, [projected, idx, cur, n]);
+  const doneLine = useMemo(() => {
+    if (n === 0 || !cur) return lineFeature([]);
+    const coords = pts.slice(0, idx + 1).map((p) => [p.lng, p.lat] as [number, number]);
+    coords.push([cur.lng, cur.lat]);
+    return lineFeature(coords);
+  }, [pts, idx, cur, n]);
+
+  // Fit the camera to the whole track once it loads (memoized so it doesn't refit each frame).
+  const bounds = useMemo(() => {
+    if (n === 0) return null;
+    const lngs = pts.map((p) => p.lng);
+    const lats = pts.map((p) => p.lat);
+    return {
+      ne: [Math.max(...lngs), Math.max(...lats)] as [number, number],
+      sw: [Math.min(...lngs), Math.min(...lats)] as [number, number],
+      paddingTop: insets.top + 90,
+      paddingBottom: 340,
+      paddingLeft: 60,
+      paddingRight: 60,
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [journey]);
 
   // Play loop
   useEffect(() => {
@@ -103,15 +104,44 @@ export default function JourneyMap() {
   const doneDay = animal ? Math.round(progress * animal.total_days) : 0;
 
   return (
-    <LinearGradient colors={[colors.ocean, colors.oceanDeep]} style={styles.fill}>
-      <Svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={styles.map}>
-        {fullPath ? <Path d={fullPath} stroke="rgba(232,223,200,0.35)" strokeWidth={3} strokeDasharray="2 10" fill="none" strokeLinecap="round" /> : null}
-        {donePath ? <Path d={donePath} stroke={colors.gold} strokeWidth={3.5} fill="none" strokeLinecap="round" /> : null}
-        {projected[0] ? <Circle cx={projected[0].x} cy={projected[0].y} r={6} fill={colors.ocean} stroke={colors.sand} strokeWidth={3} /> : null}
-        {cur ? <Circle cx={cur.x} cy={cur.y} r={7} fill={colors.gold} stroke="rgba(242,193,78,0.35)" strokeWidth={5} /> : null}
-      </Svg>
+    <View style={styles.fill}>
+      <MapView
+        style={StyleSheet.absoluteFill}
+        styleURL="mapbox://styles/mapbox/satellite-streets-v12"
+        scaleBarEnabled={false}
+        compassEnabled={false}
+        rotateEnabled={false}
+        pitchEnabled={false}
+        attributionEnabled={false}
+        logoEnabled={false}
+      >
+        {bounds ? <Camera defaultSettings={{ bounds }} /> : <Camera />}
 
-      <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
+        <ShapeSource id="track-full" shape={fullLine}>
+          <LineLayer
+            id="track-full-line"
+            style={{ lineColor: 'rgba(232,223,200,0.5)', lineWidth: 2.5, lineDasharray: [1.5, 3], lineCap: 'round' }}
+          />
+        </ShapeSource>
+        <ShapeSource id="track-done" shape={doneLine}>
+          <LineLayer id="track-done-line" style={{ lineColor: colors.gold, lineWidth: 4, lineCap: 'round', lineJoin: 'round' }} />
+        </ShapeSource>
+
+        {n > 0 ? (
+          <MarkerView coordinate={[pts[0].lng, pts[0].lat]} anchor={{ x: 0.5, y: 0.5 }}>
+            <View style={styles.startDot} />
+          </MarkerView>
+        ) : null}
+        {cur ? (
+          <MarkerView coordinate={[cur.lng, cur.lat]} anchor={{ x: 0.5, y: 0.5 }} allowOverlap>
+            <View style={styles.curOuter}>
+              <View style={styles.curInner} />
+            </View>
+          </MarkerView>
+        ) : null}
+      </MapView>
+
+      <View style={[styles.header, { paddingTop: insets.top + 6 }]} pointerEvents="box-none">
         <Pressable style={styles.hBtn} onPress={() => router.back()}>
           <Text style={styles.hBtnText}>‹</Text>
         </Pressable>
@@ -125,67 +155,102 @@ export default function JourneyMap() {
 
       <View style={[styles.sheet, { paddingBottom: insets.bottom + 24 }]}>
         <View style={styles.grab} />
-        <View style={styles.controls}>
-          <Pressable style={styles.playBtn} onPress={togglePlay}>
-            <Text style={styles.playIcon}>{playing ? '❚❚' : '▶'}</Text>
-          </Pressable>
-          <View style={{ flex: 1 }}>
-            <View style={styles.scrubLabels}>
-              <Text style={styles.scrubText}>{animal ? `Day ${doneDay} of ${animal.total_days}` : ''}</Text>
-              <Pressable onPress={() => setSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1))}>
-                <Text style={styles.speed}>{speed}×</Text>
+        {n === 0 ? (
+          <Text style={styles.empty}>No track recorded for this animal yet.</Text>
+        ) : (
+          <>
+            <View style={styles.controls}>
+              <Pressable style={styles.playBtn} onPress={togglePlay}>
+                <Text style={styles.playIcon}>{playing ? '❚❚' : '▶'}</Text>
               </Pressable>
-            </View>
-            <Slider
-              minimumValue={0}
-              maximumValue={1}
-              value={progress}
-              onValueChange={(v) => {
-                setPlaying(false);
-                setProgress(v);
-              }}
-              minimumTrackTintColor={colors.primary}
-              maximumTrackTintColor="#E7DCC6"
-              thumbTintColor={colors.primary}
-            />
-          </View>
-        </View>
-
-        <ScrollView style={{ maxHeight: 180 }} contentContainerStyle={{ paddingTop: 8 }}>
-          {milestones.map((m) => {
-            const reached = doneDay >= m.day;
-            return (
-              <View key={m.day} style={[styles.milestone, { opacity: reached ? 1 : 0.45 }]}>
-                <View style={[styles.mBadge, reached && styles.mBadgeOn]}>
-                  <Text style={[styles.mBadgeText, reached && styles.mBadgeTextOn]}>D{m.day}</Text>
+              <View style={{ flex: 1 }}>
+                <View style={styles.scrubLabels}>
+                  <Text style={styles.scrubText}>{animal ? `Day ${doneDay} of ${animal.total_days}` : ''}</Text>
+                  <Pressable onPress={() => setSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1))}>
+                    <Text style={styles.speed}>{speed}×</Text>
+                  </Pressable>
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.mTitle}>{m.title}</Text>
-                  <Text style={styles.mSub}>
-                    {m.place ? `${m.place} · ` : ''}
-                    {m.km.toLocaleString()} km
-                  </Text>
-                </View>
+                <Slider
+                  minimumValue={0}
+                  maximumValue={1}
+                  value={progress}
+                  onValueChange={(v) => {
+                    setPlaying(false);
+                    setProgress(v);
+                  }}
+                  minimumTrackTintColor={colors.primary}
+                  maximumTrackTintColor="#E7DCC6"
+                  thumbTintColor={colors.primary}
+                />
               </View>
-            );
-          })}
-        </ScrollView>
+            </View>
+
+            <ScrollView style={{ maxHeight: 170 }} contentContainerStyle={{ paddingTop: 8 }}>
+              {milestones.map((m) => {
+                const reached = doneDay >= m.day;
+                return (
+                  <View key={m.day} style={[styles.milestone, { opacity: reached ? 1 : 0.45 }]}>
+                    <View style={[styles.mBadge, reached && styles.mBadgeOn]}>
+                      <Text style={[styles.mBadgeText, reached && styles.mBadgeTextOn]}>D{m.day}</Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.mTitle}>{m.title}</Text>
+                      <Text style={styles.mSub}>
+                        {m.place ? `${m.place} · ` : ''}
+                        {m.km.toLocaleString()} km
+                      </Text>
+                    </View>
+                  </View>
+                );
+              })}
+            </ScrollView>
+          </>
+        )}
       </View>
-    </LinearGradient>
+    </View>
   );
 }
 
+function lineFeature(coords: [number, number][]) {
+  return {
+    type: 'Feature' as const,
+    properties: {},
+    geometry: { type: 'LineString' as const, coordinates: coords.length >= 2 ? coords : [] },
+  };
+}
+
 const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  map: { position: 'absolute', top: 60, alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 },
-  hBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(14,24,16,0.45)', alignItems: 'center', justifyContent: 'center' },
+  fill: { flex: 1, backgroundColor: colors.ocean },
+  startDot: { width: 14, height: 14, borderRadius: 7, backgroundColor: colors.ocean, borderColor: colors.sand, borderWidth: 3 },
+  curOuter: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: 'rgba(242,193,78,0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  curInner: { width: 14, height: 14, borderRadius: 7, backgroundColor: colors.gold, borderColor: '#fff', borderWidth: 2 },
+  header: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+  },
+  hBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(14,24,16,0.55)', alignItems: 'center', justifyContent: 'center' },
   hBtnText: { color: colors.onDark, fontSize: 26, fontFamily: font.bold, marginTop: -4 },
-  hPill: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 999, backgroundColor: 'rgba(14,24,16,0.45)' },
+  hPill: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 999, backgroundColor: 'rgba(14,24,16,0.55)' },
   hPillText: { color: colors.onDark, fontFamily: font.extrabold, fontSize: 14 },
   hKm: { color: '#9FC4CE', fontFamily: font.extrabold, fontSize: 12 },
   sheet: {
-    marginTop: 'auto',
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
     backgroundColor: colors.card,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
@@ -193,6 +258,7 @@ const styles = StyleSheet.create({
     paddingTop: 14,
   },
   grab: { width: 40, height: 5, borderRadius: 999, backgroundColor: 'rgba(34,48,30,0.15)', alignSelf: 'center', marginBottom: 14 },
+  empty: { fontFamily: font.semibold, fontSize: 14, color: colors.muted, textAlign: 'center', paddingVertical: 20 },
   controls: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   playBtn: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   playIcon: { color: colors.onDark, fontSize: 16, fontFamily: font.black },

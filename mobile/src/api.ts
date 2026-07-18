@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
-import type { Adoption, Animal, Journey, Product, RevealResult, Species } from './types';
+import type { Rarity } from './rarity';
+import type { Adoption, Animal, Journey, Product, RevealResult, Species, SpeciesCategory } from './types';
 
 /** Normalize whatever a QR encodes (URL or raw) down to the bare code. */
 export function extractCode(raw: string): string {
@@ -62,6 +63,25 @@ export async function getJourney(animalId: string, maxPoints = 500): Promise<Jou
   });
   if (error) throw new Error(error.message);
   return data as Journey;
+}
+
+/** One plottable point per unlocked animal, for the home globe. */
+export interface GlobePoint {
+  animal_id: string;
+  name: string;
+  rarity: Rarity;
+  category: SpeciesCategory;
+  hero_image: string | null;
+  lat: number | null;
+  lng: number | null;
+  from_lat: number | null;
+  from_lng: number | null;
+}
+
+export async function getMyGlobePoints(): Promise<GlobePoint[]> {
+  const { data, error } = await supabase.rpc('get_my_globe_points');
+  if (error) throw new Error(error.message);
+  return (data ?? []) as GlobePoint[];
 }
 
 export async function getProducts(): Promise<Product[]> {

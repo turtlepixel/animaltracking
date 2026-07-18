@@ -62,6 +62,38 @@ insert into journey_milestones (animal_id, day_number, ts, title, description, p
   ('a0000001-0000-4000-8000-000000000001', 118, '2025-06-15T09:00:00Z', 'Crossed the Mid-Atlantic Ridge', 'Reached open ocean, halfway across the Atlantic.', 'Open ocean', 3980),
   ('a0000001-0000-4000-8000-000000000001', 287, '2025-12-15T09:00:00Z', 'Reached the Caribbean shelf', '78 dives logged along the way.', 'Near Anegada', 8412);
 
+-- Kai's journey points (Juno Beach, Florida → open Atlantic) --------------
+insert into journey_points (animal_id, ts, geo, cumulative_km) values
+  ('a0000002-0000-4000-8000-000000000002', '2025-04-10T09:00:00Z', ST_SetSRID(ST_MakePoint(-80.1, 26.7),4326)::geography, 0),
+  ('a0000002-0000-4000-8000-000000000002', '2025-04-28T09:00:00Z', ST_SetSRID(ST_MakePoint(-79.5, 28.0),4326)::geography, 220),
+  ('a0000002-0000-4000-8000-000000000002', '2025-05-20T09:00:00Z', ST_SetSRID(ST_MakePoint(-78.5, 29.3),4326)::geography, 560),
+  ('a0000002-0000-4000-8000-000000000002', '2025-06-15T09:00:00Z', ST_SetSRID(ST_MakePoint(-77.0, 29.9),4326)::geography, 980),
+  ('a0000002-0000-4000-8000-000000000002', '2025-07-10T09:00:00Z', ST_SetSRID(ST_MakePoint(-76.0, 30.2),4326)::geography, 1450),
+  ('a0000002-0000-4000-8000-000000000002', '2025-08-05T09:00:00Z', ST_SetSRID(ST_MakePoint(-75.5, 30.6),4326)::geography, 1950),
+  ('a0000002-0000-4000-8000-000000000002', '2025-09-10T09:00:00Z', ST_SetSRID(ST_MakePoint(-74.8, 30.9),4326)::geography, 2600),
+  ('a0000002-0000-4000-8000-000000000002', '2025-10-20T09:00:00Z', ST_SetSRID(ST_MakePoint(-74.0, 31.2),4326)::geography, 3120);
+
+insert into journey_milestones (animal_id, day_number, ts, title, description, place_label, cumulative_km) values
+  ('a0000002-0000-4000-8000-000000000002', 0,   '2025-04-10T09:00:00Z', 'Tagged at Juno Beach', 'Fitted with a satellite tag and released into the surf.', 'Juno Beach, Florida', 0),
+  ('a0000002-0000-4000-8000-000000000002', 93,  '2025-07-10T09:00:00Z', 'Crossed into the open Atlantic', 'Left the continental shelf behind, riding the Gulf Stream north-east.', 'Open Atlantic', 1450),
+  ('a0000002-0000-4000-8000-000000000002', 190, '2025-10-20T09:00:00Z', 'Last signal received east of the Carolinas', 'Tag battery fading, but 3,120 km logged since release.', 'Open Atlantic, east of the Carolinas', 3120);
+
+-- Luna's journey points (Greater Yellowstone wandering loop) --------------
+insert into journey_points (animal_id, ts, geo, cumulative_km) values
+  ('a0000003-0000-4000-8000-000000000003', '2025-03-05T09:00:00Z', ST_SetSRID(ST_MakePoint(-110.7, 44.6),4326)::geography, 0),
+  ('a0000003-0000-4000-8000-000000000003', '2025-03-28T09:00:00Z', ST_SetSRID(ST_MakePoint(-110.9, 44.8),4326)::geography, 180),
+  ('a0000003-0000-4000-8000-000000000003', '2025-04-25T09:00:00Z', ST_SetSRID(ST_MakePoint(-111.2, 44.5),4326)::geography, 420),
+  ('a0000003-0000-4000-8000-000000000003', '2025-05-30T09:00:00Z', ST_SetSRID(ST_MakePoint(-110.5, 44.9),4326)::geography, 700),
+  ('a0000003-0000-4000-8000-000000000003', '2025-07-05T09:00:00Z', ST_SetSRID(ST_MakePoint(-111.0, 45.2),4326)::geography, 1020),
+  ('a0000003-0000-4000-8000-000000000003', '2025-08-10T09:00:00Z', ST_SetSRID(ST_MakePoint(-111.6, 44.9),4326)::geography, 1320),
+  ('a0000003-0000-4000-8000-000000000003', '2025-09-20T09:00:00Z', ST_SetSRID(ST_MakePoint(-111.1, 45.3),4326)::geography, 1600),
+  ('a0000003-0000-4000-8000-000000000003', '2025-11-10T09:00:00Z', ST_SetSRID(ST_MakePoint(-111.4, 45.1),4326)::geography, 1840);
+
+insert into journey_milestones (animal_id, day_number, ts, title, description, place_label, cumulative_km) values
+  ('a0000003-0000-4000-8000-000000000003', 0,   '2025-03-05T09:00:00Z', 'Collared near Lamar Valley', 'Fitted with a GPS tracking collar as part of the pack monitoring program.', 'Yellowstone, Wyoming', 0),
+  ('a0000003-0000-4000-8000-000000000003', 122, '2025-07-05T09:00:00Z', 'Crossed the Yellowstone River valley', 'Pushed north into fresh hunting grounds with the rest of the pack.', 'Yellowstone River valley', 1020),
+  ('a0000003-0000-4000-8000-000000000003', 250, '2025-11-10T09:00:00Z', 'Settled into a new denning area', 'Signals suggest the pack has begun scouting a den site for winter.', 'Northern range, Yellowstone ecosystem', 1840);
+
 -- Conservation partner ------------------------------------------------------
 insert into conservation_partners (id, name, region, description, url, species_ids) values
   ('c0000001-0000-4000-8000-000000000001', 'Cabo Verde Nest Patrol', 'Cabo Verde',
@@ -88,3 +120,29 @@ insert into claim_codes (code, status, unlock_species_id, unlock_category, produ
   ('SEATRTL2', 'unclaimed', '11111111-1111-4111-8111-111111111111', null, 'b0000001-0000-4000-8000-000000000001'),
   ('WLFPCK01', 'unclaimed', '22222222-2222-4222-8222-222222222222', null, 'b0000002-0000-4000-8000-000000000002'),
   ('FREEWILD', 'unclaimed', null, null, 'b0000003-0000-4000-8000-000000000003');  -- fully random pool
+
+-- Hero photos (verified free-to-use Unsplash images) ------------------------
+update species set hero_image = 'https://images.unsplash.com/photo-1615708639617-342a7f590131?auto=format&fit=crop&w=1200&q=80'
+  where id = '11111111-1111-4111-8111-111111111111';
+
+update species set hero_image = 'https://images.unsplash.com/photo-1510853675132-58241c941e4f?auto=format&fit=crop&w=1200&q=80'
+  where id = '22222222-2222-4222-8222-222222222222';
+
+update animals set hero_image = 'https://images.unsplash.com/photo-1562255618-d79c47bdcfff?auto=format&fit=crop&w=1200&q=80'
+  where id = 'a0000001-0000-4000-8000-000000000001';
+
+update animals set hero_image = 'https://images.unsplash.com/photo-1743613329280-94fc9b754944?auto=format&fit=crop&w=1200&q=80'
+  where id = 'a0000002-0000-4000-8000-000000000002';
+
+update animals set hero_image = 'https://images.unsplash.com/photo-1425141750113-187b6a13e28c?auto=format&fit=crop&w=1200&q=80'
+  where id = 'a0000003-0000-4000-8000-000000000003';
+
+-- Product photos (verified free-to-use Unsplash images) ---------------------
+update products set images = '["https://images.unsplash.com/photo-1615708639617-342a7f590131?auto=format&fit=crop&w=1200&q=80"]'::jsonb
+  where id = 'b0000001-0000-4000-8000-000000000001';
+
+update products set images = '["https://images.unsplash.com/photo-1510853675132-58241c941e4f?auto=format&fit=crop&w=1200&q=80"]'::jsonb
+  where id = 'b0000002-0000-4000-8000-000000000002';
+
+update products set images = '["https://images.unsplash.com/photo-1515335648329-2c4104f5f758?auto=format&fit=crop&w=1200&q=80"]'::jsonb
+  where id = 'b0000003-0000-4000-8000-000000000003';

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Share, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Image, Share, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Button } from '@/components/Button';
@@ -124,7 +124,11 @@ export default function Reveal() {
         <View style={[styles.card, { shadowColor: '#000' }]}>
           <View style={[styles.cardRing, { borderColor: tier.ring }]}>
             <View style={styles.cardPhoto}>
-              <Text style={styles.photoText}>( {a.name} photo )</Text>
+              {a.hero_image ? (
+                <Image source={{ uri: a.hero_image }} resizeMode="cover" style={StyleSheet.absoluteFillObject} />
+              ) : (
+                <Text style={styles.photoText}>( {a.name} photo )</Text>
+              )}
               <View style={styles.badgeAbs}>
                 <RarityBadge rarity={a.rarity} />
               </View>

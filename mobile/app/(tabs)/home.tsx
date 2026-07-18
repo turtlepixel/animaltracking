@@ -1,22 +1,40 @@
 import React, { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getMyAnimals } from '@/api';
+import { getMyAnimals, getMyGlobePoints } from '@/api';
+import type { GlobePoint } from '@/api';
+import { Globe, type GlobeProjection } from '@/components/Globe';
 import { colors, font } from '@/theme';
 import type { Adoption } from '@/types';
+
+const VIEWS: Record<string, { label: string; styleURL: string; projection: GlobeProjection }> = {
+  satellite: { label: 'Satellite', styleURL: 'mapbox://styles/mapbox/satellite-streets-v12', projection: 'globe' },
+  terrain: { label: 'Terrain', styleURL: 'mapbox://styles/mapbox/outdoors-v12', projection: 'globe' },
+  flat: { label: 'Flat map', styleURL: 'mapbox://styles/mapbox/dark-v11', projection: 'mercator' },
+};
+const VIEW_KEYS = ['satellite', 'terrain', 'flat'] as const;
 
 export default function Home() {
   const insets = useSafeAreaInsets();
   const [adoptions, setAdoptions] = useState<Adoption[]>([]);
+  const [points, setPoints] = useState<GlobePoint[]>([]);
   const [loaded, setLoaded] = useState(false);
+
+  const [viewKey, setViewKey] = useState<string>('satellite');
+  const [spin, setSpin] = useState(true);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const cfg = VIEWS[viewKey];
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      getMyAnimals()
-        .then((rows) => active && setAdoptions(rows))
+      Promise.all([getMyAnimals(), getMyGlobePoints().catch(() => [])])
+        .then(([rows, pts]) => {
+          if (!active) return;
+          setAdoptions(rows);
+          setPoints(pts);
+        })
         .catch(() => {})
         .finally(() => active && setLoaded(true));
       return () => {
@@ -28,8 +46,20 @@ export default function Home() {
   const hasAny = adoptions.length > 0;
 
   return (
-    <LinearGradient colors={[colors.night, colors.night3]} style={styles.fill}>
-      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+    <View style={styles.fill}>
+      {/* Full-screen globe */}
+      <View style={StyleSheet.absoluteFill}>
+        <Globe
+          points={points}
+          onSelect={(id) => router.push(`/animal/${id}`)}
+          styleURL={cfg.styleURL}
+          projection={cfg.projection}
+          spin={spin}
+        />
+      </View>
+
+      {/* Header (overlay) */}
+      <View style={[styles.header, { paddingTop: insets.top + 8 }]} pointerEvents="box-none">
         <View style={{ width: 40 }} />
         <Text style={styles.title}>Animals</Text>
         <Pressable style={styles.iconBtn} onPress={() => router.push('/scan')}>
@@ -37,30 +67,16 @@ export default function Home() {
         </Pressable>
       </View>
 
-      <View style={styles.globeWrap}>
-        <LinearGradient
-          colors={['#2E6150', '#0F2A20', '#081812']}
-          start={{ x: 0.3, y: 0.2 }}
-          end={{ x: 0.9, y: 1 }}
-          style={styles.globe}
-        >
-          {adoptions.slice(0, 6).map((ad, i) => {
-            const angle = (i / 6) * Math.PI * 2;
-            const R = 120;
-            return (
-              <View
-                key={ad.id}
-                style={[
-                  styles.pin,
-                  { left: 140 + Math.cos(angle) * R - 6, top: 140 + Math.sin(angle) * R - 6 },
-                ]}
-              />
-            );
-          })}
-        </LinearGradient>
-      </View>
+      {/* Layers / view button — floats just below the + */}
+      <Pressable
+        style={[styles.iconBtn, styles.layersBtn, { top: insets.top + 8 + 48 }]}
+        onPress={() => setSheetOpen(true)}
+      >
+        <Text style={styles.layersIcon}>◉</Text>
+      </Pressable>
 
-      <View style={[styles.footer, { paddingBottom: insets.bottom + 96 }]}>
+      {/* Footer (overlay) */}
+      <View style={[styles.footer, { paddingBottom: insets.bottom + 96 }]} pointerEvents="box-none">
         {hasAny ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 6 }}>
             {adoptions.map((ad) => (
@@ -76,38 +92,72 @@ export default function Home() {
           </Pressable>
         ) : null}
       </View>
-    </LinearGradient>
+
+      {/* View switcher sheet */}
+      <Modal transparent visible={sheetOpen} animationType="slide" onRequestClose={() => setSheetOpen(false)}>
+        <Pressable style={styles.backdrop} onPress={() => setSheetOpen(false)} />
+        <View style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}>
+          <View style={styles.grab} />
+          <Text style={styles.sheetTitle}>Globe view</Text>
+          <View style={styles.segRow}>
+            {VIEW_KEYS.map((k) => {
+              const on = viewKey === k;
+              return (
+                <Pressable key={k} style={[styles.seg, on && styles.segOn]} onPress={() => setViewKey(k)}>
+                  <Text style={[styles.segText, on && styles.segTextOn]}>{VIEWS[k].label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <Pressable style={styles.toggleRow} onPress={() => setSpin((s) => !s)}>
+            <Text style={styles.toggleLabel}>Auto-spin</Text>
+            <View style={[styles.switch, spin && styles.switchOn]}>
+              <View style={[styles.knob, spin && styles.knobOn]} />
+            </View>
+          </Pressable>
+        </View>
+      </Modal>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 },
-  title: { fontFamily: font.black, fontSize: 20, color: '#F7F2E7' },
+  fill: { flex: 1, backgroundColor: colors.night },
+  header: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    zIndex: 2,
+  },
+  title: {
+    fontFamily: font.black,
+    fontSize: 20,
+    color: '#F7F2E7',
+    textShadowColor: 'rgba(0,0,0,0.6)',
+    textShadowRadius: 6,
+  },
   iconBtn: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(232,223,200,0.1)',
+    backgroundColor: 'rgba(14,24,16,0.55)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   plus: { color: colors.sand, fontSize: 22, fontFamily: font.bold, marginTop: -2 },
-  globeWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  globe: {
-    width: 300,
-    height: 300,
-    borderRadius: 150,
-    shadowColor: '#7FA86A',
-    shadowOpacity: 0.3,
-    shadowRadius: 40,
-  },
-  pin: { position: 'absolute', width: 12, height: 12, borderRadius: 6, backgroundColor: colors.gold },
-  footer: { paddingHorizontal: 28, gap: 14 },
+  layersBtn: { position: 'absolute', right: 20, zIndex: 2 },
+  layersIcon: { color: colors.sand, fontSize: 18, marginTop: -1 },
+  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 28 },
   chip: {
     minWidth: 120,
     borderRadius: 16,
-    backgroundColor: 'rgba(232,223,200,0.1)',
+    backgroundColor: 'rgba(14,24,16,0.6)',
     padding: 14,
   },
   chipName: { fontFamily: font.black, fontSize: 15, color: '#F7F2E7' },
@@ -120,6 +170,42 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(232,223,200,0.55)',
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: 'rgba(14,24,16,0.45)',
   },
   ctaText: { fontFamily: font.extrabold, fontSize: 15, color: colors.sand },
+
+  // View sheet
+  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
+  sheet: {
+    backgroundColor: '#152420',
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
+    padding: 20,
+    paddingTop: 12,
+  },
+  grab: { width: 40, height: 5, borderRadius: 999, backgroundColor: 'rgba(232,223,200,0.25)', alignSelf: 'center', marginBottom: 16 },
+  sheetTitle: { fontFamily: font.black, fontSize: 16, color: '#F7F2E7', marginBottom: 14 },
+  segRow: { flexDirection: 'row', gap: 8, marginBottom: 8 },
+  seg: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 12,
+    backgroundColor: 'rgba(232,223,200,0.08)',
+    alignItems: 'center',
+  },
+  segOn: { backgroundColor: colors.sand },
+  segText: { fontFamily: font.extrabold, fontSize: 13, color: colors.onDarkFaint },
+  segTextOn: { color: '#1B2A16' },
+  toggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 16,
+    marginTop: 6,
+  },
+  toggleLabel: { fontFamily: font.extrabold, fontSize: 14, color: '#F7F2E7' },
+  switch: { width: 48, height: 28, borderRadius: 999, backgroundColor: 'rgba(232,223,200,0.18)', padding: 3, justifyContent: 'center' },
+  switchOn: { backgroundColor: colors.primary },
+  knob: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#F7F2E7' },
+  knobOn: { alignSelf: 'flex-end' },
 });

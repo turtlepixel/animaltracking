@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
@@ -80,7 +80,11 @@ export default function Binder() {
       <ScrollView contentContainerStyle={styles.grid}>
         {visible.map((ad) => (
           <Pressable key={ad.id} style={styles.gridCard} onPress={() => router.push(`/animal/${ad.animal_id}`)}>
-            <View style={styles.gridPhoto} />
+            <View style={styles.gridPhoto}>
+              {ad.animal?.hero_image ? (
+                <Image source={{ uri: ad.animal.hero_image }} resizeMode="cover" style={StyleSheet.absoluteFillObject} />
+              ) : null}
+            </View>
             <View style={{ padding: 9 }}>
               <Text style={styles.gridName}>{ad.animal?.name}</Text>
               <Text style={styles.gridSpecies}>

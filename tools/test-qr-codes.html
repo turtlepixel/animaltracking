@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Wanderwild — Test QR Codes</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+         margin: 0; padding: 32px; background: #0f1a17; color: #eaf5f0; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 24px; opacity: .7; font-size: 14px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 20px; }
+  .card { background: #17252120; border: 1px solid #2c433c; border-radius: 16px;
+          padding: 20px; width: 260px; text-align: center; background: #142420; }
+  .qr { background: #fff; border-radius: 12px; padding: 12px; display: inline-block; }
+  .qr img { display: block; width: 220px; height: 220px; }
+  .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 20px;
+          letter-spacing: 2px; margin: 14px 0 4px; font-weight: 700; }
+  .what { font-size: 13px; opacity: .75; }
+  .note { font-size: 12px; opacity: .55; margin-top: 6px; }
+  footer { margin-top: 28px; font-size: 13px; opacity: .6; max-width: 640px; line-height: 1.5; }
+</style>
+</head>
+<body>
+  <h1>🐢 Wanderwild — Test QR Codes</h1>
+  <p class="sub">Open this page on your screen and scan a code with the app's in-app scanner.</p>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    Each QR just encodes the plain claim code — the app's <code>extractCode()</code> also accepts
+    full URLs, so production codes can be <code>wanderwild://claim?code=XXXX</code> deep links that
+    open the app directly. Codes are single-use: once claimed, re-scanning returns
+    "already claimed" (that's expected, not an error).
+  </footer>
+
+  <script>
+    // data = the exact string the QR encodes (the app normalises case/dashes server-side).
+    const codes = [
+      { code: 'SEATRTL2', what: 'Unlocks a surprise sea turtle', note: 'fresh' },
+      { code: 'WLFPCK01', what: 'Unlocks a surprise gray wolf', note: 'fresh' },
+      { code: 'FREEWILD', what: 'Fully random — any animal', note: 'fresh' },
+      { code: 'WNDR8K4T', what: 'Sea turtle', note: 'may already be claimed' },
+    ];
+    const grid = document.getElementById('grid');
+    for (const c of codes) {
+      const src = 'https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=0&data=' + encodeURIComponent(c.code);
+      grid.insertAdjacentHTML('beforeend', `
+        <div class="card">
+          <div class="qr"><img alt="QR for ${c.code}" src="${src}" /></div>
+          <div class="code">${c.code}</div>
+          <div class="what">${c.what}</div>
+          <div class="note">${c.note}</div>
+        </div>`);
+    }
+  </script>
+</body>
+</html>
