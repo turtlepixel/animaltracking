@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+# Printable card sheets contain live claim codes + customer addresses
+tools/fulfillment/cards-*.html
 *.pem
 *.key
 

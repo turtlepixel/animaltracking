@@ -1,0 +1,10 @@
+{
+  "name": "wanderwild-fulfillment",
+  "private": true,
+  "type": "module",
+  "description": "Self-fulfillment CLI: list paid orders, print QR cards, mark shipped.",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "qrcode": "^1.5.4"
+  }
+}
