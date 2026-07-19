@@ -28,6 +28,18 @@ citation in `data_sources.attribution_text` (rendered in-app).
 `.cache/` (downloaded CSVs) and `out/` (generated SQL) are gitignored — the SQL
 of record lives in `supabase/migrations/`.
 
+### Pick a *continuous* individual, not just the one with the most fixes
+
+Thinning can't create straight-line "teleports" — but a raw track with a long
+silent gap (tag dropped signal, or a multi-year bird whose annual migrations
+have gaps) will draw a straight line across that gap on the journey map. Always
+sanity-check the **max single-step distance** after generating, and prefer an
+individual whose raw consecutive-fix gaps stay small over a single clean
+journey. Long multi-year tracks (e.g. a 5-year osprey with 9 round trips) look
+worse than one tidy migration even though the total km is "real". For the launch
+roster the osprey/vulture were switched to continuous individuals (os_86, Prado)
+for exactly this reason.
+
 ### Verified datasets (PROJECT_SPEC §4, all CC0)
 
 | Animal | DOI |
