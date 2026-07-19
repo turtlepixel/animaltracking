@@ -19,7 +19,11 @@ export default function Account() {
       Alert.alert('Collection reset', `Removed ${r.animals_removed} animal(s) and freed ${r.codes_reset} code(s). You can re-scan them now.`);
       setAdoptions([]);
     } catch (e) {
-      Alert.alert('Reset failed', e instanceof Error ? e.message : 'Unknown error. Did you apply patch_dev_testing.sql?');
+      const msg = e instanceof Error ? e.message : 'Unknown error';
+      Alert.alert(
+        'Reset needs one-time setup',
+        `${msg}\n\nRun once in a terminal:\nnpx supabase db query --linked -f supabase/patch_dev_testing.sql`,
+      );
     } finally {
       setResetting(false);
     }
@@ -83,12 +87,12 @@ export default function Account() {
           <View style={styles.devBox}>
             <Text style={styles.devLabel}>🧪 TESTING (dev builds only)</Text>
             <Pressable style={styles.devBtn} onPress={() => router.push('/reveal?dev=1')}>
-              <Text style={styles.devBtnText}>🎲  Reveal a random animal</Text>
+              <Text style={styles.devBtnText}>🎲  Reveal an animal (auto-scan a code)</Text>
             </Pressable>
             <Pressable style={[styles.devBtn, resetting && { opacity: 0.5 }]} disabled={resetting} onPress={onReset}>
               <Text style={styles.devBtnText}>♻️  {resetting ? 'Resetting…' : 'Reset my collection'}</Text>
             </Pressable>
-            <Text style={styles.devHint}>No code or typing needed. Reset frees your used codes so you can scan them again.</Text>
+            <Text style={styles.devHint}>Reveal auto-scans the real test codes (no typing). Reset recycles used codes so you can go again.</Text>
           </View>
         ) : null}
 

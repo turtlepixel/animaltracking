@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Button } from '@/components/Button';
 import { RarityBadge } from '@/components/RarityBadge';
-import { claimAnimal, devRevealRandom, getSpecies } from '@/api';
+import { claimAnimal, devSimulateScan, getSpecies } from '@/api';
 import { tierOf } from '@/rarity';
 import { colors, font, radius } from '@/theme';
 import type { RevealResult } from '@/types';
@@ -41,7 +41,7 @@ export default function Reveal() {
 
     (async () => {
       try {
-        const res = isDev ? await devRevealRandom() : await claimAnimal(String(code));
+        const res = isDev ? await devSimulateScan() : await claimAnimal(String(code));
         const sp = await getSpecies(res.animal.species_id).catch(() => null);
         if (cancelled) return;
         setResult(res);

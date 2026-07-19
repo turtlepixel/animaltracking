@@ -31,11 +31,29 @@ export async function claimAnimal(code: string): Promise<RevealResult> {
   return data as RevealResult;
 }
 
-/** DEV ONLY: reveal a random unowned animal, no code consumed (dev_reveal_random RPC). */
-export async function devRevealRandom(): Promise<RevealResult> {
-  const { data, error } = await supabase.rpc('dev_reveal_random');
-  if (error) throw new Error(error.message);
-  return data as RevealResult;
+// DEV ONLY: the seeded + migration test codes. The reveal button "scans" these
+// in turn (via the normal claim_animal path) so testing needs no extra setup —
+// it's a real scan, just without the typing. Single-use, like real codes; the
+// reset button recycles them.
+const DEV_TEST_CODES = [
+  'TORTOISE1', 'ELEPHANT1', 'HUMPBACK1', 'OSPREY001', 'VULTURE01',
+  'TURTLE001', 'WOLF0001', 'SEACRIT01', 'LANDLUBBR', 'SKYHIGH01',
+  'WANDER001', 'WANDER002', 'WNDR8K4T', 'SEATRTL2', 'WLFPCK01', 'FREEWILD',
+];
+
+/** DEV ONLY: simulate a scan — try each known test code until one reveals an animal. */
+export async function devSimulateScan(): Promise<RevealResult> {
+  let lastErr: unknown;
+  for (const code of DEV_TEST_CODES) {
+    try {
+      return await claimAnimal(code);
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw new Error(
+    'All test codes are used up. Tap "Reset my collection" to recycle them (needs patch_dev_testing.sql applied once).',
+  );
 }
 
 /** DEV ONLY: wipe my collection + un-claim my codes so they work again (dev_reset_me RPC). */
