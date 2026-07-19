@@ -1,0 +1,9 @@
+{
+  "name": "wanderwild-photos",
+  "private": true,
+  "type": "module",
+  "description": "Upload species photos to Supabase Storage and repoint the DB (self-hosted, no hotlinks).",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0"
+  }
+}
