@@ -3,6 +3,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
+import { RarityBadge } from '@/components/RarityBadge';
 import { getMyAnimals } from '@/api';
 import { colors, font, radius } from '@/theme';
 import type { Adoption, SpeciesCategory } from '@/types';
@@ -78,11 +79,16 @@ export default function Binder() {
       </View>
 
       <ScrollView contentContainerStyle={styles.grid}>
-        {visible.map((ad) => (
+        {visible.map((ad) => {
+          const rarity = ad.rarity_revealed ?? ad.animal?.rarity;
+          return (
           <Pressable key={ad.id} style={styles.gridCard} onPress={() => router.push(`/animal/${ad.animal_id}`)}>
             <View style={styles.gridPhoto}>
               {ad.animal?.hero_image ? (
                 <Image source={{ uri: ad.animal.hero_image }} resizeMode="cover" style={StyleSheet.absoluteFillObject} />
+              ) : null}
+              {rarity && rarity !== 'common' ? (
+                <RarityBadge rarity={rarity} compact style={styles.gridBadge} />
               ) : null}
             </View>
             <View style={{ padding: 9 }}>
@@ -92,7 +98,8 @@ export default function Binder() {
               </Text>
             </View>
           </Pressable>
-        ))}
+          );
+        })}
         {filter === 'all' &&
           Array.from({ length: lockedCount }).map((_, i) => (
             <View key={`lock-${i}`} style={styles.lockedCard}>
@@ -141,6 +148,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   gridPhoto: { height: 84, backgroundColor: colors.sandDim },
+  gridBadge: { position: 'absolute', top: 6, right: 6 },
   gridName: { fontFamily: font.black, fontSize: 13, color: colors.ink },
   gridSpecies: { fontFamily: font.bold, fontSize: 9.5, color: colors.faint, marginTop: 1 },
   lockedCard: {
