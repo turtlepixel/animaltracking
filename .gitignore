@@ -4,6 +4,9 @@
 !.env.example
 # Printable card sheets contain live claim codes + customer addresses
 tools/fulfillment/cards-*.html
+# Movebank ingest scratch (downloaded CSVs + generated SQL; SQL lands in migrations/)
+tools/ingest/.cache/
+tools/ingest/out/
 *.pem
 *.key
 
