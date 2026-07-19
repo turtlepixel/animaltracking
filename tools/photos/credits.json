@@ -1,0 +1,170 @@
+[
+  {
+    "file": "tortoise-1.jpg",
+    "species": "tortoise",
+    "license": "cc-by",
+    "attribution": "(c) Bill Levine, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/355933997"
+  },
+  {
+    "file": "tortoise-2.jpg",
+    "species": "tortoise",
+    "license": "cc-by",
+    "attribution": "(c) Carrie Seltzer, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/31286170"
+  },
+  {
+    "file": "tortoise-3.jpg",
+    "species": "tortoise",
+    "license": "cc-by",
+    "attribution": "(c) Wes Gapp, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/474191669"
+  },
+  {
+    "file": "elephant-1.jpg",
+    "species": "elephant",
+    "license": "cc0",
+    "attribution": "no rights reserved",
+    "source": "https://www.inaturalist.org/photos/110278644"
+  },
+  {
+    "file": "elephant-2.jpg",
+    "species": "elephant",
+    "license": "cc0",
+    "attribution": "no rights reserved",
+    "source": "https://www.inaturalist.org/photos/110278576"
+  },
+  {
+    "file": "elephant-3.jpg",
+    "species": "elephant",
+    "license": "cc-by",
+    "attribution": "(c) dhfischer, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/93674728"
+  },
+  {
+    "file": "humpback-1.jpg",
+    "species": "humpback",
+    "license": "cc-by",
+    "attribution": "(c) Ken-ichi Ueda, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/2562747"
+  },
+  {
+    "file": "humpback-2.jpg",
+    "species": "humpback",
+    "license": "cc-by",
+    "attribution": "(c) Lawrence Hylton, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/432947691"
+  },
+  {
+    "file": "humpback-3.jpg",
+    "species": "humpback",
+    "license": "cc-by",
+    "attribution": "(c) Charlotte Kirchner, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/206836223"
+  },
+  {
+    "file": "osprey-1.jpg",
+    "species": "osprey",
+    "license": "cc-by",
+    "attribution": "(c) Alina Martin, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/247280869"
+  },
+  {
+    "file": "osprey-2.jpg",
+    "species": "osprey",
+    "license": "cc-by",
+    "attribution": "(c) Kevin Lynch, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/359330074"
+  },
+  {
+    "file": "osprey-3.jpg",
+    "species": "osprey",
+    "license": "cc0",
+    "attribution": "no rights reserved",
+    "source": "https://www.inaturalist.org/photos/307162871"
+  },
+  {
+    "file": "vulture-1.jpg",
+    "species": "vulture",
+    "license": "cc-by",
+    "attribution": "(c) Andrew Murray, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/263981348"
+  },
+  {
+    "file": "vulture-2.jpg",
+    "species": "vulture",
+    "license": "cc-by",
+    "attribution": "(c) Bob Virag, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/304340615"
+  },
+  {
+    "file": "vulture-3.jpg",
+    "species": "vulture",
+    "license": "cc0",
+    "attribution": "no rights reserved",
+    "source": "https://www.inaturalist.org/photos/390787388"
+  },
+  {
+    "file": "loggerhead-1.jpg",
+    "species": "loggerhead",
+    "license": "cc-by",
+    "attribution": "(c) Jan Ebr & Ivana Ebrová, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/183028089"
+  },
+  {
+    "file": "loggerhead-2.jpg",
+    "species": "loggerhead",
+    "license": "cc-by",
+    "attribution": "(c) Bill Levine, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/158956388"
+  },
+  {
+    "file": "loggerhead-3.jpg",
+    "species": "loggerhead",
+    "license": "cc-by",
+    "attribution": "(c) Kyle Van Houtan, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/44650"
+  },
+  {
+    "file": "loggerhead-4.jpg",
+    "species": "loggerhead",
+    "license": "cc-by",
+    "attribution": "(c) Jared Shorma, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/359580154"
+  },
+  {
+    "file": "loggerhead-5.jpg",
+    "species": "loggerhead",
+    "license": "cc-by",
+    "attribution": "(c) Iván Cumpián, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/1375632"
+  },
+  {
+    "file": "wolf-1.jpg",
+    "species": "wolf",
+    "license": "cc-by",
+    "attribution": "(c) Henrique Pacheco, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/339268646"
+  },
+  {
+    "file": "wolf-2.jpg",
+    "species": "wolf",
+    "license": "cc-by",
+    "attribution": "(c) Matt Muir, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/415517238"
+  },
+  {
+    "file": "wolf-3.jpg",
+    "species": "wolf",
+    "license": "cc-by",
+    "attribution": "(c) Afsar Nayakkan, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/214572955"
+  },
+  {
+    "file": "wolf-4.jpg",
+    "species": "wolf",
+    "license": "cc0",
+    "attribution": "no rights reserved",
+    "source": "https://www.inaturalist.org/photos/245572394"
+  }
+]
