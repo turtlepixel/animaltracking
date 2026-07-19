@@ -55,6 +55,9 @@ function parseArgs(argv) {
     else if (a === '--out') o.out = next();
     else if (a === '--cache') o.cache = next();
     else if (a === '--list-individuals') o.listOnly = true;
+    else if (a === '--auto') o.auto = Number(next());
+    else if (a === '--max-gap') o.maxGap = Number(next());
+    else if (a === '--exclude') o.exclude = (o.exclude || []).concat(next());
     else if (a === '--dry-run') o.dryRun = true;
     else if (!a.startsWith('--')) rest.push(a);
     else throw new Error(`unknown option ${a}`);
@@ -260,14 +263,38 @@ async function main() {
   const csv = await downloadCsv(csvBit, o.cache);
   const byInd = parseTrack(csv);
 
-  const ranked = [...byInd.entries()].map(([id, pts]) => ({ id, n: pts.length })).sort((a, b) => b.n - a.n);
+  // Max distance between consecutive raw fixes — a big value means a signal gap
+  // that would draw a straight-line "teleport" on the journey map.
+  const maxRawGap = (pts) => {
+    let m = 0;
+    for (let i = 1; i < pts.length; i++) { const g = haversineKm(pts[i - 1], pts[i]); if (g > m) m = g; }
+    return m;
+  };
+  const ranked = [...byInd.entries()]
+    .map(([id, pts]) => ({ id, n: pts.length, gap: Math.round(maxRawGap(pts)) }))
+    .sort((a, b) => b.n - a.n);
   if (o.listOnly) {
-    process.stderr.write(`\nIndividuals (${ranked.length}):\n`);
-    for (const r of ranked.slice(0, 40)) process.stderr.write(`  ${r.n.toString().padStart(6)}  ${r.id}\n`);
+    process.stderr.write(`\nIndividuals (${ranked.length}):  fixes / maxRawGap\n`);
+    for (const r of ranked.slice(0, 40)) process.stderr.write(`  ${String(r.n).padStart(6)}  ${String(r.gap).padStart(6)}km  ${r.id}\n`);
     return;
   }
 
-  const chosen = o.names.length ? o.names : [ranked[0].id];
+  // --auto <K>: pick the K individuals with the most fixes whose track is
+  // continuous (max raw gap <= --max-gap, default 600 km) — encodes the
+  // "prefer a clean single journey over a gappy multi-year track" rule.
+  let chosen;
+  if (o.names.length) {
+    chosen = o.names;
+  } else if (o.auto) {
+    const limit = o.maxGap ?? 600;
+    const skip = new Set(o.exclude || []);
+    const clean = ranked.filter((r) => r.gap <= limit && r.n >= 60 && !skip.has(r.id));
+    if (!clean.length) throw new Error(`no individual with max gap <= ${limit} km and >= 60 fixes; raise --max-gap or inspect --list-individuals`);
+    chosen = clean.slice(0, o.auto).map((r) => r.id);
+    process.stderr.write(`  auto-picked ${chosen.length}/${o.auto} (gap<=${limit}km): ${chosen.join(', ')}\n`);
+  } else {
+    chosen = [ranked[0].id];
+  }
   const citation = meta(item, 'dc.identifier.citation');
   const attribution =
     license === 'cc0'
