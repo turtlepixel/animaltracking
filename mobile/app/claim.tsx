@@ -6,6 +6,12 @@ import { Button } from '@/components/Button';
 import { extractCode } from '@/api';
 import { colors, font, radius } from '@/theme';
 
+// Show the code as XXXX-XXXX: strip junk, uppercase, drop a dash in after 4.
+function formatCode(raw: string): string {
+  const c = raw.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 8);
+  return c.length > 4 ? `${c.slice(0, 4)}-${c.slice(4)}` : c;
+}
+
 export default function Claim() {
   const insets = useSafeAreaInsets();
   const [code, setCode] = useState('');
@@ -22,13 +28,13 @@ export default function Claim() {
 
       <TextInput
         value={code}
-        onChangeText={setCode}
+        onChangeText={(t) => setCode(formatCode(t))}
         autoCapitalize="characters"
         autoCorrect={false}
         placeholder="WNDR-8K4T"
         placeholderTextColor={colors.faint}
         style={styles.input}
-        maxLength={12}
+        maxLength={9}
       />
 
       <Button

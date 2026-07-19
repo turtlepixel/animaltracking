@@ -1,8 +1,8 @@
 import React, { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getMyAnimals } from '@/api';
+import { devResetMe, getMyAnimals } from '@/api';
 import { supabase } from '@/supabase';
 import { colors, font, radius } from '@/theme';
 import type { Adoption } from '@/types';
@@ -10,6 +10,20 @@ import type { Adoption } from '@/types';
 export default function Account() {
   const insets = useSafeAreaInsets();
   const [adoptions, setAdoptions] = useState<Adoption[]>([]);
+  const [resetting, setResetting] = useState(false);
+
+  async function onReset() {
+    setResetting(true);
+    try {
+      const r = await devResetMe();
+      Alert.alert('Collection reset', `Removed ${r.animals_removed} animal(s) and freed ${r.codes_reset} code(s). You can re-scan them now.`);
+      setAdoptions([]);
+    } catch (e) {
+      Alert.alert('Reset failed', e instanceof Error ? e.message : 'Unknown error. Did you apply patch_dev_testing.sql?');
+    } finally {
+      setResetting(false);
+    }
+  }
 
   useFocusEffect(
     useCallback(() => {
@@ -64,6 +78,19 @@ export default function Account() {
           <MenuItem label="Shipping address" />
           <MenuItem label="Help & FAQ" last />
         </View>
+
+        {__DEV__ ? (
+          <View style={styles.devBox}>
+            <Text style={styles.devLabel}>🧪 TESTING (dev builds only)</Text>
+            <Pressable style={styles.devBtn} onPress={() => router.push('/reveal?dev=1')}>
+              <Text style={styles.devBtnText}>🎲  Reveal a random animal</Text>
+            </Pressable>
+            <Pressable style={[styles.devBtn, resetting && { opacity: 0.5 }]} disabled={resetting} onPress={onReset}>
+              <Text style={styles.devBtnText}>♻️  {resetting ? 'Resetting…' : 'Reset my collection'}</Text>
+            </Pressable>
+            <Text style={styles.devHint}>No code or typing needed. Reset frees your used codes so you can scan them again.</Text>
+          </View>
+        ) : null}
 
         <Text
           style={styles.signout}
@@ -126,4 +153,9 @@ const styles = StyleSheet.create({
   menuDivider: { borderBottomWidth: 1, borderBottomColor: 'rgba(34,48,30,0.08)' },
   menuText: { fontFamily: font.extrabold, fontSize: 14, color: colors.ink },
   signout: { textAlign: 'center', fontFamily: font.extrabold, fontSize: 13, color: colors.terracotta, marginTop: 8 },
+  devBox: { borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(34,48,30,0.25)', backgroundColor: 'rgba(46,93,67,0.06)', padding: 16, gap: 10, marginTop: 4 },
+  devLabel: { fontFamily: font.black, fontSize: 10.5, letterSpacing: 1.2, color: colors.muted },
+  devBtn: { borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: 'rgba(34,48,30,0.12)', paddingVertical: 13, paddingHorizontal: 16 },
+  devBtnText: { fontFamily: font.extrabold, fontSize: 14, color: colors.ink },
+  devHint: { fontFamily: font.semibold, fontSize: 11.5, color: colors.muted, lineHeight: 17 },
 });

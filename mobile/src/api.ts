@@ -31,6 +31,20 @@ export async function claimAnimal(code: string): Promise<RevealResult> {
   return data as RevealResult;
 }
 
+/** DEV ONLY: reveal a random unowned animal, no code consumed (dev_reveal_random RPC). */
+export async function devRevealRandom(): Promise<RevealResult> {
+  const { data, error } = await supabase.rpc('dev_reveal_random');
+  if (error) throw new Error(error.message);
+  return data as RevealResult;
+}
+
+/** DEV ONLY: wipe my collection + un-claim my codes so they work again (dev_reset_me RPC). */
+export async function devResetMe(): Promise<{ animals_removed: number; codes_reset: number }> {
+  const { data, error } = await supabase.rpc('dev_reset_me');
+  if (error) throw new Error(error.message);
+  return data as { animals_removed: number; codes_reset: number };
+}
+
 const ADOPTION_SELECT =
   'id, animal_id, source, rarity_revealed, dedication, certificate_url, adopted_at, animal:animals(*, species:species(*))';
 
