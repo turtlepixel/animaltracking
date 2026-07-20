@@ -21,7 +21,9 @@ export default function JourneyMap() {
   const [progress, setProgress] = useState(1); // 0..1 along the track
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [mapReady, setMapReady] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const camera = useRef<Camera>(null);
 
   useEffect(() => {
     getJourney(String(id)).then(setJourney).catch(() => {});
@@ -60,7 +62,7 @@ export default function JourneyMap() {
     return lineFeature(coords);
   }, [pts, idx, cur, n]);
 
-  // Fit the camera to the whole track once it loads (memoized so it doesn't refit each frame).
+  // Bounding box of the whole track (memoized so it doesn't recompute each frame).
   const bounds = useMemo(() => {
     if (n === 0) return null;
     const lngs = pts.map((p) => p.lng);
@@ -68,13 +70,18 @@ export default function JourneyMap() {
     return {
       ne: [Math.max(...lngs), Math.max(...lats)] as [number, number],
       sw: [Math.min(...lngs), Math.min(...lats)] as [number, number],
-      paddingTop: insets.top + 90,
-      paddingBottom: 340,
-      paddingLeft: 60,
-      paddingRight: 60,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [journey]);
+
+  // Fit the camera to this animal's track once BOTH the map and the track are
+  // ready. defaultSettings only applies at mount (before the track loads), so we
+  // fit imperatively here — otherwise every animal opens on the default world view.
+  useEffect(() => {
+    if (!mapReady || !bounds) return;
+    camera.current?.fitBounds(bounds.ne, bounds.sw, [insets.top + 90, 60, 340, 60], 600);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapReady, bounds]);
 
   // Play loop
   useEffect(() => {
@@ -114,8 +121,9 @@ export default function JourneyMap() {
         pitchEnabled={false}
         attributionEnabled={false}
         logoEnabled={false}
+        onDidFinishLoadingMap={() => setMapReady(true)}
       >
-        {bounds ? <Camera defaultSettings={{ bounds }} /> : <Camera />}
+        <Camera ref={camera} />
 
         <ShapeSource id="track-full" shape={fullLine}>
           <LineLayer
