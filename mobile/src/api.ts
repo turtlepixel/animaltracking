@@ -88,7 +88,7 @@ export async function getAdoption(animalId: string): Promise<Adoption | null> {
 export async function getAnimal(id: string): Promise<Animal | null> {
   const { data, error } = await supabase
     .from('animals')
-    .select('*, species:species(*)')
+    .select('*, species:species(*), data_source:data_sources(delay_days, license, attribution_text, study_url)')
     .eq('id', id)
     .maybeSingle();
   if (error) throw new Error(error.message);

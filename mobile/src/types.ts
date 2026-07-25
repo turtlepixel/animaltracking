@@ -33,6 +33,14 @@ export interface Animal {
   total_days: number;
   last_known_at: string | null;
   species?: Species | null;
+  data_source?: DataSource | null;
+}
+
+export interface DataSource {
+  delay_days: number;
+  license: string;
+  attribution_text: string | null;
+  study_url: string | null;
 }
 
 export interface Adoption {

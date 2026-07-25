@@ -1,17 +1,41 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Slider from '@react-native-community/slider';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Mapbox, { Camera, LineLayer, MapView, MarkerView, ShapeSource } from '@rnmapbox/maps';
+import Mapbox, {
+  Atmosphere,
+  Camera,
+  LineLayer,
+  MapView,
+  MarkerView,
+  RasterDemSource,
+  ShapeSource,
+  SkyLayer,
+  Terrain,
+} from '@rnmapbox/maps';
 import { getAnimal, getJourney } from '@/api';
-import { colors, font } from '@/theme';
-import type { Animal, Journey } from '@/types';
+import { colors, font, radius } from '@/theme';
+import type { Animal, Journey, JourneyMilestone, JourneyPoint } from '@/types';
 
 // Ensure the token is set even if the journey screen is opened directly.
 Mapbox.setAccessToken(process.env.EXPO_PUBLIC_MAPBOX_TOKEN ?? null);
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const DAY_MS = 86400000;
+
+/** A tappable stop along the route: the tagging site, each milestone, last seen. */
+interface Pin {
+  key: string;
+  kind: 'start' | 'milestone' | 'last';
+  lng: number;
+  lat: number;
+  title: string;
+  place: string | null;
+  km: number;
+  t: number;
+  day: number;
+}
 
 export default function JourneyMap() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -22,6 +46,8 @@ export default function JourneyMap() {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [mapReady, setMapReady] = useState(false);
+  const [tilted, setTilted] = useState(false);
+  const [openPin, setOpenPin] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const camera = useRef<Camera>(null);
 
@@ -62,6 +88,56 @@ export default function JourneyMap() {
     return lineFeature(coords);
   }, [pts, idx, cur, n]);
 
+  // Route stops. Milestones carry a timestamp but no coordinate, so anchor each
+  // to the track point nearest in time — that's where it actually happened.
+  const pins = useMemo<Pin[]>(() => {
+    if (n === 0) return [];
+    const first = pts[0];
+    const last = pts[n - 1];
+    const startMs = first.t;
+    const out: Pin[] = [
+      {
+        key: 'start',
+        kind: 'start',
+        lng: first.lng,
+        lat: first.lat,
+        title: animal?.tagged_place ? `Tagged · ${animal.tagged_place}` : 'Tagged & released',
+        place: animal?.tagged_place ?? null,
+        km: 0,
+        t: first.t,
+        day: 0,
+      },
+    ];
+    for (const m of journey?.milestones ?? []) {
+      const p = nearestByTime(pts, m.t);
+      if (!p) continue;
+      out.push({
+        key: `m${m.day}`,
+        kind: 'milestone',
+        lng: p.lng,
+        lat: p.lat,
+        title: m.title,
+        place: m.place,
+        km: m.km,
+        t: m.t,
+        day: m.day,
+      });
+    }
+    out.push({
+      key: 'last',
+      kind: 'last',
+      lng: last.lng,
+      lat: last.lat,
+      title: 'Last known position',
+      place: null,
+      km: last.km,
+      t: last.t,
+      day: Math.round((last.t - startMs) / DAY_MS),
+    });
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [journey, animal]);
+
   // Bounding box of the whole track (memoized so it doesn't recompute each frame).
   const bounds = useMemo(() => {
     if (n === 0) return null;
@@ -79,7 +155,7 @@ export default function JourneyMap() {
   // fit imperatively here — otherwise every animal opens on the default world view.
   useEffect(() => {
     if (!mapReady || !bounds) return;
-    camera.current?.fitBounds(bounds.ne, bounds.sw, [insets.top + 90, 60, 340, 60], 600);
+    camera.current?.fitBounds(bounds.ne, bounds.sw, [insets.top + 150, 60, 330, 60], 700);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapReady, bounds]);
 
@@ -107,8 +183,23 @@ export default function JourneyMap() {
     setPlaying((v) => !v);
   }
 
+  function toggle3D() {
+    const next = !tilted;
+    setTilted(next);
+    camera.current?.setCamera({ pitch: next ? 62 : 0, animationDuration: 700 });
+  }
+
+  /** Fly to a pin and open its bubble. */
+  function focusPin(p: Pin) {
+    setPlaying(false);
+    setOpenPin((k) => (k === p.key ? null : p.key));
+    camera.current?.setCamera({ centerCoordinate: [p.lng, p.lat], zoomLevel: 6.5, animationDuration: 650 });
+  }
+
   const milestones = journey?.milestones ?? [];
   const doneDay = animal ? Math.round(progress * animal.total_days) : 0;
+  const lastSeen = animal?.last_known_at ? new Date(animal.last_known_at) : null;
+  const delayDays = animal?.data_source?.delay_days ?? 0;
 
   return (
     <View style={styles.fill}>
@@ -117,13 +208,21 @@ export default function JourneyMap() {
         styleURL="mapbox://styles/mapbox/satellite-streets-v12"
         scaleBarEnabled={false}
         compassEnabled={false}
-        rotateEnabled={false}
-        pitchEnabled={false}
+        rotateEnabled
+        pitchEnabled
         attributionEnabled={false}
         logoEnabled={false}
         onDidFinishLoadingMap={() => setMapReady(true)}
+        onPress={() => setOpenPin(null)}
       >
         <Camera ref={camera} />
+
+        {/* Real terrain relief — the ground rises under the animal when tilted. */}
+        <RasterDemSource id="dem" url="mapbox://mapbox.terrain-rgb" tileSize={512}>
+          <Terrain style={{ exaggeration: 1.4 }} />
+        </RasterDemSource>
+        <SkyLayer id="sky" style={{ skyType: 'atmosphere', skyAtmosphereSun: [0, 0], skyAtmosphereSunIntensity: 12 }} />
+        <Atmosphere style={{ color: 'rgb(186, 210, 235)', horizonBlend: 0.03 }} />
 
         <ShapeSource id="track-full" shape={fullLine}>
           <LineLayer
@@ -135,11 +234,29 @@ export default function JourneyMap() {
           <LineLayer id="track-done-line" style={{ lineColor: colors.gold, lineWidth: 4, lineCap: 'round', lineJoin: 'round' }} />
         </ShapeSource>
 
-        {n > 0 ? (
-          <MarkerView coordinate={[pts[0].lng, pts[0].lat]} anchor={{ x: 0.5, y: 0.5 }}>
-            <View style={styles.startDot} />
+        {/* Tappable route stops */}
+        {pins.map((p) => (
+          <MarkerView key={p.key} coordinate={[p.lng, p.lat]} anchor={{ x: 0.5, y: openPin === p.key ? 1 : 0.5 }}>
+            <Pressable onPress={() => focusPin(p)} hitSlop={10}>
+              {openPin === p.key ? (
+                <View style={styles.bubble}>
+                  <Text style={styles.bubbleTitle}>{p.title}</Text>
+                  <Text style={styles.bubbleMeta}>
+                    {fmtDate(p.t)} · Day {p.day}
+                  </Text>
+                  <Text style={styles.bubbleKm}>{p.km.toLocaleString()} km travelled</Text>
+                  {p.place ? <Text style={styles.bubbleMeta}>{p.place}</Text> : null}
+                  <View style={styles.bubbleTail} />
+                </View>
+              ) : (
+                <View style={[styles.pin, p.kind === 'start' && styles.pinStart, p.kind === 'last' && styles.pinLast]}>
+                  <Text style={styles.pinText}>{p.kind === 'start' ? '◎' : p.kind === 'last' ? '★' : String(p.day)}</Text>
+                </View>
+              )}
+            </Pressable>
           </MarkerView>
-        ) : null}
+        ))}
+
         {cur ? (
           <MarkerView coordinate={[cur.lng, cur.lat]} anchor={{ x: 0.5, y: 0.5 }} allowOverlap>
             <View style={styles.curOuter}>
@@ -153,13 +270,40 @@ export default function JourneyMap() {
         <Pressable style={styles.hBtn} onPress={() => router.back()}>
           <Text style={styles.hBtnText}>‹</Text>
         </Pressable>
-        <View style={styles.hPill}>
-          <Text style={styles.hPillText}>{animal?.name ? `${animal.name}'s journey` : 'Journey'}</Text>
-        </View>
-        <View style={styles.hPill}>
-          <Text style={styles.hKm}>{cur ? cur.km.toLocaleString() : 0} km</Text>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Pressable style={[styles.hBtn, tilted && styles.hBtnOn]} onPress={toggle3D}>
+            <Text style={[styles.hBtnLabel, tilted && styles.hBtnLabelOn]}>3D</Text>
+          </Pressable>
         </View>
       </View>
+
+      {/* Fahlo-style tracking card: photo, distance, days, last seen. */}
+      {animal ? (
+        <View style={[styles.statCard, { top: insets.top + 56 }]} pointerEvents="none">
+          {animal.hero_image ? (
+            <Image source={{ uri: animal.hero_image }} style={styles.statPhoto} resizeMode="cover" />
+          ) : (
+            <View style={[styles.statPhoto, styles.statPhotoEmpty]} />
+          )}
+          <View style={{ flex: 1 }}>
+            <Text style={styles.statName}>{animal.name}</Text>
+            <Text style={styles.statSpecies}>{animal.species?.common_name ?? ''}</Text>
+            <View style={styles.statRow}>
+              <Stat value={`${Math.round(animal.total_km).toLocaleString()} km`} label="tracked" />
+              <Stat value={`${animal.total_days}`} label="days" />
+            </View>
+            {lastSeen ? (
+              <View style={styles.pingRow}>
+                <View style={styles.pingDot} />
+                <Text style={styles.pingText}>
+                  Last seen {timeAgo(lastSeen)}
+                  {delayDays > 0 ? ` · ${delayDays}-day protection delay` : ''}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        </View>
+      ) : null}
 
       <View style={[styles.sheet, { paddingBottom: insets.bottom + 24 }]}>
         <View style={styles.grab} />
@@ -174,9 +318,12 @@ export default function JourneyMap() {
               <View style={{ flex: 1 }}>
                 <View style={styles.scrubLabels}>
                   <Text style={styles.scrubText}>{animal ? `Day ${doneDay} of ${animal.total_days}` : ''}</Text>
-                  <Pressable onPress={() => setSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1))}>
-                    <Text style={styles.speed}>{speed}×</Text>
-                  </Pressable>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                    <Text style={styles.kmNow}>{cur ? cur.km.toLocaleString() : 0} km</Text>
+                    <Pressable onPress={() => setSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1))}>
+                      <Text style={styles.speed}>{speed}×</Text>
+                    </Pressable>
+                  </View>
                 </View>
                 <Slider
                   minimumValue={0}
@@ -193,11 +340,16 @@ export default function JourneyMap() {
               </View>
             </View>
 
-            <ScrollView style={{ maxHeight: 170 }} contentContainerStyle={{ paddingTop: 8 }}>
+            <ScrollView style={{ maxHeight: 150 }} contentContainerStyle={{ paddingTop: 8 }}>
               {milestones.map((m) => {
                 const reached = doneDay >= m.day;
+                const pin = pins.find((p) => p.key === `m${m.day}`);
                 return (
-                  <View key={m.day} style={[styles.milestone, { opacity: reached ? 1 : 0.45 }]}>
+                  <Pressable
+                    key={m.day}
+                    style={[styles.milestone, { opacity: reached ? 1 : 0.45 }]}
+                    onPress={() => pin && focusPin(pin)}
+                  >
                     <View style={[styles.mBadge, reached && styles.mBadgeOn]}>
                       <Text style={[styles.mBadgeText, reached && styles.mBadgeTextOn]}>D{m.day}</Text>
                     </View>
@@ -208,15 +360,58 @@ export default function JourneyMap() {
                         {m.km.toLocaleString()} km
                       </Text>
                     </View>
-                  </View>
+                    <Text style={styles.mChev}>›</Text>
+                  </Pressable>
                 );
               })}
+              {animal?.data_source?.attribution_text ? (
+                <Text style={styles.attribution}>{animal.data_source.attribution_text}</Text>
+              ) : null}
             </ScrollView>
           </>
         )}
       </View>
     </View>
   );
+}
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <View style={{ marginRight: 16 }}>
+      <Text style={styles.statValue}>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </View>
+  );
+}
+
+/** Track point closest in time to `t` — milestones store a timestamp, not a position. */
+function nearestByTime(pts: JourneyPoint[], t: number): JourneyPoint | null {
+  if (!pts.length) return null;
+  let best = pts[0];
+  let bestDiff = Math.abs(pts[0].t - t);
+  for (const p of pts) {
+    const d = Math.abs(p.t - t);
+    if (d < bestDiff) {
+      best = p;
+      bestDiff = d;
+    }
+  }
+  return best;
+}
+
+function fmtDate(t: number) {
+  return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function timeAgo(d: Date) {
+  const days = Math.floor((Date.now() - d.getTime()) / DAY_MS);
+  if (days < 1) return 'today';
+  if (days === 1) return 'yesterday';
+  if (days < 30) return `${days} days ago`;
+  const months = Math.floor(days / 30);
+  if (months < 12) return `${months} month${months > 1 ? 's' : ''} ago`;
+  const years = Math.floor(days / 365);
+  return `${years} year${years > 1 ? 's' : ''} ago`;
 }
 
 function lineFeature(coords: [number, number][]) {
@@ -229,7 +424,6 @@ function lineFeature(coords: [number, number][]) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.ocean },
-  startDot: { width: 14, height: 14, borderRadius: 7, backgroundColor: colors.ocean, borderColor: colors.sand, borderWidth: 3 },
   curOuter: {
     width: 26,
     height: 26,
@@ -239,6 +433,47 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   curInner: { width: 14, height: 14, borderRadius: 7, backgroundColor: colors.gold, borderColor: '#fff', borderWidth: 2 },
+
+  // Route pins
+  pin: {
+    minWidth: 26,
+    height: 26,
+    paddingHorizontal: 5,
+    borderRadius: 13,
+    backgroundColor: 'rgba(14,24,16,0.82)',
+    borderWidth: 2,
+    borderColor: colors.sand,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pinStart: { backgroundColor: colors.ocean, borderColor: '#fff' },
+  pinLast: { backgroundColor: colors.gold, borderColor: '#fff' },
+  pinText: { fontFamily: font.black, fontSize: 11, color: '#F7F2E7' },
+  bubble: {
+    minWidth: 168,
+    maxWidth: 240,
+    backgroundColor: 'rgba(14,24,16,0.94)',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(232,223,200,0.25)',
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    marginBottom: 8,
+  },
+  bubbleTitle: { fontFamily: font.black, fontSize: 13, color: '#F7F2E7' },
+  bubbleMeta: { fontFamily: font.semibold, fontSize: 11, color: 'rgba(247,242,231,0.65)', marginTop: 2 },
+  bubbleKm: { fontFamily: font.extrabold, fontSize: 11.5, color: colors.gold, marginTop: 3 },
+  bubbleTail: {
+    position: 'absolute',
+    bottom: -6,
+    left: '50%',
+    marginLeft: -6,
+    width: 12,
+    height: 12,
+    backgroundColor: 'rgba(14,24,16,0.94)',
+    transform: [{ rotate: '45deg' }],
+  },
+
   header: {
     position: 'absolute',
     top: 0,
@@ -249,11 +484,36 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 20,
   },
-  hBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(14,24,16,0.55)', alignItems: 'center', justifyContent: 'center' },
+  hBtn: { minWidth: 40, height: 40, paddingHorizontal: 10, borderRadius: 20, backgroundColor: 'rgba(14,24,16,0.55)', alignItems: 'center', justifyContent: 'center' },
+  hBtnOn: { backgroundColor: colors.gold },
   hBtnText: { color: colors.onDark, fontSize: 26, fontFamily: font.bold, marginTop: -4 },
-  hPill: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 999, backgroundColor: 'rgba(14,24,16,0.55)' },
-  hPillText: { color: colors.onDark, fontFamily: font.extrabold, fontSize: 14 },
-  hKm: { color: '#9FC4CE', fontFamily: font.extrabold, fontSize: 12 },
+  hBtnLabel: { color: colors.onDark, fontSize: 13, fontFamily: font.black },
+  hBtnLabelOn: { color: '#4A3708' },
+
+  // Tracking stat card
+  statCard: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    flexDirection: 'row',
+    gap: 12,
+    backgroundColor: 'rgba(14,24,16,0.78)',
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: 'rgba(232,223,200,0.18)',
+    padding: 12,
+  },
+  statPhoto: { width: 66, height: 66, borderRadius: 14 },
+  statPhotoEmpty: { backgroundColor: 'rgba(232,223,200,0.15)' },
+  statName: { fontFamily: font.black, fontSize: 18, color: '#F7F2E7' },
+  statSpecies: { fontFamily: font.semibold, fontSize: 11.5, color: 'rgba(247,242,231,0.6)', marginTop: 1 },
+  statRow: { flexDirection: 'row', marginTop: 7 },
+  statValue: { fontFamily: font.black, fontSize: 14, color: colors.gold },
+  statLabel: { fontFamily: font.bold, fontSize: 10, color: 'rgba(247,242,231,0.55)', textTransform: 'uppercase', letterSpacing: 0.6 },
+  pingRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
+  pingDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#5FD08A' },
+  pingText: { fontFamily: font.semibold, fontSize: 10.5, color: 'rgba(247,242,231,0.7)' },
+
   sheet: {
     position: 'absolute',
     left: 0,
@@ -272,12 +532,15 @@ const styles = StyleSheet.create({
   playIcon: { color: colors.onDark, fontSize: 16, fontFamily: font.black },
   scrubLabels: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   scrubText: { fontFamily: font.extrabold, fontSize: 12, color: colors.muted },
+  kmNow: { fontFamily: font.black, fontSize: 12, color: colors.ink },
   speed: { fontFamily: font.extrabold, fontSize: 12, color: colors.primary },
-  milestone: { flexDirection: 'row', gap: 14, marginBottom: 14 },
+  milestone: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 14 },
   mBadge: { width: 44, paddingVertical: 3, borderRadius: 8, backgroundColor: '#EFE8D6', alignItems: 'center' },
   mBadgeOn: { backgroundColor: colors.gold },
   mBadgeText: { fontFamily: font.black, fontSize: 10.5, color: colors.faint },
   mBadgeTextOn: { color: '#4A3708' },
   mTitle: { fontFamily: font.extrabold, fontSize: 13.5, color: colors.ink },
   mSub: { fontFamily: font.semibold, fontSize: 12, color: colors.muted, marginTop: 1 },
+  mChev: { fontFamily: font.bold, fontSize: 20, color: colors.faint },
+  attribution: { fontFamily: font.semibold, fontSize: 9.5, color: colors.faint, lineHeight: 14, marginTop: 4, paddingBottom: 6 },
 });
