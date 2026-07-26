@@ -166,5 +166,61 @@
     "license": "cc0",
     "attribution": "no rights reserved",
     "source": "https://www.inaturalist.org/photos/245572394"
+  },
+  {
+    "file": "spoonbill-1.jpg",
+    "species": "spoonbill",
+    "license": "cc-by",
+    "attribution": "(c) Alin, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/663994723"
+  },
+  {
+    "file": "curlew-1.jpg",
+    "species": "curlew",
+    "license": "cc-by",
+    "attribution": "(c) Jamie O'Neill, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/251126595"
+  },
+  {
+    "file": "lbbg-1.jpg",
+    "species": "lbbg",
+    "license": "cc-by",
+    "attribution": "(c) Andrew Bazdyrev, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/111114442"
+  },
+  {
+    "file": "harrier-1.jpg",
+    "species": "harrier",
+    "license": "cc-by",
+    "attribution": "(c) Paolo Zucca, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/12509634"
+  },
+  {
+    "file": "oystercatcher-1.jpg",
+    "species": "oystercatcher",
+    "license": "cc-by",
+    "attribution": "(c) Олеся, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/679603745"
+  },
+  {
+    "file": "medgull-1.jpg",
+    "species": "medgull",
+    "license": "cc-by",
+    "attribution": "(c) Вячеслав Юсупов, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/138579974"
+  },
+  {
+    "file": "herringgull-1.jpg",
+    "species": "herringgull",
+    "license": "cc-by",
+    "attribution": "(c) biogeek, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/648"
+  },
+  {
+    "file": "herringgull-2.jpg",
+    "species": "herringgull",
+    "license": "cc-by",
+    "attribution": "(c) Priya Sandhu, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/photos/473233444"
   }
 ]

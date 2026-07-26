@@ -20,6 +20,14 @@ const SPECIES = [
   { slug: 'vulture',    need: 3, taxon: 'Cathartes aura' },
   { slug: 'loggerhead', need: 5, taxon: 'Caretta caretta' },
   { slug: 'wolf',       need: 4, taxon: 'Canis lupus' },
+  // Live/recent CC0 roster (LifeWatch-INBO birds)
+  { slug: 'spoonbill',    need: 1, taxon: 'Platalea leucorodia' },
+  { slug: 'curlew',       need: 1, taxon: 'Numenius arquata' },
+  { slug: 'lbbg',         need: 1, taxon: 'Larus fuscus' },
+  { slug: 'harrier',      need: 1, taxon: 'Circus aeruginosus' },
+  { slug: 'oystercatcher',need: 1, taxon: 'Haematopus ostralegus' },
+  { slug: 'medgull',      need: 1, taxon: 'Ichthyaetus melanocephalus' },
+  { slug: 'herringgull',  need: 2, taxon: 'Larus argentatus' },
 ];
 
 async function observations(taxon) {
