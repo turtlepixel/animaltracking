@@ -1,15 +1,19 @@
 # Wanderwild — mobile app (Expo / React Native)
 
-Cross-platform iOS + Android client. The app is a **free unlock + tracking** experience;
-all purchases happen on the web (see [`../docs/BACKEND_ARCHITECTURE.md`](../docs/BACKEND_ARCHITECTURE.md)).
+Cross-platform iOS + Android client: unlock a real tracked animal, follow its journey,
+and buy keepsakes **in-app** (physical goods, so no IAP commission — see
+[`../docs/CHECKOUT_PLAN.md`](../docs/CHECKOUT_PLAN.md)). Only the pure-digital adoption
+stays web-only. Backend design: [`../docs/BACKEND_ARCHITECTURE.md`](../docs/BACKEND_ARCHITECTURE.md).
 
 ## Run it
 ```bash
 cd mobile
 npm install
 cp .env.example .env      # fill EXPO_PUBLIC_SUPABASE_URL / _ANON_KEY from your Supabase project
-npm start                 # then press i (iOS), a (Android), or scan with Expo Go
+npm start
 ```
+Open the **Wanderwild dev build** on your phone — native Mapbox and camera mean
+**Expo Go will not work**. Full new-machine setup: [`../SETUP.md`](../SETUP.md).
 
 The app signs each visitor in **anonymously** on first launch so `claim_animal()` works
 immediately; upgrade to email/Apple/Google later without losing the collection.
