@@ -38,21 +38,25 @@ export function AboutTab({ animal, species, journey, partner, adoptionId }: Prop
 
   function confirmUnfollow() {
     if (!adoptionId) return;
-    Alert.alert(`Stop following ${name}?`, 'Your code stays used.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Unfollow',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await unfollowAnimal(adoptionId);
-            router.replace('/home');
-          } catch (e) {
-            Alert.alert('Could not unfollow', e instanceof Error ? e.message : 'Unknown error');
-          }
+    Alert.alert(
+      `Stop following ${name}?`,
+      `This can't be undone: ${name} leaves your collection for good, and the code you scanned can't be used again.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Unfollow',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await unfollowAnimal(adoptionId);
+              router.replace('/home');
+            } catch (e) {
+              Alert.alert('Could not unfollow', e instanceof Error ? e.message : 'Unknown error');
+            }
+          },
         },
-      },
-    ]);
+      ],
+    );
   }
 
   return (
@@ -115,7 +119,7 @@ export function AboutTab({ animal, species, journey, partner, adoptionId }: Prop
       {partner ? (
         <View style={[styles.section, styles.divided, { alignItems: 'center' }]}>
           <Text style={styles.h2}>How you're helping</Text>
-          <Text style={styles.muted}>Tracking provided in partnership with:</Text>
+          <Text style={styles.muted}>Part of every keepsake supports:</Text>
           {partner.logo_url ? <Image source={{ uri: partner.logo_url }} style={styles.logo} resizeMode="contain" /> : null}
           <Text style={styles.partnerName}>{partner.name}</Text>
           {partner.description ? <Text style={[styles.body, { textAlign: 'center' }]}>{partner.description}</Text> : null}

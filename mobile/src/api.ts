@@ -246,7 +246,9 @@ export async function getPartnerForSpecies(speciesId: string): Promise<Partner |
   const { data, error } = await supabase
     .from('conservation_partners')
     .select('*')
-    .contains('species_ids', [speciesId])
+    // species_ids is jsonb, so the containment value must be JSON text; a JS
+    // array would be sent as a Postgres array literal and rejected.
+    .contains('species_ids', JSON.stringify([speciesId]))
     .limit(1)
     .maybeSingle();
   if (error) throw new Error(error.message);
@@ -326,6 +328,8 @@ export interface CartQuote {
   free_shipping_from_cents: number;
   /** Products no longer for sale — drop these lines (reconcileCart). */
   invalid_product_ids: string[];
+  /** Lines whose colour is no longer offered (absent from older deploys). */
+  invalid_lines?: { product_id: string; variant: string | null }[];
 }
 
 export async function quoteCart(cart: CartLine[]): Promise<CartQuote> {
