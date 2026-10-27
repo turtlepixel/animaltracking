@@ -72,6 +72,13 @@ export interface Product {
   description: string | null;
   images: string[];
   conservation_cents: number;
+  // Shop fields (migration 0010).
+  collection: 'seasonal' | 'classic' | 'off_season';
+  tagline: string | null;
+  banner_image: string | null;
+  /** Each swatch's `name` matches an entry in `variants`. */
+  swatches: { name: string; hex: string; image: string | null }[];
+  faq: { q: string; a: string }[];
 }
 
 export interface JourneyPoint {
