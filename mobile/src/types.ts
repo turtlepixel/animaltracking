@@ -79,6 +79,7 @@ export interface Product {
   /** Each swatch's `name` matches an entry in `variants`. */
   swatches: { name: string; hex: string; image: string | null }[];
   faq: { q: string; a: string }[];
+  created_at?: string;
 }
 
 export interface JourneyPoint {

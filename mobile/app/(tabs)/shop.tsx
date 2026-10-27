@@ -3,115 +3,152 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getProducts } from '@/api';
-import { money } from '@/format';
+import { getAllSpecies, getProducts } from '@/api';
+import { CartButton } from '@/components/CartButton';
 import { colors, font, layout, radius } from '@/theme';
-import type { Product } from '@/types';
+import type { Product, Species } from '@/types';
+
+// Digital adoptions are sold on the web only (app store rules), never here.
+const TYPE_LABEL: Record<string, string> = {
+  bracelet: 'Bracelets',
+  plush: 'Plush',
+  pin: 'Pins',
+  keychain: 'Keychains',
+  tote: 'Totes',
+  bottle: 'Bottles',
+  card: 'Cards',
+};
+
+const SECTIONS: { id: Product['collection']; title: string; blurb: string }[] = [
+  { id: 'seasonal', title: 'Seasonal', blurb: 'Limited runs that follow this season’s migrations.' },
+  { id: 'classic', title: 'Classic collection', blurb: 'Our year-round keepsakes, each with a real animal to follow.' },
+  { id: 'off_season', title: 'Off season', blurb: 'Their big journeys are done for the year, and the tracks are still yours to follow.' },
+];
 
 export default function Shop() {
   const insets = useSafeAreaInsets();
   const [products, setProducts] = useState<Product[]>([]);
-  const [tab, setTab] = useState<'bracelet' | 'plush'>('bracelet');
+  const [species, setSpecies] = useState<Species[]>([]);
+  const [type, setType] = useState<string | null>(null);
 
   useEffect(() => {
     getProducts()
-      .then(setProducts)
+      .then((all) => setProducts(all.filter((p) => p.type !== 'digital')))
       .catch(() => {});
+    getAllSpecies().then(setSpecies).catch(() => {});
   }, []);
 
-  const physical = useMemo(() => products.filter((p) => p.type === tab), [products, tab]);
-  const digital = useMemo(() => products.find((p) => p.type === 'digital'), [products]);
+  const types = useMemo(() => Object.keys(TYPE_LABEL).filter((t) => products.some((p) => p.type === t)), [products]);
+  const activeType = type && types.includes(type) ? type : types[0] ?? null;
+  const visible = useMemo(() => products.filter((p) => p.type === activeType), [products, activeType]);
+  const newest = useMemo(
+    () => [...products].sort((a, b) => Date.parse(b.created_at ?? '') - Date.parse(a.created_at ?? ''))[0] ?? null,
+    [products],
+  );
+  const heroImage = (p: Product) =>
+    p.banner_image ?? species.find((s) => s.id === p.unlock_species_id)?.hero_image ?? p.images?.[0] ?? null;
 
   return (
-    <LinearGradient colors={[colors.night, '#14291B']} style={styles.fill}>
-      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 22 }}>
+    <View style={styles.fill}>
+      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <Text style={styles.h1}>Shop</Text>
-        <View style={styles.tabs}>
-          {(['bracelet', 'plush'] as const).map((t) => {
-            const on = tab === t;
+        <CartButton />
+      </View>
+
+      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + layout.tabBarSpace + 10 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pills}>
+          {types.map((t) => {
+            const on = t === activeType;
             return (
-              <Pressable key={t} onPress={() => setTab(t)} style={[styles.tab, on && styles.tabOn]}>
-                <Text style={[styles.tabText, on && styles.tabTextOn]}>{t === 'bracelet' ? 'Bracelets' : 'Plush'}</Text>
+              <Pressable key={t} onPress={() => setType(t)} style={[styles.pill, on && styles.pillOn]}>
+                <Text style={[styles.pillText, on && styles.pillTextOn]}>{TYPE_LABEL[t]}</Text>
               </Pressable>
             );
           })}
-        </View>
-        <Text style={styles.note}>Every piece unlocks a surprise tracked animal of that species.</Text>
-      </View>
+        </ScrollView>
 
-      <ScrollView contentContainerStyle={{ padding: 22, paddingBottom: insets.bottom + layout.tabBarSpace, gap: 13 }}>
-        {physical.map((p) => (
-          <Pressable key={p.id} style={styles.card} onPress={() => router.push(`/product/${p.id}`)}>
-            <LinearGradient colors={['#155066', '#0E3140']} style={StyleSheet.absoluteFill} />
-            <View style={styles.cardBody}>
-              <Text style={styles.cardTitle}>{p.title}</Text>
-              <Text style={styles.cardVariants}>{p.variants.length} colors</Text>
-              <View style={styles.pricePill}>
-                <Text style={styles.pricePillText}>{money(p.price_cents, p.currency)} · 1 animal</Text>
-              </View>
+        {newest ? (
+          <Pressable style={styles.hero} onPress={() => router.push(`/product/${newest.id}`)}>
+            {heroImage(newest) ? <Image source={{ uri: heroImage(newest)! }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
+            <LinearGradient colors={['rgba(11,23,16,0)', 'rgba(11,23,16,0.85)']} style={StyleSheet.absoluteFill} />
+            <View style={styles.newTag}>
+              <Text style={styles.newTagText}>New</Text>
             </View>
-            <View style={styles.cardPhoto}>
-              {p.images?.[0] ? (
-                <Image source={{ uri: p.images[0] }} resizeMode="cover" style={StyleSheet.absoluteFillObject} />
-              ) : (
-                <Text style={styles.cardPhotoText}>( photo )</Text>
-              )}
+            <View style={styles.heroBody}>
+              <Text style={styles.heroTitle}>{newest.title}</Text>
+              {newest.tagline ? <Text style={styles.heroTagline}>{newest.tagline}</Text> : null}
             </View>
           </Pressable>
-        ))}
-        {physical.length === 0 && <Text style={styles.emptyNote}>No {tab} products yet.</Text>}
+        ) : null}
 
-        {digital && (
-          <Pressable style={styles.digital} onPress={() => router.push(`/product/${digital.id}`)}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.digitalTitle}>Digital adoption</Text>
-              <Text style={styles.digitalSub}>No product — instant animal, all proceeds to conservation</Text>
+        {SECTIONS.map((sec) => {
+          const items = visible.filter((p) => (p.collection ?? 'classic') === sec.id);
+          if (items.length === 0) return null;
+          return (
+            <View key={sec.id} style={styles.section}>
+              <Text style={styles.h2}>{sec.title}</Text>
+              <Text style={styles.blurb}>{sec.blurb}</Text>
+              {items.map((p) => (
+                <BannerCard key={p.id} product={p} image={heroImage(p)} />
+              ))}
             </View>
-            <View style={styles.digitalPrice}>
-              <Text style={styles.digitalPriceText}>{money(digital.price_cents, digital.currency)}</Text>
-            </View>
-          </Pressable>
-        )}
+          );
+        })}
+
+        {products.length > 0 && visible.length === 0 ? <Text style={styles.empty}>Nothing here yet.</Text> : null}
       </ScrollView>
-    </LinearGradient>
+    </View>
+  );
+}
+
+function BannerCard({ product, image }: { product: Product; image: string | null }) {
+  const colours = product.swatches?.length || product.variants?.length || 0;
+  return (
+    <Pressable style={styles.card} onPress={() => router.push(`/product/${product.id}`)}>
+      {image ? <Image source={{ uri: image }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
+      <LinearGradient colors={['rgba(11,23,16,0.85)', 'rgba(11,23,16,0.15)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+      <View style={styles.cardBody}>
+        <Text style={styles.cardTitle} numberOfLines={2}>
+          {product.title}
+        </Text>
+        {colours > 0 ? <Text style={styles.cardSub}>{colours} colour{colours === 1 ? '' : 's'}</Text> : null}
+      </View>
+      {product.images?.[0] && product.images[0] !== image ? (
+        <Image source={{ uri: product.images[0] }} style={styles.cardProduct} resizeMode="contain" />
+      ) : null}
+      {product.collection === 'off_season' ? (
+        <View style={styles.ribbon}>
+          <Text style={styles.ribbonText}>Off season</Text>
+        </View>
+      ) : null}
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  h1: { fontFamily: font.black, fontSize: 30, color: '#F7F2E7' },
-  tabs: { flexDirection: 'row', gap: 8, marginTop: 16 },
-  tab: { paddingHorizontal: 20, paddingVertical: 9, borderRadius: 999, backgroundColor: 'rgba(232,223,200,0.1)' },
-  tabOn: { backgroundColor: colors.sand },
-  tabText: { fontFamily: font.black, fontSize: 13.5, color: '#C9D3BE' },
-  tabTextOn: { color: colors.night2 },
-  note: { fontFamily: font.bold, fontSize: 12, color: '#7C8B77', marginTop: 12 },
-  card: { height: 148, borderRadius: radius.xl, overflow: 'hidden', flexDirection: 'row' },
-  cardBody: { flex: 1, padding: 18, justifyContent: 'space-between' },
-  cardTitle: { fontFamily: font.black, fontSize: 23, color: '#F7F2E7' },
-  cardVariants: { fontFamily: font.bold, fontSize: 12, color: 'rgba(247,242,231,0.6)', marginTop: 3 },
-  pricePill: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 999,
-    backgroundColor: 'rgba(11,23,16,0.35)',
-  },
-  pricePillText: { fontFamily: font.black, fontSize: 11.5, color: colors.sand },
-  cardPhoto: { width: 146, backgroundColor: 'rgba(251,247,237,0.1)', alignItems: 'center', justifyContent: 'center' },
-  cardPhotoText: { fontFamily: 'monospace', fontSize: 9.5, color: 'rgba(251,247,237,0.8)' },
-  emptyNote: { fontFamily: font.bold, color: colors.onDarkFaint, textAlign: 'center', paddingVertical: 20 },
-  digital: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: radius.lg,
-    backgroundColor: 'rgba(232,223,200,0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(232,223,200,0.15)',
-    padding: 16,
-  },
-  digitalTitle: { fontFamily: font.black, fontSize: 15, color: '#F7F2E7' },
-  digitalSub: { fontFamily: font.bold, fontSize: 11.5, color: colors.onDarkFaint, marginTop: 2 },
-  digitalPrice: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.sand },
-  digitalPriceText: { fontFamily: font.black, fontSize: 13, color: colors.ink },
+  fill: { flex: 1, backgroundColor: colors.night },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 22, paddingBottom: 6 },
+  h1: { fontFamily: font.black, fontSize: 30, color: colors.onDark },
+  pills: { gap: 8, paddingHorizontal: 22, paddingVertical: 10 },
+  pill: { paddingHorizontal: 18, paddingVertical: 9, borderRadius: radius.pill, backgroundColor: 'rgba(232,223,200,0.1)' },
+  pillOn: { backgroundColor: colors.sand },
+  pillText: { fontFamily: font.black, fontSize: 13.5, color: colors.onDarkSoft },
+  pillTextOn: { color: colors.night2 },
+  hero: { height: 190, marginHorizontal: 22, marginTop: 6, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: colors.night3 },
+  newTag: { position: 'absolute', top: 14, left: 14, backgroundColor: colors.gold, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
+  newTagText: { fontFamily: font.black, fontSize: 11.5, color: colors.ink },
+  heroBody: { position: 'absolute', left: 18, right: 18, bottom: 16 },
+  heroTitle: { fontFamily: font.black, fontSize: 24, color: colors.onDark },
+  heroTagline: { fontFamily: font.bold, fontSize: 13, color: colors.onDarkSoft, marginTop: 2 },
+  section: { paddingHorizontal: 22, marginTop: 24, gap: 12 },
+  h2: { fontFamily: font.black, fontSize: 20, color: colors.onDark },
+  blurb: { fontFamily: font.semibold, fontSize: 13, color: colors.onDarkFaint, marginTop: -6 },
+  card: { height: 120, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.night3, flexDirection: 'row' },
+  cardBody: { flex: 1, padding: 16, justifyContent: 'center' },
+  cardTitle: { fontFamily: font.black, fontSize: 22, color: colors.onDark },
+  cardSub: { fontFamily: font.bold, fontSize: 12.5, color: colors.onDarkSoft, marginTop: 3 },
+  cardProduct: { width: 110, height: 110, alignSelf: 'center', marginRight: 6 },
+  ribbon: { position: 'absolute', top: 12, right: -30, width: 120, transform: [{ rotate: '35deg' }], backgroundColor: colors.terracotta, paddingVertical: 3 },
+  ribbonText: { fontFamily: font.black, fontSize: 10.5, color: colors.onDark, textAlign: 'center' },
+  empty: { fontFamily: font.bold, color: colors.onDarkFaint, textAlign: 'center', paddingVertical: 24 },
 });
