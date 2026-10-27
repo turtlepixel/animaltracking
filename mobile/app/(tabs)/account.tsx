@@ -91,10 +91,8 @@ export default function Profile() {
         <Text style={styles.name} numberOfLines={1}>
           {profile?.display_name?.trim() || 'Explorer'}
         </Text>
-        <Text style={styles.meta}>
-          {profile?.created_at ? `${joinedLabel(profile.created_at)}  ·  ` : ''}
-          {adoptions.length} Tracking
-        </Text>
+        {profile?.created_at ? <Text style={styles.meta}>{joinedLabel(profile.created_at)}</Text> : null}
+        <Text style={styles.tracking}>{adoptions.length} Tracking</Text>
       </View>
 
       <ScrollView contentContainerStyle={{ padding: 22, paddingBottom: insets.bottom + layout.tabBarSpace, gap: 12 }}>
@@ -175,8 +173,9 @@ const styles = StyleSheet.create({
   header: { backgroundColor: colors.night, paddingHorizontal: 22, paddingBottom: 24, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 14 },
   iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(247,242,231,0.12)', alignItems: 'center', justifyContent: 'center' },
-  name: { fontFamily: font.black, fontSize: 34, color: colors.onDark },
-  meta: { fontFamily: font.bold, fontSize: 13.5, color: colors.onDarkSoft, marginTop: 4 },
+  name: { fontFamily: font.black, fontSize: 34, color: colors.onDark, textAlign: 'center', marginTop: -36, paddingHorizontal: 44 },
+  meta: { fontFamily: font.bold, fontSize: 13.5, color: colors.onDarkSoft, marginTop: 4, textAlign: 'center' },
+  tracking: { fontFamily: font.black, fontSize: 15, color: colors.onDark, marginTop: 2, textAlign: 'center' },
   impact: { borderRadius: radius.lg, backgroundColor: colors.forest, padding: 20 },
   impactLabel: { fontFamily: font.black, fontSize: 10.5, letterSpacing: 1.5, color: colors.onDarkFaint },
   impactRow: { flexDirection: 'row', gap: 22, marginTop: 12 },

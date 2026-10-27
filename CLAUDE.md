@@ -12,7 +12,11 @@ Supabase project ref: **`ylieimszldbvcqvggwoy`** (hosted; there is no local DB).
 
 - App: `cd mobile && npm start` (custom dev build required — **Expo Go won't work**,
   native Mapbox + camera). Pure JS changes need only a reload, no rebuild.
-- Typecheck before committing app changes: `cd mobile && npx tsc --noEmit`.
+- Before committing app changes: `cd mobile && npx tsc --noEmit && npx jest`
+  (pure logic lives in small modules under `mobile/src/` with tests in
+  `mobile/src/__tests__/`).
+- Other tests: `node --experimental-strip-types --test supabase/functions/_shared/shipping.test.ts`
+  (the shipping rule) and `cd tools/content && node --test` (story + store CSV).
 - SQL against the hosted DB: `npx supabase db query --linked "<sql>"`.
   Multi-line SQL can fail — keep it on one line.
 - Admin/content scripts in `tools/` read the service key from gitignored
@@ -24,6 +28,15 @@ Supabase project ref: **`ylieimszldbvcqvggwoy`** (hosted; there is no local DB).
   tokens from `mobile/src/theme.ts` (never hardcode colors/fonts), shared
   `Button`/`Input` in `mobile/src/components`. Data access goes through
   `mobile/src/api.ts` — don't call supabase directly from screens.
+- **App structure** (matches the competitor Fahlo's flow; see
+  `docs/superpowers/specs/2026-10-27-fahlo-parity-design.md`): tabs Shop · Animals
+  (globe, the home tab) · Impact · Profile. Tracking screen = `app/journey/[id].tsx`
+  with a bottom sheet (Updates / About); `/animal/:id` just redirects there.
+- **State:** `src/prefs.tsx` (units, hide-inactive, map skin) and `src/cart.tsx`
+  (cart lines, no prices) persist to AsyncStorage. Every distance/speed shown goes
+  through `formatDistance`/`formatSpeed` in `src/units.ts`.
+- **Forms:** use `useKeyboardPadding()` from `src/keyboard.ts` (the Android
+  edge-to-edge keyboard fix below, packaged as a hook).
 - **Money paths** (`supabase/functions/`) are server-authoritative: prices are always
   recomputed from the DB; the client never sends amounts. Callbacks must stay idempotent.
 - Commit messages: what changed and *why*, wrapped ~72 chars.
@@ -54,10 +67,11 @@ Supabase project ref: **`ylieimszldbvcqvggwoy`** (hosted; there is no local DB).
 
 ## Testing shortcuts — REMOVE BEFORE LAUNCH
 
-Account tab → Testing section (only rendered in `__DEV__`):
+Profile tab → Testing section (only rendered in `__DEV__`):
 - **Reveal** auto-scans real test codes via the normal claim path (no typing).
 - **Reset my collection** needs `supabase/patch_dev_testing.sql` applied once
   (`npx supabase db query --linked -f supabase/patch_dev_testing.sql`).
+- The scan screen's **Simulate a scan** link is also `__DEV__`-only.
 
 Mock payments **fail closed**: they work only when the Edge Function secrets
 `ALLOW_MOCK=1` and `MOCK_SECRET` (16+ random chars) are both set. Unset either and
@@ -66,6 +80,25 @@ checkout returns 503 / the callback returns 403. Never add a fallback default.
 Also before launch: `drop function if exists dev_reset_me();`, unset `ALLOW_MOCK`,
 switch `PAYMENT_PROVIDER=paysera`, and replace the three fabricated seed animals
 (Lola, Kai, Luna — invented data among otherwise real published studies).
+
+## Backend pieces the app now expects
+
+Migrations `0008`–`0013` (tracking/profile, biomes, shop, accounts, referrals,
+stores) must be applied in order, and these Edge Functions deployed: `quote-cart`,
+`delete-account`, `claim-referral-reward`, plus a redeploy of `create-payment`
+(shared pricing changed: free shipping from €40 and reward-only products refused).
+Apply `0012` before redeploying `create-payment`. Screens degrade gracefully (empty
+or hidden) until their migration lands.
+
+- **Email sign-in** uses one-time codes: Auth → Email Templates "Magic Link" and
+  "Change Email Address" must include `{{ .Token }}`. Production needs custom SMTP
+  (the built-in mailer is heavily rate-limited).
+- **Stores** ship empty: load real retailers with
+  `cd tools/content && node import-stores.mjs stores.csv`.
+- **Stories:** `cd tools/content && node write-stories.mjs` (dry run), then `--write`.
+- **Assumptions to confirm before launch:** free-shipping threshold
+  (`supabase/functions/_shared/shipping.ts`) and the support/legal links in
+  `mobile/src/config.ts`.
 
 ## Permissions
 
