@@ -32,6 +32,7 @@ export interface Animal {
   total_km: number;
   total_days: number;
   last_known_at: string | null;
+  story: string | null;
   species?: Species | null;
   data_source?: DataSource | null;
 }
@@ -51,6 +52,8 @@ export interface Adoption {
   dedication: string | null;
   certificate_url: string | null;
   adopted_at: string;
+  /** The bell. Undefined only before migration 0008 is applied — treat as on. */
+  notify: boolean;
   animal?: (Animal & { species?: Species | null }) | null;
 }
 
@@ -82,6 +85,17 @@ export interface JourneyMilestone {
   description: string | null;
   place: string | null;
   km: number;
+  image_url: string | null;
+  credit: string | null;
+}
+
+export interface Partner {
+  id: string;
+  name: string;
+  description: string | null;
+  url: string | null;
+  logo_url: string | null;
+  species_ids: string[];
 }
 
 export interface Journey {

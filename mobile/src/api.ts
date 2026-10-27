@@ -5,6 +5,7 @@ import type {
   Animal,
   Journey,
   Order,
+  Partner,
   Product,
   RevealResult,
   ShippingAddress,
@@ -63,8 +64,9 @@ export async function devResetMe(): Promise<{ animals_removed: number; codes_res
   return data as { animals_removed: number; codes_reset: number };
 }
 
-const ADOPTION_SELECT =
-  'id, animal_id, source, rarity_revealed, dedication, certificate_url, adopted_at, animal:animals(*, species:species(*))';
+// `*` (not a column list) so a not-yet-applied migration adds fields instead of
+// breaking the query.
+const ADOPTION_SELECT = '*, animal:animals(*, species:species(*))';
 
 export async function getMyAnimals(): Promise<Adoption[]> {
   const { data, error } = await supabase
@@ -121,6 +123,9 @@ export interface GlobePoint {
   lng: number | null;
   from_lat: number | null;
   from_lng: number | null;
+  species_id: string;
+  status: 'active' | 'complete' | 'retired';
+  last_known_at: string | null;
 }
 
 export async function getMyGlobePoints(): Promise<GlobePoint[]> {
@@ -206,4 +211,40 @@ export async function getOrder(id: string): Promise<Order | null> {
   const { data, error } = await supabase.from('orders').select(ORDER_SELECT).eq('id', id).maybeSingle();
   if (error) throw new Error(error.message);
   return (data as unknown as Order) ?? null;
+}
+
+/** "You're follower #rank of total" for one animal. rank is null if you don't follow it. */
+export async function getFollowerRank(animalId: string): Promise<{ rank: number | null; total: number }> {
+  const { data, error } = await supabase.rpc('get_follower_rank', { p_animal_id: animalId });
+  if (error) throw new Error(error.message);
+  return data as { rank: number | null; total: number };
+}
+
+/** Remove an animal from your collection. The claim code is not reusable. */
+export async function unfollowAnimal(adoptionId: string): Promise<void> {
+  const { error } = await supabase.rpc('unfollow_animal', { p_adoption_id: adoptionId });
+  if (error) throw new Error(error.message);
+}
+
+/** The per-animal bell. Clients may update only `dedication` and `notify` (0007/0008). */
+export async function setAnimalNotify(adoptionId: string, on: boolean): Promise<void> {
+  const { error } = await supabase.from('adoptions').update({ notify: on }).eq('id', adoptionId);
+  if (error) throw new Error(error.message);
+}
+
+export async function getPartners(): Promise<Partner[]> {
+  const { data, error } = await supabase.from('conservation_partners').select('*');
+  if (error) throw new Error(error.message);
+  return (data ?? []) as Partner[];
+}
+
+export async function getPartnerForSpecies(speciesId: string): Promise<Partner | null> {
+  const { data, error } = await supabase
+    .from('conservation_partners')
+    .select('*')
+    .contains('species_ids', [speciesId])
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data as Partner) ?? null;
 }
