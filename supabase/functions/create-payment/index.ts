@@ -22,6 +22,12 @@ Deno.serve(async (req) => {
   const PROVIDER = Deno.env.get('PAYMENT_PROVIDER') ?? 'mock';
   const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
 
+  // Mock provider must be explicitly enabled (see payment-callback). Refuse
+  // up front rather than creating an order nobody can pay for.
+  if (PROVIDER !== 'paysera' && Deno.env.get('ALLOW_MOCK') !== '1') {
+    return json({ error: 'payments are not configured' }, 503);
+  }
+
   try {
     // Identify the buyer from their JWT (anonymous or real).
     const jwt = req.headers.get('Authorization')?.replace('Bearer ', '') ?? '';

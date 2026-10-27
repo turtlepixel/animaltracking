@@ -2,10 +2,15 @@
 // the whole purchase loop is testable with no external account. Shows Pay /
 // Cancel; Pay hits payment-callback (mock), then deep-links back into the app.
 Deno.serve((req) => {
+  // Fail closed: this page embeds MOCK_SECRET, so it must not be served
+  // unless mock payments are explicitly enabled with a real secret.
+  const secret = Deno.env.get('MOCK_SECRET') ?? '';
+  if (Deno.env.get('ALLOW_MOCK') !== '1' || secret.length < 16) {
+    return new Response('mock disabled', { status: 403 });
+  }
   const url = new URL(req.url);
   const orderId = url.searchParams.get('order') ?? '';
   const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
-  const secret = Deno.env.get('MOCK_SECRET') ?? 'dev-mock-secret';
   const callback = `${SUPABASE_URL}/functions/v1/payment-callback?provider=mock&order=${encodeURIComponent(orderId)}&secret=${encodeURIComponent(secret)}`;
 
   const html = `<!doctype html><html><head><meta charset="utf-8"/>

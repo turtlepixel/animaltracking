@@ -135,6 +135,17 @@ export async function getProducts(): Promise<Product[]> {
   return (data ?? []) as unknown as Product[];
 }
 
+/**
+ * Sign out. Only safe for users with a linked identity (email/Apple/Google):
+ * an anonymous user who signs out can never get back to their uid, so their
+ * collection and claimed codes are lost for good. Callers must check
+ * session.user.is_anonymous first (see Account tab).
+ */
+export async function signOut(): Promise<void> {
+  const { error } = await supabase.auth.signOut();
+  if (error) throw new Error(error.message);
+}
+
 export async function updateDedication(adoptionId: string, dedication: string): Promise<void> {
   const { error } = await supabase.from('adoptions').update({ dedication }).eq('id', adoptionId);
   if (error) throw new Error(error.message);

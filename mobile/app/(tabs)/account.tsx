@@ -2,13 +2,17 @@ import React, { useCallback, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { devResetMe, getMyAnimals } from '@/api';
-import { supabase } from '@/supabase';
+import { devResetMe, getMyAnimals, signOut } from '@/api';
+import { useAuth } from '@/auth';
 import { colors, font, radius } from '@/theme';
 import type { Adoption } from '@/types';
 
 export default function Account() {
   const insets = useSafeAreaInsets();
+  const { session } = useAuth();
+  // Anonymous users have no way back to their account after signing out, so
+  // the button is hidden until they've linked a real identity.
+  const canSignOut = !!session && !session.user.is_anonymous;
   const [adoptions, setAdoptions] = useState<Adoption[]>([]);
   const [resetting, setResetting] = useState(false);
 
@@ -96,15 +100,21 @@ export default function Account() {
           </View>
         ) : null}
 
-        <Text
-          style={styles.signout}
-          onPress={async () => {
-            await supabase.auth.signOut();
-            router.replace('/');
-          }}
-        >
-          Sign out
-        </Text>
+        {canSignOut ? (
+          <Text
+            style={styles.signout}
+            onPress={async () => {
+              try {
+                await signOut();
+                router.replace('/');
+              } catch (e) {
+                Alert.alert('Could not sign out', e instanceof Error ? e.message : 'Unknown error');
+              }
+            }}
+          >
+            Sign out
+          </Text>
+        ) : null}
       </ScrollView>
     </View>
   );

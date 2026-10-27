@@ -163,5 +163,10 @@ immediately — no re-seeding.
 **Not done yet:** digital certificate, transactional email (needs a domain), web
 storefront, real payment provider (Paysera account), email sign-in.
 
-**Before launch:** remove the dev testing shortcuts (see `CLAUDE.md`), set
-`ALLOW_MOCK=0`, and switch `PAYMENT_PROVIDER` to `paysera`.
+**Mock checkout needs two Edge Function secrets** (it fails closed without them):
+```bash
+npx supabase secrets set ALLOW_MOCK=1 MOCK_SECRET=<16+ random characters>
+```
+
+**Before launch:** remove the dev testing shortcuts (see `CLAUDE.md`), unset
+`ALLOW_MOCK`, and switch `PAYMENT_PROVIDER` to `paysera`.

@@ -39,10 +39,16 @@ Deno.serve(async (req) => {
     }
 
     if (provider === 'mock') {
-      if ((Deno.env.get('ALLOW_MOCK') ?? '1') !== '1') return new Response('mock disabled', { status: 403 });
+      // Fail closed: mock payments work only when explicitly enabled AND a
+      // real secret is configured. An unset/misconfigured env must never let
+      // anyone mark an order paid for free.
+      const mockSecret = Deno.env.get('MOCK_SECRET') ?? '';
+      if (Deno.env.get('ALLOW_MOCK') !== '1' || mockSecret.length < 16) {
+        return new Response('mock disabled', { status: 403 });
+      }
       const orderId = url.searchParams.get('order') ?? '';
       const secret = url.searchParams.get('secret') ?? '';
-      if (secret !== (Deno.env.get('MOCK_SECRET') ?? 'dev-mock-secret')) {
+      if (secret !== mockSecret) {
         return new Response('bad secret', { status: 403 });
       }
       await supabase.from('orders').update({ payment_ref: `mock_${orderId}` }).eq('id', orderId);
