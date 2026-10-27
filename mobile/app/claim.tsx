@@ -1,44 +1,53 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { extractCode } from '@/api';
+import { CLAIM_CODE_INPUT_MAX, formatClaimCode } from '@/claimCode';
+import { useKeyboardPadding } from '@/keyboard';
 import { colors, font, radius } from '@/theme';
-
-// Show the code as XXXX-XXXX: strip junk, uppercase, drop a dash in after 4.
-function formatCode(raw: string): string {
-  const c = raw.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 8);
-  return c.length > 4 ? `${c.slice(0, 4)}-${c.slice(4)}` : c;
-}
 
 export default function Claim() {
   const insets = useSafeAreaInsets();
+  const kb = useKeyboardPadding();
   const [code, setCode] = useState('');
   const clean = extractCode(code);
   const valid = clean.length >= 6;
 
   return (
-    <View style={[styles.fill, { paddingTop: insets.top + 30 }]}>
-      <Text style={styles.eyebrow}>CLAIM YOUR ANIMAL</Text>
+    <ScrollView
+      ref={kb.scrollRef}
+      onScroll={kb.onScroll}
+      scrollEventThrottle={16}
+      keyboardShouldPersistTaps="handled"
+      style={styles.fill}
+      contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: insets.bottom + 30 + kb.pad, paddingHorizontal: 24 }}
+    >
+      <Pressable onPress={() => router.back()} style={styles.close} accessibilityLabel="Close">
+        <Text style={styles.closeText}>✕</Text>
+      </Pressable>
+
       <Text style={styles.h1}>Enter your code</Text>
-      <Text style={styles.sub}>
-        Find the 8-character code printed under the QR on your product tag.
-      </Text>
+      <Text style={styles.sub}>Find the code printed under the QR on the card that came with your keepsake.</Text>
 
       <TextInput
+        {...kb.field('code')}
         value={code}
-        onChangeText={(t) => setCode(formatCode(t))}
+        onChangeText={(t) => setCode(formatClaimCode(t))}
         autoCapitalize="characters"
         autoCorrect={false}
-        placeholder="WNDR-8K4T"
-        placeholderTextColor={colors.faint}
+        placeholder="ABCD-EFGH-JK"
+        placeholderTextColor={colors.onDarkFaint}
         style={styles.input}
-        maxLength={9}
+        maxLength={CLAIM_CODE_INPUT_MAX}
+        returnKeyType="go"
+        onSubmitEditing={() => valid && router.replace({ pathname: '/reveal', params: { code: clean } })}
       />
 
       <Button
         label="Claim my animal"
+        variant="sand"
         onPress={() => router.replace({ pathname: '/reveal', params: { code: clean } })}
         disabled={!valid}
         style={{ marginTop: 22 }}
@@ -46,33 +55,41 @@ export default function Claim() {
       <Text style={styles.alt} onPress={() => router.replace('/scan')}>
         Scan the QR instead
       </Text>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: colors.cream, paddingHorizontal: 28 },
-  eyebrow: { fontFamily: font.extrabold, fontSize: 13, letterSpacing: 2, color: colors.muted },
-  h1: { fontFamily: font.black, fontSize: 28, color: colors.ink, marginTop: 8 },
-  sub: { fontFamily: font.semibold, fontSize: 14.5, color: colors.muted, marginTop: 6, lineHeight: 22 },
+  fill: { flex: 1, backgroundColor: colors.night },
+  close: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(247,242,231,0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  closeText: { color: colors.onDark, fontSize: 16, fontFamily: font.extrabold },
+  h1: { fontFamily: font.black, fontSize: 28, color: colors.onDark, marginTop: 40 },
+  sub: { fontFamily: font.semibold, fontSize: 15, color: colors.onDarkSoft, marginTop: 8, lineHeight: 22 },
   input: {
     marginTop: 26,
     height: 60,
     borderRadius: radius.md,
-    backgroundColor: colors.card,
+    backgroundColor: colors.night2,
     borderWidth: 1.5,
-    borderColor: colors.primary,
+    borderColor: colors.gold,
     paddingHorizontal: 20,
     fontFamily: font.black,
     fontSize: 22,
-    letterSpacing: 4,
-    color: colors.ink,
+    letterSpacing: 3,
+    color: colors.onDark,
   },
   alt: {
     textAlign: 'center',
     fontFamily: font.bold,
-    fontSize: 13,
-    color: colors.muted,
+    fontSize: 13.5,
+    color: colors.onDarkSoft,
     marginTop: 14,
     paddingVertical: 6,
   },
