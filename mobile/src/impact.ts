@@ -1,4 +1,5 @@
 import { BIOMES, biomeLabel, type BiomeId } from './biomes';
+import { FREE_SKIN_IDS } from './mapSkins';
 import type { MapSkinId } from './prefs';
 import { formatDistance, type Units } from './units';
 import type { Adoption, Species } from './types';
@@ -38,7 +39,6 @@ export interface BiomeProgress {
 }
 
 const MAX_LEVEL = 6;
-const FREE_SKINS: MapSkinId[] = ['satellite', 'classic', 'wanderwild'];
 
 function biomeRules(biome: BiomeId): RelicRule[] {
   const label = biomeLabel(biome);
@@ -104,7 +104,7 @@ export function computeBiomeProgress(adoptions: Adoption[], species: Species[]):
 
 /** Free skins always; a biome's premium skin from level 2. */
 export function unlockedSkins(progress: BiomeProgress[]): MapSkinId[] {
-  return [...FREE_SKINS, ...progress.filter((p) => p.level >= 2).map((p) => p.biome)];
+  return [...FREE_SKIN_IDS, ...progress.filter((p) => p.level >= 2).map((p) => p.biome)];
 }
 
 export function relicRuleText(rule: RelicRule, units: Units): string {

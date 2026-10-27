@@ -1,22 +1,19 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Modal, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getAllSpecies, getMyAnimals, getMyGlobePoints, getProductForSpecies } from '@/api';
 import type { GlobePoint } from '@/api';
-import { Globe, type GlobeProjection } from '@/components/Globe';
+import { Globe } from '@/components/Globe';
+import { MapSettingsSheet } from '@/components/MapSettingsSheet';
 import { SpeciesCarousel } from '@/components/SpeciesCarousel';
+import { unlockedSkins } from '@/impact';
+import { effectiveSkin, MAP_SKINS } from '@/mapSkins';
 import { usePrefs } from '@/prefs';
 import { colors, font, layout } from '@/theme';
 import type { Adoption, Species } from '@/types';
-
-const VIEWS: Record<string, { label: string; styleURL: string; projection: GlobeProjection }> = {
-  satellite: { label: 'Satellite', styleURL: 'mapbox://styles/mapbox/satellite-streets-v12', projection: 'globe' },
-  terrain: { label: 'Terrain', styleURL: 'mapbox://styles/mapbox/outdoors-v12', projection: 'globe' },
-  flat: { label: 'Flat map', styleURL: 'mapbox://styles/mapbox/dark-v11', projection: 'mercator' },
-};
-const VIEW_KEYS = ['satellite', 'terrain', 'flat'] as const;
+import { useImpactProgress } from '@/useImpactProgress';
 
 export default function Home() {
   const insets = useSafeAreaInsets();
@@ -24,10 +21,13 @@ export default function Home() {
   const [points, setPoints] = useState<GlobePoint[]>([]);
   const [loaded, setLoaded] = useState(false);
 
-  const [viewKey, setViewKey] = useState<string>('satellite');
   const [spin, setSpin] = useState(true);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const cfg = VIEWS[viewKey];
+  // A premium skin applies only while its biome stays at level 2+.
+  const { progress } = useImpactProgress();
+  const unlocked = useMemo(() => unlockedSkins(progress), [progress]);
+  const { mapSkin, hideInactive } = usePrefs();
+  const skin = MAP_SKINS[effectiveSkin(mapSkin, unlocked)];
 
   useFocusEffect(
     useCallback(() => {
@@ -75,7 +75,6 @@ export default function Home() {
   const focusAnimalId = selected ? animalBySpecies.get(selected.id) : undefined;
 
   // `status` arrives with migration 0008; until then nothing is known to be inactive.
-  const { hideInactive } = usePrefs();
   const visiblePoints = useMemo(
     () => (hideInactive ? points.filter((p) => !p.status || p.status === 'active') : points),
     [points, hideInactive],
@@ -107,8 +106,8 @@ export default function Home() {
         <Globe
           points={visiblePoints}
           onSelect={(id) => router.push(`/journey/${id}`)}
-          styleURL={cfg.styleURL}
-          projection={cfg.projection}
+          styleURL={skin.styleURL}
+          projection={skin.projection}
           spin={spin}
           focusAnimalId={focusAnimalId}
         />
@@ -152,31 +151,7 @@ export default function Home() {
         <SpeciesCarousel species={species} owned={owned} selectedId={selectedSpecies} onSelect={setSelectedSpecies} />
       </View>
 
-      {/* View switcher sheet */}
-      <Modal transparent visible={sheetOpen} animationType="slide" onRequestClose={() => setSheetOpen(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setSheetOpen(false)} />
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}>
-          <View style={styles.grab} />
-          <Text style={styles.sheetTitle}>Globe view</Text>
-          <View style={styles.segRow}>
-            {VIEW_KEYS.map((k) => {
-              const on = viewKey === k;
-              return (
-                <Pressable key={k} style={[styles.seg, on && styles.segOn]} onPress={() => setViewKey(k)}>
-                  <Text style={[styles.segText, on && styles.segTextOn]}>{VIEWS[k].label}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-
-          <Pressable style={styles.toggleRow} onPress={() => setSpin((s) => !s)}>
-            <Text style={styles.toggleLabel}>Auto-spin</Text>
-            <View style={[styles.switch, spin && styles.switchOn]}>
-              <View style={[styles.knob, spin && styles.knobOn]} />
-            </View>
-          </Pressable>
-        </View>
-      </Modal>
+      <MapSettingsSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} unlocked={unlocked} spin={spin} onSpinChange={setSpin} />
     </View>
   );
 }
@@ -271,39 +246,4 @@ const styles = StyleSheet.create({
     maxWidth: '86%',
   },
   ctaText: { fontFamily: font.black, fontSize: 15, color: colors.onDark },
-
-  // View sheet
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
-  sheet: {
-    backgroundColor: '#152420',
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
-    padding: 20,
-    paddingTop: 12,
-  },
-  grab: { width: 40, height: 5, borderRadius: 999, backgroundColor: 'rgba(232,223,200,0.25)', alignSelf: 'center', marginBottom: 16 },
-  sheetTitle: { fontFamily: font.black, fontSize: 16, color: '#F7F2E7', marginBottom: 14 },
-  segRow: { flexDirection: 'row', gap: 8, marginBottom: 8 },
-  seg: {
-    flex: 1,
-    paddingVertical: 12,
-    borderRadius: 12,
-    backgroundColor: 'rgba(232,223,200,0.08)',
-    alignItems: 'center',
-  },
-  segOn: { backgroundColor: colors.sand },
-  segText: { fontFamily: font.extrabold, fontSize: 13, color: colors.onDarkFaint },
-  segTextOn: { color: '#1B2A16' },
-  toggleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 16,
-    marginTop: 6,
-  },
-  toggleLabel: { fontFamily: font.extrabold, fontSize: 14, color: '#F7F2E7' },
-  switch: { width: 48, height: 28, borderRadius: 999, backgroundColor: 'rgba(232,223,200,0.18)', padding: 3, justifyContent: 'center' },
-  switchOn: { backgroundColor: colors.primary },
-  knob: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#F7F2E7' },
-  knobOn: { alignSelf: 'flex-end' },
 });

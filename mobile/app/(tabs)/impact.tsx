@@ -4,7 +4,9 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BiomeCard } from '@/components/BiomeCard';
 import { ImpactRing } from '@/components/ImpactRing';
+import { usePrefs } from '@/prefs';
 import { colors, font, layout } from '@/theme';
+import { formatDistance } from '@/units';
 import { useImpactProgress } from '@/useImpactProgress';
 
 export default function Impact() {
@@ -12,12 +14,14 @@ export default function Impact() {
   const scroll = useRef<ScrollView>(null);
   const listY = useRef(0);
   const { progress } = useImpactProgress();
+  const { units } = usePrefs();
 
   function explain() {
     Alert.alert(
       'How biomes level up',
       'Every animal you follow belongs to a biome. Each biome has six relics to earn: follow 1, 3 and 5 of its animals, ' +
-        'and watch them travel 1,000, 10,000 and 50,000 km. Every relic raises the biome one level, up to level 6.\n\n' +
+        `and watch them travel ${[1_000, 10_000, 50_000].map((km) => formatDistance(km, units)).join(', ')}. ` +
+        'Every relic raises the biome one level, up to level 6.\n\n' +
         "Reaching level 2 unlocks that biome's map skin. Following a new species also earns its Caretaker relic.",
     );
   }

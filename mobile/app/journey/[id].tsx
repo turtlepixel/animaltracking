@@ -18,6 +18,10 @@ import { getAdoption, getAnimal, getFollowerRank, getJourney, getPartnerForSpeci
 import { AboutTab } from '@/components/AboutTab';
 import { TrackingSheet, type TrackingTab } from '@/components/TrackingSheet';
 import { UpdatesTab } from '@/components/UpdatesTab';
+import { unlockedSkins } from '@/impact';
+import { effectiveSkin, MAP_SKINS } from '@/mapSkins';
+import { usePrefs } from '@/prefs';
+import { useImpactProgress } from '@/useImpactProgress';
 import { colors, font } from '@/theme';
 import type { Adoption, Animal, Journey, JourneyPoint, Partner } from '@/types';
 
@@ -55,6 +59,9 @@ export default function JourneyMap() {
   const [openPin, setOpenPin] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const camera = useRef<Camera>(null);
+  const { mapSkin } = usePrefs();
+  const { progress: impact } = useImpactProgress();
+  const skin = MAP_SKINS[effectiveSkin(mapSkin, unlockedSkins(impact))];
 
   useEffect(() => {
     getJourney(animalId).then(setJourney).catch(() => {});
@@ -195,7 +202,7 @@ export default function JourneyMap() {
     <View style={styles.fill}>
       <MapView
         style={StyleSheet.absoluteFill}
-        styleURL="mapbox://styles/mapbox/satellite-streets-v12"
+        styleURL={skin.styleURL}
         scaleBarEnabled={false}
         compassEnabled={false}
         rotateEnabled
