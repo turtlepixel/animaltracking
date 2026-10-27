@@ -2,18 +2,19 @@ import React, { useCallback, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { devResetMe, getMyAnimals, signOut } from '@/api';
-import { useAuth } from '@/auth';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { devResetMe, getMyAnimals, getMyProfile, type MyProfile } from '@/api';
+import { usePrefs } from '@/prefs';
+import { joinedLabel } from '@/profile';
 import { colors, font, layout, radius } from '@/theme';
 import type { Adoption } from '@/types';
+import { formatDistance } from '@/units';
 
-export default function Account() {
+export default function Profile() {
   const insets = useSafeAreaInsets();
-  const { session } = useAuth();
-  // Anonymous users have no way back to their account after signing out, so
-  // the button is hidden until they've linked a real identity.
-  const canSignOut = !!session && !session.user.is_anonymous;
+  const { units } = usePrefs();
   const [adoptions, setAdoptions] = useState<Adoption[]>([]);
+  const [profile, setProfile] = useState<MyProfile | null>(null);
   const [resetting, setResetting] = useState(false);
 
   async function onReset() {
@@ -39,6 +40,9 @@ export default function Account() {
       getMyAnimals()
         .then((r) => active && setAdoptions(r))
         .catch(() => {});
+      getMyProfile()
+        .then((p) => active && setProfile(p))
+        .catch(() => {});
       return () => {
         active = false;
       };
@@ -49,15 +53,39 @@ export default function Account() {
   const donated = adoptions.length * 5; // placeholder until the conservation ledger is wired
 
   return (
-    <View style={[styles.fill, { paddingTop: insets.top + 8 }]}>
-      <View style={styles.header}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>WW</Text>
+    <View style={styles.fill}>
+      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+        <View style={styles.headerRow}>
+          <Pressable style={styles.iconBtn} onPress={() => router.push('/scan')} accessibilityLabel="Scan a code">
+            <Svg width={20} height={20} viewBox="0 0 20 20">
+              <Path
+                d="M2 7V3.5A1.5 1.5 0 013.5 2H7M13 2h3.5A1.5 1.5 0 0118 3.5V7M18 13v3.5a1.5 1.5 0 01-1.5 1.5H13M7 18H3.5A1.5 1.5 0 012 16.5V13M5.5 10h9"
+                fill="none"
+                stroke={colors.onDark}
+                strokeWidth={2}
+                strokeLinecap="round"
+              />
+            </Svg>
+          </Pressable>
+          <Pressable style={styles.iconBtn} onPress={() => router.push('/settings')} accessibilityLabel="Settings">
+            <Svg width={22} height={22} viewBox="0 0 22 22">
+              <Circle cx={11} cy={11} r={3.2} fill="none" stroke={colors.onDark} strokeWidth={2} />
+              <Path
+                d="M11 2v2.5M11 17.5V20M2 11h2.5M17.5 11H20M4.6 4.6l1.8 1.8M15.6 15.6l1.8 1.8M4.6 17.4l1.8-1.8M15.6 6.4l1.8-1.8"
+                stroke={colors.onDark}
+                strokeWidth={2}
+                strokeLinecap="round"
+              />
+            </Svg>
+          </Pressable>
         </View>
-        <View>
-          <Text style={styles.name}>Explorer</Text>
-          <Text style={styles.since}>Welcome to Wanderwild</Text>
-        </View>
+        <Text style={styles.name} numberOfLines={1}>
+          {profile?.display_name?.trim() || 'Explorer'}
+        </Text>
+        <Text style={styles.meta}>
+          {profile?.created_at ? `${joinedLabel(profile.created_at)}  ·  ` : ''}
+          {adoptions.length} Tracking
+        </Text>
       </View>
 
       <ScrollView contentContainerStyle={{ padding: 22, paddingBottom: insets.bottom + layout.tabBarSpace, gap: 12 }}>
@@ -66,25 +94,13 @@ export default function Account() {
           <View style={styles.impactRow}>
             <Stat value={`€${donated}`} label="donated" />
             <Stat value={String(adoptions.length)} label="animals followed" />
-            <Stat value={kmWatched.toLocaleString()} label="km watched" />
+            <Stat value={formatDistance(kmWatched, units)} label="watched" />
           </View>
         </View>
 
-        <Pressable style={styles.row} onPress={() => router.push('/my-animals')}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.rowTitle}>My animals</Text>
-            <Text style={styles.rowSub}>
-              {adoptions.length > 0 ? `${adoptions.length} in your binder` : 'None yet — scan a code'}
-            </Text>
-          </View>
-          <Text style={styles.chev}>›</Text>
-        </Pressable>
-
         <View style={styles.menu}>
-          <MenuItem label="My orders" onPress={() => router.push('/orders')} />
-          <MenuItem label="Notifications" />
-          <MenuItem label="Shipping address" />
-          <MenuItem label="Help & FAQ" last />
+          <MenuItem label="My animals" sub={adoptions.length > 0 ? `${adoptions.length} following` : 'None yet — scan a code'} onPress={() => router.push('/my-animals')} />
+          <MenuItem label="My orders" onPress={() => router.push('/orders')} last />
         </View>
 
         {__DEV__ ? (
@@ -98,22 +114,6 @@ export default function Account() {
             </Pressable>
             <Text style={styles.devHint}>Reveal auto-scans the real test codes (no typing). Reset recycles used codes so you can go again.</Text>
           </View>
-        ) : null}
-
-        {canSignOut ? (
-          <Text
-            style={styles.signout}
-            onPress={async () => {
-              try {
-                await signOut();
-                router.replace('/');
-              } catch (e) {
-                Alert.alert('Could not sign out', e instanceof Error ? e.message : 'Unknown error');
-              }
-            }}
-          >
-            Sign out
-          </Text>
         ) : null}
       </ScrollView>
     </View>
@@ -129,10 +129,13 @@ function Stat({ value, label }: { value: string; label: string }) {
   );
 }
 
-function MenuItem({ label, last, onPress }: { label: string; last?: boolean; onPress?: () => void }) {
+function MenuItem({ label, sub, last, onPress }: { label: string; sub?: string; last?: boolean; onPress?: () => void }) {
   return (
     <Pressable style={[styles.menuItem, !last && styles.menuDivider]} onPress={onPress}>
-      <Text style={styles.menuText}>{label}</Text>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.menuText}>{label}</Text>
+        {sub ? <Text style={styles.menuSub}>{sub}</Text> : null}
+      </View>
       <Text style={styles.chev}>›</Text>
     </Pressable>
   );
@@ -140,33 +143,22 @@ function MenuItem({ label, last, onPress }: { label: string; last?: boolean; onP
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 22 },
-  avatar: { width: 58, height: 58, borderRadius: 29, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontFamily: font.black, fontSize: 20, color: colors.onDark },
-  name: { fontFamily: font.black, fontSize: 24, color: colors.ink },
-  since: { fontFamily: font.bold, fontSize: 12.5, color: colors.muted },
+  header: { backgroundColor: colors.night, paddingHorizontal: 22, paddingBottom: 24, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  headerRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 14 },
+  iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(247,242,231,0.12)', alignItems: 'center', justifyContent: 'center' },
+  name: { fontFamily: font.black, fontSize: 34, color: colors.onDark },
+  meta: { fontFamily: font.bold, fontSize: 13.5, color: colors.onDarkSoft, marginTop: 4 },
   impact: { borderRadius: radius.lg, backgroundColor: colors.forest, padding: 20 },
-  impactLabel: { fontFamily: font.black, fontSize: 10.5, letterSpacing: 1.5, color: '#B9C4AD' },
+  impactLabel: { fontFamily: font.black, fontSize: 10.5, letterSpacing: 1.5, color: colors.onDarkFaint },
   impactRow: { flexDirection: 'row', gap: 22, marginTop: 12 },
-  statValue: { fontFamily: font.black, fontSize: 26, color: '#F7F2E7' },
-  statLabel: { fontFamily: font.bold, fontSize: 11, color: '#B9C4AD' },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: radius.lg,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: 'rgba(34,48,30,0.08)',
-    padding: 17,
-  },
-  rowTitle: { fontFamily: font.black, fontSize: 14.5, color: colors.ink },
-  rowSub: { fontFamily: font.bold, fontSize: 12, color: colors.muted, marginTop: 2 },
-  chev: { fontFamily: font.bold, fontSize: 22, color: colors.faint },
+  statValue: { fontFamily: font.black, fontSize: 24, color: colors.onDark },
+  statLabel: { fontFamily: font.bold, fontSize: 11, color: colors.onDarkFaint },
   menu: { borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: 'rgba(34,48,30,0.08)', overflow: 'hidden' },
   menuItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 17 },
   menuDivider: { borderBottomWidth: 1, borderBottomColor: 'rgba(34,48,30,0.08)' },
-  menuText: { fontFamily: font.extrabold, fontSize: 14, color: colors.ink },
-  signout: { textAlign: 'center', fontFamily: font.extrabold, fontSize: 13, color: colors.terracotta, marginTop: 8 },
+  menuText: { fontFamily: font.extrabold, fontSize: 14.5, color: colors.ink },
+  menuSub: { fontFamily: font.bold, fontSize: 12, color: colors.muted, marginTop: 2 },
+  chev: { fontFamily: font.bold, fontSize: 22, color: colors.faint },
   devBox: { borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(34,48,30,0.25)', backgroundColor: 'rgba(46,93,67,0.06)', padding: 16, gap: 10, marginTop: 4 },
   devLabel: { fontFamily: font.black, fontSize: 10.5, letterSpacing: 1.2, color: colors.muted },
   devBtn: { borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: 'rgba(34,48,30,0.12)', paddingVertical: 13, paddingHorizontal: 16 },

@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { FREE_SKIN_IDS, MAP_SKINS, PREMIUM_SKIN_IDS } from '@/mapSkins';
+import { Toggle } from '@/components/Toggle';
 import { usePrefs, type MapSkinId } from '@/prefs';
 import { colors, font, radius } from '@/theme';
 import type { Units } from '@/units';
@@ -40,7 +41,7 @@ export function MapSettingsSheet({ visible, onClose, unlocked, spin, onSpinChang
           <Text style={styles.title}>Map settings</Text>
 
           <Row label="Hide inactive animals on globe">
-            <Switch on={hideInactive} onToggle={() => setHideInactive(!hideInactive)} />
+            <Toggle dark on={hideInactive} onToggle={() => setHideInactive(!hideInactive)} label="Hide inactive animals" />
           </Row>
 
           <Text style={styles.section}>Measuring units</Text>
@@ -67,7 +68,7 @@ export function MapSettingsSheet({ visible, onClose, unlocked, spin, onSpinChang
           </View>
 
           <Row label="Auto-spin globe">
-            <Switch on={spin} onToggle={() => onSpinChange(!spin)} />
+            <Toggle dark on={spin} onToggle={() => onSpinChange(!spin)} label="Auto-spin globe" />
           </Row>
         </ScrollView>
       </View>
@@ -81,14 +82,6 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
       <Text style={styles.rowLabel}>{label}</Text>
       {children}
     </View>
-  );
-}
-
-function Switch({ on, onToggle }: { on: boolean; onToggle(): void }) {
-  return (
-    <Pressable onPress={onToggle} accessibilityRole="switch" accessibilityState={{ checked: on }} style={[styles.switch, on && styles.switchOn]}>
-      <View style={[styles.knob, on && styles.knobOn]} />
-    </Pressable>
   );
 }
 
@@ -139,8 +132,4 @@ const styles = StyleSheet.create({
   lockWrap: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.4)', alignItems: 'center', justifyContent: 'center', gap: 4 },
   impactBadge: { backgroundColor: colors.gold, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 1 },
   impactText: { fontFamily: font.black, fontSize: 9.5, color: colors.ink },
-  switch: { width: 48, height: 28, borderRadius: 999, backgroundColor: 'rgba(232,223,200,0.18)', padding: 3, justifyContent: 'center' },
-  switchOn: { backgroundColor: colors.primary },
-  knob: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.onDark },
-  knobOn: { alignSelf: 'flex-end' },
 });

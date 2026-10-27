@@ -284,3 +284,31 @@ export async function getProductForSpecies(speciesId: string): Promise<Product |
   if (catErr) throw new Error(catErr.message);
   return (byCategory as Product) ?? null;
 }
+
+export interface MyProfile {
+  display_name: string | null;
+  created_at: string;
+  marketing_consent: boolean;
+}
+
+export async function getMyProfile(): Promise<MyProfile | null> {
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return null;
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('display_name, created_at, marketing_consent')
+    .eq('id', auth.user.id)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data as MyProfile) ?? null;
+}
+
+async function updateMyProfile(patch: Partial<Pick<MyProfile, 'display_name' | 'marketing_consent'>>): Promise<void> {
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) throw new Error('not signed in');
+  const { error } = await supabase.from('profiles').update(patch).eq('id', auth.user.id);
+  if (error) throw new Error(error.message);
+}
+
+export const updateDisplayName = (name: string) => updateMyProfile({ display_name: name });
+export const setMarketingConsent = (on: boolean) => updateMyProfile({ marketing_consent: on });

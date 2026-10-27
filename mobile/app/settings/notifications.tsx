@@ -1,0 +1,92 @@
+import React, { useCallback, useState } from 'react';
+import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { getMyAnimals, getMyProfile, setAnimalNotify, setMarketingConsent } from '@/api';
+import { SettingsHeader, SettingsRow, SettingsSection } from '@/components/SettingsList';
+import { Toggle } from '@/components/Toggle';
+import { colors, font } from '@/theme';
+import type { Adoption } from '@/types';
+
+export default function NotificationSettings() {
+  const insets = useSafeAreaInsets();
+  const [adoptions, setAdoptions] = useState<Adoption[]>([]);
+  const [drops, setDrops] = useState(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      getMyAnimals()
+        .then((r) => active && setAdoptions(r))
+        .catch(() => {});
+      getMyProfile()
+        .then((p) => active && setDrops(!!p?.marketing_consent))
+        .catch(() => {});
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
+
+  // Optimistic toggles that roll back if the save fails.
+  async function toggleAnimal(ad: Adoption) {
+    const next = ad.notify === false;
+    const set = (on: boolean) => setAdoptions((list) => list.map((a) => (a.id === ad.id ? { ...a, notify: on } : a)));
+    set(next);
+    try {
+      await setAnimalNotify(ad.id, next);
+    } catch (e) {
+      set(!next);
+      Alert.alert('Could not update alerts', e instanceof Error ? e.message : 'Unknown error');
+    }
+  }
+
+  async function toggleDrops() {
+    const next = !drops;
+    setDrops(next);
+    try {
+      await setMarketingConsent(next);
+    } catch (e) {
+      setDrops(!next);
+      Alert.alert('Could not update', e instanceof Error ? e.message : 'Unknown error');
+    }
+  }
+
+  return (
+    <ScrollView style={styles.fill} contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}>
+      <SettingsHeader title="Notifications" />
+      <View style={styles.body}>
+        <Text style={styles.note}>Choose what you'd like to hear about. Alerts arrive in a later update.</Text>
+
+        <SettingsSection title="Your animals">
+          {adoptions.length === 0 ? <SettingsRow label="No animals yet" detail="Scan a keepsake to start following one." last /> : null}
+          {adoptions.map((ad, i) => (
+            <View key={ad.id} style={[styles.animalRow, i < adoptions.length - 1 && styles.divider]}>
+              {ad.animal?.hero_image ? <Image source={{ uri: ad.animal.hero_image }} style={styles.photo} /> : <View style={styles.photo} />}
+              <View style={{ flex: 1 }}>
+                <Text style={styles.name}>{ad.animal?.name ?? 'Unknown'}</Text>
+                <Text style={styles.species}>{ad.animal?.species?.common_name ?? ''}</Text>
+              </View>
+              <Toggle on={ad.notify !== false} onToggle={() => toggleAnimal(ad)} label={`Alerts for ${ad.animal?.name ?? 'this animal'}`} />
+            </View>
+          ))}
+        </SettingsSection>
+
+        <SettingsSection title="Shop">
+          <SettingsRow label="Product drops" detail="New keepsakes and restocks" right={<Toggle on={drops} onToggle={toggleDrops} label="Product drops" />} last />
+        </SettingsSection>
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1, backgroundColor: colors.cream },
+  body: { paddingHorizontal: 22 },
+  note: { fontFamily: font.semibold, fontSize: 13.5, color: colors.muted, marginTop: 14, lineHeight: 20 },
+  animalRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 15, paddingVertical: 12 },
+  divider: { borderBottomWidth: 1, borderBottomColor: 'rgba(34,48,30,0.08)' },
+  photo: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.sandDim },
+  name: { fontFamily: font.black, fontSize: 14.5, color: colors.ink },
+  species: { fontFamily: font.bold, fontSize: 12, color: colors.muted },
+});
