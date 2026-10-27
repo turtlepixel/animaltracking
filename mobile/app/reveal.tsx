@@ -163,7 +163,7 @@ export default function Reveal() {
             label="My collection"
             variant="outline"
             style={{ flex: 1 }}
-            onPress={() => router.replace('/binder')}
+            onPress={() => router.replace('/my-animals')}
           />
           <Button
             label="Share"

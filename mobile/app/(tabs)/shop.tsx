@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getProducts } from '@/api';
 import { money } from '@/format';
-import { colors, font, radius } from '@/theme';
+import { colors, font, layout, radius } from '@/theme';
 import type { Product } from '@/types';
 
 export default function Shop() {
@@ -39,7 +39,7 @@ export default function Shop() {
         <Text style={styles.note}>Every piece unlocks a surprise tracked animal of that species.</Text>
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: 22, paddingBottom: 130, gap: 13 }}>
+      <ScrollView contentContainerStyle={{ padding: 22, paddingBottom: insets.bottom + layout.tabBarSpace, gap: 13 }}>
         {physical.map((p) => (
           <Pressable key={p.id} style={styles.card} onPress={() => router.push(`/product/${p.id}`)}>
             <LinearGradient colors={['#155066', '#0E3140']} style={StyleSheet.absoluteFill} />

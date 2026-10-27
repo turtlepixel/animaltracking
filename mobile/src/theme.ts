@@ -44,3 +44,7 @@ export const font = {
   extrabold: 'Nunito_800ExtraBold',
   black: 'Nunito_900Black',
 } as const;
+
+// The floating tab bar overlays content; tab screens pad their bottom by
+// insets.bottom + tabBarSpace so nothing hides behind it.
+export const layout = { tabBarSpace: 96 } as const;

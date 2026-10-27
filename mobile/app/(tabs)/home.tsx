@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getMyAnimals, getMyGlobePoints } from '@/api';
 import type { GlobePoint } from '@/api';
 import { Globe, type GlobeProjection } from '@/components/Globe';
-import { colors, font } from '@/theme';
+import { colors, font, layout } from '@/theme';
 import type { Adoption } from '@/types';
 
 const VIEWS: Record<string, { label: string; styleURL: string; projection: GlobeProjection }> = {
@@ -76,7 +76,7 @@ export default function Home() {
       </Pressable>
 
       {/* Footer (overlay) */}
-      <View style={[styles.footer, { paddingBottom: insets.bottom + 96 }]} pointerEvents="box-none">
+      <View style={[styles.footer, { paddingBottom: insets.bottom + layout.tabBarSpace }]} pointerEvents="box-none">
         {hasAny ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 6 }}>
             {adoptions.map((ad) => (

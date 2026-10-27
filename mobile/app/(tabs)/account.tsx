@@ -4,7 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { devResetMe, getMyAnimals, signOut } from '@/api';
 import { useAuth } from '@/auth';
-import { colors, font, radius } from '@/theme';
+import { colors, font, layout, radius } from '@/theme';
 import type { Adoption } from '@/types';
 
 export default function Account() {
@@ -60,7 +60,7 @@ export default function Account() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: 22, paddingBottom: 130, gap: 12 }}>
+      <ScrollView contentContainerStyle={{ padding: 22, paddingBottom: insets.bottom + layout.tabBarSpace, gap: 12 }}>
         <View style={styles.impact}>
           <Text style={styles.impactLabel}>YOUR CONSERVATION IMPACT</Text>
           <View style={styles.impactRow}>
@@ -70,7 +70,7 @@ export default function Account() {
           </View>
         </View>
 
-        <Pressable style={styles.row} onPress={() => router.push('/binder')}>
+        <Pressable style={styles.row} onPress={() => router.push('/my-animals')}>
           <View style={{ flex: 1 }}>
             <Text style={styles.rowTitle}>My animals</Text>
             <Text style={styles.rowSub}>

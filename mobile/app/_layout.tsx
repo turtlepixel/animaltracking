@@ -50,6 +50,7 @@ export default function RootLayout() {
               <Stack.Screen name="pay" options={{ gestureEnabled: false }} />
               <Stack.Screen name="order/[id]" />
               <Stack.Screen name="orders" />
+              <Stack.Screen name="my-animals" />
             </Stack>
           </AuthProvider>
         </SafeAreaProvider>

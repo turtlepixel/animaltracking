@@ -11,7 +11,7 @@ import type { Adoption, SpeciesCategory } from '@/types';
 const FILTERS: (SpeciesCategory | 'all')[] = ['all', 'sea', 'land', 'air'];
 const COLLECTION_TARGET = 24;
 
-export default function Binder() {
+export default function MyAnimals() {
   const insets = useSafeAreaInsets();
   const [adoptions, setAdoptions] = useState<Adoption[]>([]);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all');
@@ -39,11 +39,14 @@ export default function Binder() {
   if (loaded && adoptions.length === 0) {
     return (
       <View style={[styles.fill, styles.empty, { paddingTop: insets.top }]}>
+        <Pressable style={[styles.emptyBack, { top: insets.top + 8 }]} onPress={() => router.back()} hitSlop={12} accessibilityLabel="Back">
+          <Text style={styles.back}>‹</Text>
+        </Pressable>
         <View style={styles.emptyCard}>
           <Text style={styles.qMark}>?</Text>
           <Text style={styles.emptyCardLabel}>CARD № 001</Text>
         </View>
-        <Text style={styles.emptyTitle}>Your binder is empty</Text>
+        <Text style={styles.emptyTitle}>No animals yet</Text>
         <Text style={styles.emptySub}>
           Scan the code on any Wanderwild keepsake to meet your first animal — you never know who
           you'll get.
@@ -56,7 +59,12 @@ export default function Binder() {
   return (
     <View style={[styles.fill, { paddingTop: insets.top + 8 }]}>
       <View style={styles.header}>
-        <Text style={styles.h1}>Card binder</Text>
+        <View style={styles.titleRow}>
+          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityLabel="Back">
+            <Text style={styles.back}>‹</Text>
+          </Pressable>
+          <Text style={styles.h1}>My animals</Text>
+        </View>
         <Text style={styles.count}>
           {adoptions.length} of {COLLECTION_TARGET} discovered
         </Text>
@@ -82,7 +90,7 @@ export default function Binder() {
         {visible.map((ad) => {
           const rarity = ad.rarity_revealed ?? ad.animal?.rarity;
           return (
-          <Pressable key={ad.id} style={styles.gridCard} onPress={() => router.push(`/animal/${ad.animal_id}`)}>
+          <Pressable key={ad.id} style={styles.gridCard} onPress={() => router.push(`/journey/${ad.animal_id}`)}>
             <View style={styles.gridPhoto}>
               {ad.animal?.hero_image ? (
                 <Image source={{ uri: ad.animal.hero_image }} resizeMode="cover" style={StyleSheet.absoluteFillObject} />
@@ -116,6 +124,8 @@ const GAP = 12;
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
   header: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: 22 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  back: { fontFamily: font.black, fontSize: 34, lineHeight: 36, color: colors.ink },
   h1: { fontFamily: font.black, fontSize: 30, color: colors.ink },
   count: { fontFamily: font.extrabold, fontSize: 12.5, color: colors.muted, paddingBottom: 6 },
   progressTrack: { height: 7, borderRadius: 999, backgroundColor: '#E7DCC6', marginHorizontal: 22, marginTop: 10 },
@@ -137,7 +147,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: GAP,
     padding: 22,
-    paddingBottom: 130,
+    paddingBottom: 40,
   },
   gridCard: {
     width: `${(100 - 12) / 3}%`,
@@ -165,6 +175,7 @@ const styles = StyleSheet.create({
   },
   lockedQ: { fontFamily: font.black, fontSize: 26, color: '#B9B29B' },
   lockedNo: { fontFamily: font.extrabold, fontSize: 10, color: colors.faint },
+  emptyBack: { position: 'absolute', left: 22 },
   empty: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 44 },
   emptyCard: {
     width: 140,
