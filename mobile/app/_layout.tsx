@@ -14,6 +14,7 @@ import {
   Nunito_900Black,
 } from '@expo-google-fonts/nunito';
 import { AuthProvider } from '@/auth';
+import { PrefsProvider } from '@/prefs';
 import { colors } from '@/theme';
 
 export default function RootLayout() {
@@ -31,26 +32,28 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
-        <AuthProvider>
-          <StatusBar style="auto" />
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors.cream },
-            }}
-          >
-            <Stack.Screen name="index" />
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="scan" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="reveal" options={{ gestureEnabled: false }} />
-            <Stack.Screen name="checkout" />
-            <Stack.Screen name="pay" options={{ gestureEnabled: false }} />
-            <Stack.Screen name="order/[id]" />
-            <Stack.Screen name="orders" />
-          </Stack>
-        </AuthProvider>
-      </SafeAreaProvider>
+      <PrefsProvider>
+        <SafeAreaProvider>
+          <AuthProvider>
+            <StatusBar style="auto" />
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: colors.cream },
+              }}
+            >
+              <Stack.Screen name="index" />
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="scan" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="reveal" options={{ gestureEnabled: false }} />
+              <Stack.Screen name="checkout" />
+              <Stack.Screen name="pay" options={{ gestureEnabled: false }} />
+              <Stack.Screen name="order/[id]" />
+              <Stack.Screen name="orders" />
+            </Stack>
+          </AuthProvider>
+        </SafeAreaProvider>
+      </PrefsProvider>
     </GestureHandlerRootView>
   );
 }
