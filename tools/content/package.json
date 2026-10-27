@@ -1,0 +1,12 @@
+{
+  "name": "wanderwild-content",
+  "private": true,
+  "type": "module",
+  "description": "Content tools: factual animal stories and the store list. Writes to the LIVE database.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0"
+  }
+}
