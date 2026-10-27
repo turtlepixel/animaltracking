@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Mapbox, { Atmosphere, Camera, MapView, MarkerView, ShapeSource, LineLayer } from '@rnmapbox/maps';
 import type { GlobePoint } from '@/api';
+import { colors, font } from '@/theme';
 
 // pk.… public token — safe to embed; billing is by monthly active users.
 Mapbox.setAccessToken(process.env.EXPO_PUBLIC_MAPBOX_TOKEN ?? null);
@@ -16,9 +17,10 @@ export type GlobeProjection = 'globe' | 'mercator';
 
 /**
  * Native Mapbox globe (no WebView). 3D globe projection with satellite tiles,
- * a Fahlo-style photo-bubble marker per unlocked animal at its last-known
- * position, and a great-circle arc back to where it was tagged.
- * Tapping a bubble calls `onSelect` with the animal id.
+ * a photo-avatar marker per unlocked animal at its last-known position, and a
+ * great-circle arc back to where it was tagged.
+ * The first tap on a marker selects it ("Tap to track"); the second calls
+ * `onSelect` with the animal id. Tapping the map clears the selection.
  *
  * `styleURL` / `projection` switch the visual view; `spin` auto-rotates the
  * globe (pausing while the user is interacting).
@@ -43,6 +45,16 @@ export function Globe({
     () => points.filter((p) => p.lat != null && p.lng != null),
     [points],
   );
+  const [selected, setSelected] = useState<string | null>(null);
+
+  function onMarkerPress(id: string) {
+    if (selected === id) {
+      setSelected(null);
+      onSelect?.(id);
+    } else {
+      setSelected(id);
+    }
+  }
 
   // One great-circle LineString per animal (tagged → last known).
   const arcs = useMemo(
@@ -123,6 +135,7 @@ export function Globe({
         pinchPanEnabled: true, // allow panning during a pinch
       }}
       onCameraChanged={onCameraChanged}
+      onPress={() => setSelected(null)}
     >
       <Camera
         ref={cameraRef}
@@ -156,22 +169,21 @@ export function Globe({
       </ShapeSource>
 
       {pts.map((p) => {
-        const c = COLOR[p.category] ?? '#F2C14E';
+        const on = selected === p.animal_id;
         return (
-          <MarkerView
-            key={p.animal_id}
-            coordinate={[p.lng!, p.lat!]}
-            anchor={{ x: 0.5, y: 1 }}
-            allowOverlap
-          >
-            <Pressable style={styles.pin} onPress={() => onSelect?.(p.animal_id)}>
-              <Text style={styles.name}>{p.name}</Text>
-              <View style={[styles.bubble, { borderColor: c }]}>
-                {p.hero_image ? (
-                  <Image source={{ uri: p.hero_image }} resizeMode="cover" style={styles.photo} />
-                ) : null}
+          <MarkerView key={p.animal_id} coordinate={[p.lng!, p.lat!]} anchor={{ x: 0.5, y: 0.5 }} allowOverlap>
+            <Pressable style={styles.pin} onPress={() => onMarkerPress(p.animal_id)} hitSlop={8} accessibilityLabel={on ? `Track ${p.name}` : p.name}>
+              <View style={[styles.trackPill, !on && styles.hidden]}>
+                <Text style={styles.trackText}>Tap to track</Text>
               </View>
-              <View style={[styles.stem, { borderTopColor: c }]} />
+              <View style={[styles.bubble, on && styles.bubbleOn]}>
+                {p.hero_image ? <Image source={{ uri: p.hero_image }} resizeMode="cover" style={styles.photo} /> : null}
+              </View>
+              <View style={styles.namePill}>
+                <Text style={styles.name} numberOfLines={1}>
+                  {p.name}
+                </Text>
+              </View>
             </Pressable>
           </MarkerView>
         );
@@ -219,24 +231,21 @@ function greatCircle(
   return coords;
 }
 
-// Styles for the bubble marker, name label, and stem triangle.
+// Styles for the avatar marker: "Tap to track" pill, photo circle, name pill.
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   pin: { alignItems: 'center' },
-  name: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: '#EAF5F0',
-    textShadowColor: 'rgba(0,0,0,0.8)',
-    textShadowRadius: 3,
-    marginBottom: 3,
-  },
+  trackPill: { backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, marginBottom: 4 },
+  trackText: { fontFamily: font.extrabold, fontSize: 11, color: colors.onDark },
+  // Keeps the marker's size constant so its anchor doesn't jump on select.
+  hidden: { opacity: 0 },
   bubble: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     borderWidth: 3,
-    backgroundColor: '#0d1b1a',
+    borderColor: colors.card,
+    backgroundColor: colors.night3,
     overflow: 'hidden',
     shadowColor: '#000',
     shadowOpacity: 0.5,
@@ -244,14 +253,8 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 3 },
     elevation: 6,
   },
+  bubbleOn: { borderColor: colors.gold },
   photo: { width: '100%', height: '100%' },
-  stem: {
-    width: 0,
-    height: 0,
-    borderLeftWidth: 6,
-    borderRightWidth: 6,
-    borderTopWidth: 10,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-  },
+  namePill: { marginTop: 3, backgroundColor: 'rgba(14,24,16,0.8)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, maxWidth: 110 },
+  name: { fontFamily: font.extrabold, fontSize: 11, color: colors.onDark },
 });

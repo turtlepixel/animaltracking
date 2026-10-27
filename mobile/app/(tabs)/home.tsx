@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getAllSpecies, getMyAnimals, getMyGlobePoints, getProductForSpecies } from '@/api';
 import type { GlobePoint } from '@/api';
 import { Globe, type GlobeProjection } from '@/components/Globe';
 import { SpeciesCarousel } from '@/components/SpeciesCarousel';
+import { usePrefs } from '@/prefs';
 import { colors, font, layout } from '@/theme';
 import type { Adoption, Species } from '@/types';
 
@@ -72,6 +74,20 @@ export default function Home() {
   const selected = species.find((s) => s.id === selectedSpecies) ?? null;
   const focusAnimalId = selected ? animalBySpecies.get(selected.id) : undefined;
 
+  // `status` arrives with migration 0008; until then nothing is known to be inactive.
+  const { hideInactive } = usePrefs();
+  const visiblePoints = useMemo(
+    () => (hideInactive ? points.filter((p) => !p.status || p.status === 'active') : points),
+    [points, hideInactive],
+  );
+
+  function onShare() {
+    const n = adoptions.length;
+    Share.share({
+      message: n > 0 ? `I'm following ${n} real wild animal${n === 1 ? '' : 's'} on Wanderwild` : 'Follow real wild animals on Wanderwild',
+    }).catch(() => {});
+  }
+
   async function trackFirst(s: Species) {
     setOpening(true);
     try {
@@ -89,7 +105,7 @@ export default function Home() {
       {/* Full-screen globe */}
       <View style={StyleSheet.absoluteFill}>
         <Globe
-          points={points}
+          points={visiblePoints}
           onSelect={(id) => router.push(`/journey/${id}`)}
           styleURL={cfg.styleURL}
           projection={cfg.projection}
@@ -98,22 +114,26 @@ export default function Home() {
         />
       </View>
 
-      {/* Header (overlay) */}
+      {/* Header (overlay): scan · brand · my animals */}
       <View style={[styles.header, { paddingTop: insets.top + 8 }]} pointerEvents="box-none">
-        <View style={{ width: 40 }} />
-        <Text style={styles.title}>Animals</Text>
-        <Pressable style={styles.iconBtn} onPress={() => router.push('/scan')}>
-          <Text style={styles.plus}>＋</Text>
+        <Pressable style={styles.iconBtn} onPress={() => router.push('/scan')} accessibilityLabel="Scan a code">
+          <ScanIcon />
+        </Pressable>
+        <Text style={styles.title}>Wanderwild</Text>
+        <Pressable style={styles.iconBtn} onPress={() => router.push('/my-animals')} accessibilityLabel="My animals">
+          <ListIcon />
         </Pressable>
       </View>
 
-      {/* Layers / view button — floats just below the + */}
-      <Pressable
-        style={[styles.iconBtn, styles.layersBtn, { top: insets.top + 8 + 48 }]}
-        onPress={() => setSheetOpen(true)}
-      >
-        <Text style={styles.layersIcon}>◉</Text>
-      </Pressable>
+      {/* Right-edge buttons: map settings + share */}
+      <View style={[styles.sideBtns, { top: insets.top + 8 + 52 }]}>
+        <Pressable style={styles.iconBtn} onPress={() => setSheetOpen(true)} accessibilityLabel="Map settings">
+          <LayersIcon />
+        </Pressable>
+        <Pressable style={styles.iconBtn} onPress={onShare} accessibilityLabel="Share">
+          <ShareIcon />
+        </Pressable>
+      </View>
 
       {/* Footer (overlay) */}
       <View style={[styles.footer, { paddingBottom: insets.bottom + layout.tabBarSpace }]} pointerEvents="box-none">
@@ -161,8 +181,49 @@ export default function Home() {
   );
 }
 
+function ScanIcon() {
+  return (
+    <Svg width={20} height={20} viewBox="0 0 20 20">
+      <Path d="M2 7V3.5A1.5 1.5 0 013.5 2H7M13 2h3.5A1.5 1.5 0 0118 3.5V7M18 13v3.5a1.5 1.5 0 01-1.5 1.5H13M7 18H3.5A1.5 1.5 0 012 16.5V13" fill="none" stroke={colors.onDark} strokeWidth={2} strokeLinecap="round" />
+      <Path d="M5.5 10h9" stroke={colors.onDark} strokeWidth={2} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+function ListIcon() {
+  return (
+    <Svg width={20} height={20} viewBox="0 0 20 20">
+      {[4, 10, 16].map((y) => (
+        <React.Fragment key={y}>
+          <Circle cx={3} cy={y} r={1.6} fill={colors.onDark} />
+          <Path d={`M7.5 ${y}H18`} stroke={colors.onDark} strokeWidth={2} strokeLinecap="round" />
+        </React.Fragment>
+      ))}
+    </Svg>
+  );
+}
+
+function LayersIcon() {
+  return (
+    <Svg width={20} height={20} viewBox="0 0 20 20">
+      <Path d="M10 2l8 4.5-8 4.5-8-4.5z" fill="none" stroke={colors.onDark} strokeWidth={1.8} strokeLinejoin="round" />
+      <Path d="M2 10.5l8 4.5 8-4.5M2 14l8 4.5 8-4.5" fill="none" stroke={colors.onDark} strokeWidth={1.8} strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+function ShareIcon() {
+  return (
+    <Svg width={20} height={20} viewBox="0 0 20 20">
+      <Path d="M10 2v11M6 5.5L10 2l4 3.5" fill="none" stroke={colors.onDark} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+      <Rect x={3} y={8} width={14} height={10} rx={2} fill="none" stroke={colors.onDark} strokeWidth={1.8} />
+    </Svg>
+  );
+}
+
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.night },
+  sideBtns: { position: 'absolute', right: 20, gap: 10, zIndex: 2 },
   header: {
     position: 'absolute',
     top: 0,
@@ -189,9 +250,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  plus: { color: colors.sand, fontSize: 22, fontFamily: font.bold, marginTop: -2 },
-  layersBtn: { position: 'absolute', right: 20, zIndex: 2 },
-  layersIcon: { color: colors.sand, fontSize: 18, marginTop: -1 },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
   speciesLabel: {
     fontFamily: font.black,
