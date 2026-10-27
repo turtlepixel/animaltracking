@@ -14,10 +14,11 @@ import Mapbox, {
   SkyLayer,
   Terrain,
 } from '@rnmapbox/maps';
-import { getAdoption, getAnimal, getFollowerRank, getJourney, setAnimalNotify } from '@/api';
+import { getAdoption, getAnimal, getFollowerRank, getJourney, getPartnerForSpecies, setAnimalNotify } from '@/api';
+import { AboutTab } from '@/components/AboutTab';
 import { TrackingSheet, type TrackingTab } from '@/components/TrackingSheet';
 import { colors, font } from '@/theme';
-import type { Adoption, Animal, Journey, JourneyPoint } from '@/types';
+import type { Adoption, Animal, Journey, JourneyPoint, Partner } from '@/types';
 
 // Ensure the token is set even if the journey screen is opened directly.
 Mapbox.setAccessToken(process.env.EXPO_PUBLIC_MAPBOX_TOKEN ?? null);
@@ -44,6 +45,7 @@ export default function JourneyMap() {
   const [animal, setAnimal] = useState<Animal | null>(null);
   const [adoption, setAdoption] = useState<Adoption | null>(null);
   const [rank, setRank] = useState<{ rank: number | null; total: number } | null>(null);
+  const [partner, setPartner] = useState<Partner | null>(null);
   const [tab, setTab] = useState<TrackingTab>('about');
   const [progress, setProgress] = useState(1); // 0..1 along the track
   const [playing, setPlaying] = useState(false);
@@ -59,6 +61,12 @@ export default function JourneyMap() {
     getAdoption(animalId).then(setAdoption).catch(() => {});
     getFollowerRank(animalId).then(setRank).catch(() => {});
   }, [animalId]);
+
+  const speciesId = animal?.species_id;
+  useEffect(() => {
+    if (!speciesId) return;
+    getPartnerForSpecies(speciesId).then(setPartner).catch(() => {});
+  }, [speciesId]);
 
   const pts = journey?.points ?? [];
   const n = pts.length;
@@ -295,11 +303,7 @@ export default function JourneyMap() {
       {animal ? (
         <TrackingSheet animal={animal} rank={rank} tab={tab} onTabChange={setTab} onShare={onShare}>
           {tab === 'about' ? (
-            <View style={styles.placeholder}>
-              {animal.data_source?.attribution_text ? (
-                <Text style={styles.attribution}>{animal.data_source.attribution_text}</Text>
-              ) : null}
-            </View>
+            <AboutTab animal={animal} species={animal.species ?? null} journey={journey} partner={partner} adoptionId={adoption?.id ?? null} />
           ) : (
             <View style={styles.placeholder} />
           )}
@@ -424,5 +428,4 @@ const styles = StyleSheet.create({
   ctrlLabelOn: { color: '#4A3708' },
 
   placeholder: { padding: 22 },
-  attribution: { fontFamily: font.semibold, fontSize: 9.5, color: colors.faint, lineHeight: 14 },
 });
