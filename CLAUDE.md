@@ -15,8 +15,8 @@ Supabase project ref: **`ylieimszldbvcqvggwoy`** (hosted; there is no local DB).
 - Before committing app changes: `cd mobile && npx tsc --noEmit && npx jest`
   (pure logic lives in small modules under `mobile/src/` with tests in
   `mobile/src/__tests__/`).
-- Other tests: `node --experimental-strip-types --test supabase/functions/_shared/shipping.test.ts`
-  (the shipping rule) and `cd tools/content && node --test` (story + store CSV).
+- Other tests: `node --experimental-strip-types --test supabase/functions/_shared/shipping.test.ts supabase/functions/_shared/lines.test.ts`
+  (shipping + colour rules) and `cd tools/content && node --test` (story + store CSV).
 - SQL against the hosted DB: `npx supabase db query --linked "<sql>"`.
   Multi-line SQL can fail — keep it on one line.
 - Admin/content scripts in `tools/` read the service key from gitignored
@@ -83,12 +83,14 @@ switch `PAYMENT_PROVIDER=paysera`, and replace the three fabricated seed animals
 
 ## Backend pieces the app now expects
 
-Migrations `0008`–`0013` (tracking/profile, biomes, shop, accounts, referrals,
-stores) must be applied in order, and these Edge Functions deployed: `quote-cart`,
-`delete-account`, `claim-referral-reward`, plus a redeploy of `create-payment`
-(shared pricing changed: free shipping from €40 and reward-only products refused).
-Apply `0012` before redeploying `create-payment`. Screens degrade gracefully (empty
-or hidden) until their migration lands.
+Migrations `0008`–`0014` (tracking/profile, biomes, shop, accounts, referrals,
+stores, atomic reward claim) must be applied in order, and these Edge Functions
+deployed: `quote-cart`, `delete-account`, `claim-referral-reward`, plus a redeploy
+of `create-payment` (shared pricing changed: free shipping from €40, colours
+validated, reward-only products refused). **Deploy the functions before applying
+`0012`**: 0012 seeds the €0 VIP Bracelet, and only the new `priceCart` refuses it
+(the new functions work fine before the migrations). Screens degrade gracefully
+(empty or hidden) until their migration lands. All migrations are safe to re-run.
 
 - **Email sign-in** uses one-time codes: Auth → Email Templates "Magic Link" and
   "Change Email Address" must include `{{ .Token }}`. Production needs custom SMTP
