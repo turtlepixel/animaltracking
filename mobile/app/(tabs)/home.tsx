@@ -51,7 +51,7 @@ export default function Home() {
       <View style={StyleSheet.absoluteFill}>
         <Globe
           points={points}
-          onSelect={(id) => router.push(`/animal/${id}`)}
+          onSelect={(id) => router.push(`/journey/${id}`)}
           styleURL={cfg.styleURL}
           projection={cfg.projection}
           spin={spin}
@@ -80,7 +80,7 @@ export default function Home() {
         {hasAny ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 6 }}>
             {adoptions.map((ad) => (
-              <Pressable key={ad.id} style={styles.chip} onPress={() => router.push(`/animal/${ad.animal_id}`)}>
+              <Pressable key={ad.id} style={styles.chip} onPress={() => router.push(`/journey/${ad.animal_id}`)}>
                 <Text style={styles.chipName}>{ad.animal?.name ?? '—'}</Text>
                 <Text style={styles.chipSpecies}>{ad.animal?.species?.common_name ?? ''}</Text>
               </Pressable>
