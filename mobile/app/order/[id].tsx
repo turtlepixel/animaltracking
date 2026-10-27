@@ -1,9 +1,10 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { getOrder } from '@/api';
+import { useCart } from '@/cart';
 import { money, shortDate } from '@/format';
 import { colors, font, radius } from '@/theme';
 import type { Order } from '@/types';
@@ -44,6 +45,18 @@ export default function OrderDetail() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fresh, order?.status, timedOut, load]);
+
+  // Once a just-placed order is paid, take its lines out of the cart. Only on
+  // the fresh-from-checkout visit, and only the ordered lines — opening an old
+  // order from My orders must never touch the current cart.
+  const cart = useCart();
+  const cleared = useRef(false);
+  useEffect(() => {
+    if (fresh !== '1' || cleared.current || !order) return;
+    if (order.status !== 'paid' && order.status !== 'fulfilled') return;
+    cleared.current = true;
+    for (const it of order.order_items ?? []) cart.remove(it.product_id, it.variant ?? null);
+  }, [fresh, order, cart]);
 
   if (loading && !order) {
     return (

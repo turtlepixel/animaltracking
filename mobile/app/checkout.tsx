@@ -1,21 +1,14 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Dimensions,
-  Keyboard,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
-import { createPayment, getProducts } from '@/api';
+import { createPayment, getProducts, quoteCart, type CartQuote } from '@/api';
+import { useCart } from '@/cart';
+import { reconcileCart } from '@/cartState';
 import { money } from '@/format';
+import { useKeyboardPadding } from '@/keyboard';
 import { colors, font, radius } from '@/theme';
 import type { Product } from '@/types';
 
@@ -44,76 +37,51 @@ const EMPTY_FORM: FormState = {
 };
 
 export default function Checkout() {
-  const { productId, variant, qty } = useLocalSearchParams<{ productId: string; variant?: string; qty?: string }>();
   const insets = useSafeAreaInsets();
-  const [product, setProduct] = useState<Product | null>(null);
+  const kb = useKeyboardPadding();
+  const cart = useCart();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [quote, setQuote] = useState<CartQuote | null>(null);
+  const [quoteError, setQuoteError] = useState('');
+  const [removedNotice, setRemovedNotice] = useState(0);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState('');
 
-  // Manual keyboard handling: Android edge-to-edge (SDK 54) breaks adjustResize,
-  // so KeyboardAvoidingView leaves fields covered. Instead we pad the scroll
-  // content by the keyboard height and scroll the focused field into view.
-  const scrollRef = useRef<ScrollView>(null);
-  const scrollY = useRef(0);
-  const kbHeight = useRef(0);
-  const focusedInput = useRef<TextInput | null>(null);
-  const inputRefs = useRef<Partial<Record<keyof FormState, TextInput | null>>>({});
-  const [kbPad, setKbPad] = useState(0);
-
-  const ensureVisible = useCallback(() => {
-    const input = focusedInput.current;
-    const kb = kbHeight.current;
-    if (!input || !kb) return;
-    input.measureInWindow((_x, y, _w, h) => {
-      const winH = Dimensions.get('window').height;
-      const overlap = y + h + 16 - (winH - kb);
-      if (overlap > 0) scrollRef.current?.scrollTo({ y: scrollY.current + overlap, animated: true });
-    });
+  useEffect(() => {
+    getProducts().then(setProducts).catch(() => {});
   }, []);
 
+  // Re-quote whenever the cart changes. Totals shown here come only from the
+  // server; the client never prices anything it sends.
+  const cartKey = JSON.stringify(cart.items);
   useEffect(() => {
-    const showEvt = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvt = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-    const show = Keyboard.addListener(showEvt, (e) => {
-      kbHeight.current = e.endCoordinates.height;
-      setKbPad(e.endCoordinates.height);
-      setTimeout(ensureVisible, 60);
-    });
-    const hide = Keyboard.addListener(hideEvt, () => {
-      kbHeight.current = 0;
-      setKbPad(0);
-    });
+    if (cart.items.length === 0) {
+      setQuote(null);
+      return;
+    }
+    let active = true;
+    setQuoteError('');
+    quoteCart(cart.items)
+      .then((q) => {
+        if (!active) return;
+        if (q.invalid_product_ids.length > 0) {
+          const { items, removed } = reconcileCart(cart.items, q.invalid_product_ids);
+          setRemovedNotice(removed);
+          cart.replace(items); // triggers a fresh quote for the remaining lines
+          return;
+        }
+        setQuote(q);
+      })
+      .catch((e) => active && setQuoteError(e instanceof Error ? e.message : 'Could not price your cart.'));
     return () => {
-      show.remove();
-      hide.remove();
+      active = false;
     };
-  }, [ensureVisible]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cartKey]);
 
-  const focusProps = (key: keyof FormState) => ({
-    ref: (r: TextInput | null) => {
-      inputRefs.current[key] = r;
-    },
-    onFocus: () => {
-      focusedInput.current = inputRefs.current[key] ?? null;
-      setTimeout(ensureVisible, 60);
-    },
-  });
-
-  const quantity = Math.max(1, Math.min(5, Number(qty) || 1));
-  const chosenVariant = variant && variant.length > 0 ? variant : null;
-
-  useEffect(() => {
-    getProducts()
-      .then((all) => setProduct(all.find((p) => p.id === productId) ?? null))
-      .catch(() => {});
-  }, [productId]);
-
-  const subtotal = useMemo(() => (product ? product.price_cents * quantity : 0), [product, quantity]);
-  const shippingCents = 500;
-  const total = subtotal + shippingCents;
-  const currency = product?.currency ?? 'EUR';
+  const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
 
   function setField(key: keyof FormState, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -132,24 +100,20 @@ export default function Checkout() {
   }
 
   async function onPay() {
-    if (!product) return;
+    if (!quote || cart.items.length === 0) return;
     if (!validate()) return;
     setServerError('');
     setSubmitting(true);
     try {
-      const result = await createPayment(
-        [{ product_id: product.id, variant: chosenVariant, qty: quantity }],
-        form.email.trim(),
-        {
-          name: form.name.trim(),
-          line1: form.line1.trim(),
-          line2: form.line2.trim() || null,
-          city: form.city.trim(),
-          region: form.region.trim() || null,
-          postal: form.postal.trim(),
-          country: form.country.trim(),
-        },
-      );
+      const result = await createPayment(cart.items, form.email.trim(), {
+        name: form.name.trim(),
+        line1: form.line1.trim(),
+        line2: form.line2.trim() || null,
+        city: form.city.trim(),
+        region: form.region.trim() || null,
+        postal: form.postal.trim(),
+        country: form.country.trim(),
+      });
       router.replace({ pathname: '/pay', params: { url: result.payment_url, orderId: result.order_id } });
     } catch (e) {
       setServerError(e instanceof Error ? e.message : 'Something went wrong starting checkout.');
@@ -158,56 +122,73 @@ export default function Checkout() {
     }
   }
 
-  if (!product) return <View style={styles.fill} />;
+  const currency = quote?.currency ?? 'EUR';
+  const amount = (cents: number | undefined) => (cents == null ? '…' : money(cents, currency));
 
   return (
     <View style={styles.fill}>
       <ScrollView
-        ref={scrollRef}
+        ref={kb.scrollRef}
         contentContainerStyle={{
           padding: 24,
           paddingTop: insets.top + 16,
-          paddingBottom: insets.bottom + 40 + kbPad,
+          paddingBottom: insets.bottom + 40 + kb.pad,
           gap: 18,
         }}
         keyboardShouldPersistTaps="handled"
-        onScroll={(e) => {
-          scrollY.current = e.nativeEvent.contentOffset.y;
-        }}
+        onScroll={kb.onScroll}
         scrollEventThrottle={16}
       >
         <View style={styles.headerRow}>
-          <Pressable onPress={() => router.back()} style={styles.back}>
+          <Pressable onPress={() => router.back()} style={styles.back} accessibilityLabel="Back">
             <Text style={styles.backText}>‹</Text>
           </Pressable>
           <Text style={styles.h1}>Checkout</Text>
           <View style={{ width: 40 }} />
         </View>
 
-        <View style={styles.card}>
-          <View style={styles.summaryRow}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.summaryTitle}>{product.title}</Text>
-              {chosenVariant ? <Text style={styles.summarySub}>{chosenVariant}</Text> : null}
-              <Text style={styles.summarySub}>Qty {quantity}</Text>
+        {removedNotice > 0 ? (
+          <Text style={styles.notice}>
+            {removedNotice === 1 ? 'An item is' : `${removedNotice} items are`} no longer available and {removedNotice === 1 ? 'was' : 'were'} removed from your cart.
+          </Text>
+        ) : null}
+
+        {cart.items.length === 0 ? (
+          <View style={styles.card}>
+            <Text style={styles.summaryTitle}>Your cart is empty</Text>
+            <Button label="Go to the shop" onPress={() => router.replace('/shop')} style={{ marginTop: 8 }} />
+          </View>
+        ) : (
+          <View style={styles.card}>
+            {cart.items.map((l) => {
+              const p = byId.get(l.product_id);
+              return (
+                <View key={`${l.product_id}-${l.variant ?? ''}`} style={styles.summaryRow}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.summaryTitle}>{p?.title ?? 'Item'}</Text>
+                    {l.variant ? <Text style={styles.summarySub}>{l.variant}</Text> : null}
+                    <Text style={styles.summarySub}>Qty {l.qty}</Text>
+                  </View>
+                </View>
+              );
+            })}
+            <View style={styles.divider} />
+            <View style={styles.totalsRow}>
+              <Text style={styles.totalsLabel}>Subtotal</Text>
+              <Text style={styles.totalsValue}>{amount(quote?.subtotal_cents)}</Text>
             </View>
-            <Text style={styles.summaryPrice}>{money(subtotal, currency)}</Text>
+            <View style={styles.totalsRow}>
+              <Text style={styles.totalsLabel}>Shipping</Text>
+              <Text style={styles.totalsValue}>{quote ? (quote.shipping_cents === 0 ? 'Free' : money(quote.shipping_cents, currency)) : '…'}</Text>
+            </View>
+            <View style={styles.divider} />
+            <View style={styles.totalsRow}>
+              <Text style={styles.grandLabel}>Total</Text>
+              <Text style={styles.grandValue}>{amount(quote?.total_cents)}</Text>
+            </View>
+            {quoteError ? <Text style={styles.serverError}>{quoteError}</Text> : null}
           </View>
-          <View style={styles.divider} />
-          <View style={styles.totalsRow}>
-            <Text style={styles.totalsLabel}>Subtotal</Text>
-            <Text style={styles.totalsValue}>{money(subtotal, currency)}</Text>
-          </View>
-          <View style={styles.totalsRow}>
-            <Text style={styles.totalsLabel}>Shipping</Text>
-            <Text style={styles.totalsValue}>{money(shippingCents, currency)}</Text>
-          </View>
-          <View style={styles.divider} />
-          <View style={styles.totalsRow}>
-            <Text style={styles.grandLabel}>Total</Text>
-            <Text style={styles.grandValue}>{money(total, currency)}</Text>
-          </View>
-        </View>
+        )}
 
         <View style={{ gap: 14 }}>
           <Text style={styles.sectionLabel}>CONTACT</Text>
@@ -220,28 +201,28 @@ export default function Checkout() {
             autoCorrect={false}
             placeholder="you@example.com"
             error={errors.email}
-            {...focusProps('email')}
+            {...kb.field('email')}
           />
         </View>
 
         <View style={{ gap: 14 }}>
           <Text style={styles.sectionLabel}>SHIPPING ADDRESS</Text>
-          <Input label="Full name" value={form.name} onChangeText={(v) => setField('name', v)} error={errors.name} {...focusProps('name')} />
-          <Input label="Address line 1" value={form.line1} onChangeText={(v) => setField('line1', v)} error={errors.line1} {...focusProps('line1')} />
-          <Input label="Address line 2 (optional)" value={form.line2} onChangeText={(v) => setField('line2', v)} {...focusProps('line2')} />
+          <Input label="Full name" value={form.name} onChangeText={(v) => setField('name', v)} error={errors.name} {...kb.field('name')} />
+          <Input label="Address line 1" value={form.line1} onChangeText={(v) => setField('line1', v)} error={errors.line1} {...kb.field('line1')} />
+          <Input label="Address line 2 (optional)" value={form.line2} onChangeText={(v) => setField('line2', v)} {...kb.field('line2')} />
           <View style={styles.row2}>
-            <Input label="City" value={form.city} onChangeText={(v) => setField('city', v)} error={errors.city} style={{ flex: 1 }} {...focusProps('city')} />
-            <Input label="Region / state (optional)" value={form.region} onChangeText={(v) => setField('region', v)} style={{ flex: 1 }} {...focusProps('region')} />
+            <Input label="City" value={form.city} onChangeText={(v) => setField('city', v)} error={errors.city} style={{ flex: 1 }} {...kb.field('city')} />
+            <Input label="Region / state (optional)" value={form.region} onChangeText={(v) => setField('region', v)} style={{ flex: 1 }} {...kb.field('region')} />
           </View>
           <View style={styles.row2}>
-            <Input label="Postal code" value={form.postal} onChangeText={(v) => setField('postal', v)} error={errors.postal} style={{ flex: 1 }} {...focusProps('postal')} />
-            <Input label="Country" value={form.country} onChangeText={(v) => setField('country', v)} error={errors.country} style={{ flex: 1 }} {...focusProps('country')} />
+            <Input label="Postal code" value={form.postal} onChangeText={(v) => setField('postal', v)} error={errors.postal} style={{ flex: 1 }} {...kb.field('postal')} />
+            <Input label="Country" value={form.country} onChangeText={(v) => setField('country', v)} error={errors.country} style={{ flex: 1 }} {...kb.field('country')} />
           </View>
         </View>
 
         {serverError ? <Text style={styles.serverError}>{serverError}</Text> : null}
 
-        <Button label="Pay" loading={submitting} onPress={onPay} />
+        <Button label="Pay" loading={submitting} disabled={!quote || cart.items.length === 0} onPress={onPay} />
       </ScrollView>
     </View>
   );
@@ -253,6 +234,7 @@ const styles = StyleSheet.create({
   back: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   backText: { fontFamily: font.bold, fontSize: 26, color: colors.ink, marginTop: -4 },
   h1: { fontFamily: font.black, fontSize: 20, color: colors.ink },
+  notice: { fontFamily: font.bold, fontSize: 13, color: colors.terracotta, textAlign: 'center' },
   card: {
     borderRadius: radius.lg,
     backgroundColor: colors.card,
@@ -264,7 +246,6 @@ const styles = StyleSheet.create({
   summaryRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
   summaryTitle: { fontFamily: font.black, fontSize: 16, color: colors.ink },
   summarySub: { fontFamily: font.bold, fontSize: 12.5, color: colors.muted, marginTop: 2 },
-  summaryPrice: { fontFamily: font.black, fontSize: 16, color: colors.ink },
   divider: { height: 1, backgroundColor: 'rgba(34,48,30,0.1)' },
   totalsRow: { flexDirection: 'row', justifyContent: 'space-between' },
   totalsLabel: { fontFamily: font.semibold, fontSize: 13.5, color: colors.inkSoft },

@@ -312,3 +312,29 @@ async function updateMyProfile(patch: Partial<Pick<MyProfile, 'display_name' | '
 
 export const updateDisplayName = (name: string) => updateMyProfile({ display_name: name });
 export const setMarketingConsent = (on: boolean) => updateMyProfile({ marketing_consent: on });
+
+/** Server-priced cart: what the user will actually be charged (display only). */
+export interface CartQuote {
+  subtotal_cents: number;
+  shipping_cents: number;
+  total_cents: number;
+  currency: string;
+  free_shipping_from_cents: number;
+  /** Products no longer for sale — drop these lines (reconcileCart). */
+  invalid_product_ids: string[];
+}
+
+export async function quoteCart(cart: CartLine[]): Promise<CartQuote> {
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/quote-cart`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${SUPABASE_ANON_KEY ?? ''}`,
+      apikey: SUPABASE_ANON_KEY ?? '',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ cart }),
+  });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(body?.error ?? 'Could not price your cart.');
+  return body as CartQuote;
+}

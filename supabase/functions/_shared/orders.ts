@@ -1,6 +1,9 @@
 // Server-side order pricing, creation, and (on payment) code allocation.
 // Prices ALWAYS come from the DB — never trust amounts sent by the client.
 import { generateCode } from './codes.ts';
+import { shippingCents } from './shipping.ts';
+
+export { FREE_SHIPPING_FROM_CENTS } from './shipping.ts';
 
 export interface CartLine { product_id: string; variant?: string | null; qty: number }
 
@@ -31,7 +34,7 @@ export async function priceCart(supabase: any, cart: CartLine[]) {
   });
 
   const currency = (products?.[0]?.currency as string) ?? 'EUR';
-  const shipping = hasPhysical ? FLAT_SHIPPING_CENTS : 0;
+  const shipping = shippingCents(hasPhysical, subtotal, FLAT_SHIPPING_CENTS);
   // Tax handled later (VAT/IOSS); kept at 0 for MVP so totals stay explicit.
   const tax = 0;
   return { items, subtotal, shipping, tax, conservation, currency, total: subtotal + shipping + tax };
