@@ -1,16 +1,16 @@
 // POST /claim-referral-reward  { email, shipping }
 // Auth: caller's JWT (Bearer). Once five invited friends have each claimed an
 // animal from a purchased keepsake, the caller can claim one free VIP Bracelet.
-// It becomes a EUR 0 order on the normal path (pending -> paid -> claim code
-// allocated), so fulfilment ships it like any other order.
+// It becomes a EUR 0 paid order with its claim code already allocated, so
+// fulfilment ships it like any other order.
 //
-// Idempotent: the referral_rewards row (primary key user_id) is inserted
-// FIRST as the lock. A second call finds it and gets 409; if order creation
-// fails, the lock is released so the user can retry.
+// All-or-nothing: eligibility, the one-per-user lock, the order, its item and
+// the claim code are written by a single SQL function (claim_referral_reward,
+// migration 0014), so a failure can't leave a half-claimed reward and a retry
+// can't pay out twice.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { createPendingOrder, markPaidAndAllocate } from '../_shared/orders.ts';
+import { generateCode } from '../_shared/codes.ts';
 
-const REFERRAL_GOAL = 5;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const cors = {
@@ -57,53 +57,22 @@ Deno.serve(async (req) => {
     return json({ error: 'a complete shipping address is required' }, 400);
   }
 
-  // Eligibility is counted server-side only.
-  const { data: qualified, error: qErr } = await supabase.rpc('qualified_referrals', { p_uid: userId });
-  if (qErr) return json({ error: qErr.message }, 500);
-  if (Number(qualified) < REFERRAL_GOAL) return json({ error: `invite ${REFERRAL_GOAL} friends first` }, 403);
+  const { data: orderId, error } = await supabase.rpc('claim_referral_reward', {
+    p_uid: userId,
+    p_email: email,
+    p_shipping: shipping,
+    p_code: generateCode(),
+  });
 
-  const { data: product, error: pErr } = await supabase
-    .from('products')
-    .select('*')
-    .eq('reward_only', true)
-    .eq('active', true)
-    .order('created_at')
-    .limit(1)
-    .maybeSingle();
-  if (pErr) return json({ error: pErr.message }, 500);
-  if (!product) return json({ error: 'the reward is not available right now' }, 503);
-
-  // The lock: at most one reward row per user.
-  const { data: lock, error: lockErr } = await supabase
-    .from('referral_rewards')
-    .upsert({ user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true })
-    .select('user_id');
-  if (lockErr) return json({ error: lockErr.message }, 500);
-  if (!lock || lock.length === 0) return json({ error: 'reward already claimed' }, 409);
-
-  try {
-    const priced = {
-      items: [{ product, variant: null, qty: 1, unit_price_cents: 0 }],
-      subtotal: 0,
-      shipping: 0,
-      tax: 0,
-      conservation: 0,
-      currency: (product.currency as string) ?? 'EUR',
-      total: 0,
-    };
-    const order = await createPendingOrder(supabase, {
-      userId,
-      email,
-      priced,
-      shippingAddress: shipping,
-      provider: 'reward',
-    });
-    await markPaidAndAllocate(supabase, order.id);
-    await supabase.from('referral_rewards').update({ order_id: order.id }).eq('user_id', userId);
-    return json({ order_id: order.id });
-  } catch (e) {
-    // Release the lock so the user can try again.
-    await supabase.from('referral_rewards').delete().eq('user_id', userId).is('order_id', null);
-    return json({ error: e instanceof Error ? e.message : 'error' }, 500);
+  if (error) {
+    const msg = error.message ?? '';
+    // A concurrent second claim trips the referral_rewards primary key.
+    if (msg.includes('reward already claimed') || (error.code === '23505' && msg.includes('referral_rewards'))) {
+      return json({ error: 'reward already claimed' }, 409);
+    }
+    if (msg.includes('not eligible yet')) return json({ error: 'invite 5 friends first' }, 403);
+    if (msg.includes('reward unavailable')) return json({ error: 'the reward is not available right now' }, 503);
+    return json({ error: msg || 'error' }, 500);
   }
+  return json({ order_id: orderId });
 });
