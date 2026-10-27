@@ -1,38 +1,17 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getAllSpecies, getMyAnimals } from '@/api';
 import { BiomeCard } from '@/components/BiomeCard';
 import { ImpactRing } from '@/components/ImpactRing';
-import { computeBiomeProgress } from '@/impact';
 import { colors, font, layout } from '@/theme';
-import type { Adoption, Species } from '@/types';
+import { useImpactProgress } from '@/useImpactProgress';
 
 export default function Impact() {
   const insets = useSafeAreaInsets();
   const scroll = useRef<ScrollView>(null);
   const listY = useRef(0);
-  const [adoptions, setAdoptions] = useState<Adoption[]>([]);
-  const [species, setSpecies] = useState<Species[]>([]);
-
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      Promise.all([getMyAnimals(), getAllSpecies()])
-        .then(([a, s]) => {
-          if (!active) return;
-          setAdoptions(a);
-          setSpecies(s);
-        })
-        .catch(() => {});
-      return () => {
-        active = false;
-      };
-    }, []),
-  );
-
-  const progress = useMemo(() => computeBiomeProgress(adoptions, species), [adoptions, species]);
+  const { progress } = useImpactProgress();
 
   function explain() {
     Alert.alert(
