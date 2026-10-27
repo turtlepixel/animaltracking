@@ -17,6 +17,7 @@ import Mapbox, {
 import { getAdoption, getAnimal, getFollowerRank, getJourney, getPartnerForSpecies, setAnimalNotify } from '@/api';
 import { AboutTab } from '@/components/AboutTab';
 import { TrackingSheet, type TrackingTab } from '@/components/TrackingSheet';
+import { UpdatesTab } from '@/components/UpdatesTab';
 import { colors, font } from '@/theme';
 import type { Adoption, Animal, Journey, JourneyPoint, Partner } from '@/types';
 
@@ -305,7 +306,12 @@ export default function JourneyMap() {
           {tab === 'about' ? (
             <AboutTab animal={animal} species={animal.species ?? null} journey={journey} partner={partner} adoptionId={adoption?.id ?? null} />
           ) : (
-            <View style={styles.placeholder} />
+            <UpdatesTab
+              animalName={animal.name}
+              adoptedAt={adoption?.adopted_at ?? null}
+              milestones={journey?.milestones ?? []}
+              funFacts={animal.species?.fun_facts ?? []}
+            />
           )}
         </TrackingSheet>
       ) : null}
@@ -427,5 +433,4 @@ const styles = StyleSheet.create({
   ctrlLabel: { color: colors.onDark, fontSize: 13, fontFamily: font.black },
   ctrlLabelOn: { color: '#4A3708' },
 
-  placeholder: { padding: 22 },
 });
