@@ -371,3 +371,23 @@ export async function verifyEmailCode(email: string, code: string, mode: EmailAu
   const { error } = await supabase.auth.verifyOtp({ email, token: code, type: mode === 'link' ? 'email_change' : 'email' });
   if (error) throw error;
 }
+
+/**
+ * Permanently delete the signed-in account (server side, service role), then
+ * sign out locally — the auth provider starts a fresh guest afterwards.
+ */
+export async function deleteAccount(): Promise<void> {
+  const { data: sessionData } = await supabase.auth.getSession();
+  const token = sessionData.session?.access_token;
+  if (!token) throw new Error('Not signed in.');
+
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/delete-account`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, apikey: SUPABASE_ANON_KEY ?? '', 'Content-Type': 'application/json' },
+  });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(body?.error ?? 'Could not delete your account.');
+
+  // The user no longer exists server-side; a local sign-out clears the session.
+  await supabase.auth.signOut({ scope: 'local' });
+}

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getMyProfile, updateDisplayName } from '@/api';
+import { deleteAccount, getMyProfile, updateDisplayName } from '@/api';
 import { useAuth } from '@/auth';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
@@ -26,6 +26,31 @@ export default function EditProfile() {
       .then((p) => setName(p?.display_name ?? ''))
       .catch(() => {});
   }, []);
+
+  const [deleting, setDeleting] = useState(false);
+  function confirmDelete() {
+    Alert.alert(
+      'Delete your account?',
+      'This permanently deletes your account and the animals you follow. Orders are kept for our records.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            setDeleting(true);
+            try {
+              await deleteAccount();
+              router.replace('/');
+            } catch (e) {
+              setDeleting(false);
+              Alert.alert('Could not delete your account', e instanceof Error ? e.message : 'Unknown error');
+            }
+          },
+        },
+      ],
+    );
+  }
 
   async function save() {
     const check = validateDisplayName(name);
@@ -83,6 +108,10 @@ export default function EditProfile() {
             </>
           )}
         </View>
+
+        <Text style={[styles.delete, deleting && { opacity: 0.5 }]} onPress={deleting ? undefined : confirmDelete}>
+          {deleting ? 'Deleting…' : 'Delete account'}
+        </Text>
       </View>
     </ScrollView>
   );
@@ -94,5 +123,6 @@ const styles = StyleSheet.create({
   emailBox: { marginTop: 28, borderRadius: radius.lg, backgroundColor: colors.card, padding: 16 },
   emailLabel: { fontFamily: font.extrabold, fontSize: 12.5, color: colors.muted },
   email: { fontFamily: font.black, fontSize: 15.5, color: colors.ink, marginTop: 4 },
+  delete: { textAlign: 'center', fontFamily: font.extrabold, fontSize: 14, color: colors.terracotta, marginTop: 34, paddingVertical: 6 },
   emailHint: { fontFamily: font.semibold, fontSize: 13.5, color: colors.inkSoft, marginTop: 4, lineHeight: 20 },
 });
