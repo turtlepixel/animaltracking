@@ -7,6 +7,7 @@ import type {
   Order,
   Partner,
   Product,
+  ReferralStatus,
   RevealResult,
   ShippingAddress,
   Species,
@@ -137,7 +138,9 @@ export async function getMyGlobePoints(): Promise<GlobePoint[]> {
 export async function getProducts(): Promise<Product[]> {
   const { data, error } = await supabase.from('products').select('*').eq('active', true);
   if (error) throw new Error(error.message);
-  return (data ?? []) as unknown as Product[];
+  // Reward-only products (the VIP Bracelet) are earned, never sold. Filtered
+  // here rather than in SQL so this works before migration 0012.
+  return ((data ?? []) as unknown as Product[]).filter((p) => !p.reward_only);
 }
 
 /**
@@ -390,4 +393,35 @@ export async function deleteAccount(): Promise<void> {
 
   // The user no longer exists server-side; a local sign-out clears the session.
   await supabase.auth.signOut({ scope: 'local' });
+}
+
+// ---------------------------------------------------------------------------
+// Invite friends (migration 0012 + claim-referral-reward). The server counts
+// and enforces everything; see src/referral.ts for the rules.
+// ---------------------------------------------------------------------------
+export async function getMyReferrals(): Promise<ReferralStatus> {
+  const { data, error } = await supabase.rpc('get_my_referrals');
+  if (error) throw new Error(error.message);
+  return data as ReferralStatus;
+}
+
+export async function redeemInvite(code: string): Promise<{ referrer_name: string | null }> {
+  const { data, error } = await supabase.rpc('redeem_invite', { p_code: code });
+  if (error) throw new Error(error.message);
+  return data as { referrer_name: string | null };
+}
+
+export async function claimReferralReward(email: string, shipping: ShippingAddress): Promise<{ order_id: string }> {
+  const { data: sessionData } = await supabase.auth.getSession();
+  const token = sessionData.session?.access_token;
+  if (!token) throw new Error('Not signed in.');
+
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/claim-referral-reward`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, apikey: SUPABASE_ANON_KEY ?? '', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, shipping }),
+  });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(body?.error ?? 'Could not claim your reward.');
+  return body as { order_id: string };
 }

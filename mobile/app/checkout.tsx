@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
-import { createPayment, getProducts, quoteCart, type CartQuote } from '@/api';
+import { claimReferralReward, createPayment, getMyReferrals, getProducts, quoteCart, type CartQuote } from '@/api';
 import { useCart } from '@/cart';
 import { reconcileCart } from '@/cartState';
 import { money } from '@/format';
@@ -37,6 +37,11 @@ const EMPTY_FORM: FormState = {
 };
 
 export default function Checkout() {
+  // reward=1: claim the free VIP Bracelet from the invite programme instead of
+  // paying for the cart. Same address form; the server checks eligibility.
+  const { reward } = useLocalSearchParams<{ reward?: string }>();
+  const isReward = reward === '1';
+  const [rewardTitle, setRewardTitle] = useState<string | null>(null);
   const insets = useSafeAreaInsets();
   const kb = useKeyboardPadding();
   const cart = useCart();
@@ -51,13 +56,18 @@ export default function Checkout() {
 
   useEffect(() => {
     getProducts().then(setProducts).catch(() => {});
-  }, []);
+    if (isReward) {
+      getMyReferrals()
+        .then((r) => setRewardTitle(r.reward_product?.title ?? 'The VIP Bracelet'))
+        .catch(() => setRewardTitle('The VIP Bracelet'));
+    }
+  }, [isReward]);
 
   // Re-quote whenever the cart changes. Totals shown here come only from the
   // server; the client never prices anything it sends.
   const cartKey = JSON.stringify(cart.items);
   useEffect(() => {
-    if (cart.items.length === 0) {
+    if (isReward || cart.items.length === 0) {
       setQuote(null);
       return;
     }
@@ -100,20 +110,26 @@ export default function Checkout() {
   }
 
   async function onPay() {
-    if (!quote || cart.items.length === 0) return;
+    if (!isReward && (!quote || cart.items.length === 0)) return;
     if (!validate()) return;
     setServerError('');
     setSubmitting(true);
+    const address = {
+      name: form.name.trim(),
+      line1: form.line1.trim(),
+      line2: form.line2.trim() || null,
+      city: form.city.trim(),
+      region: form.region.trim() || null,
+      postal: form.postal.trim(),
+      country: form.country.trim(),
+    };
     try {
-      const result = await createPayment(cart.items, form.email.trim(), {
-        name: form.name.trim(),
-        line1: form.line1.trim(),
-        line2: form.line2.trim() || null,
-        city: form.city.trim(),
-        region: form.region.trim() || null,
-        postal: form.postal.trim(),
-        country: form.country.trim(),
-      });
+      if (isReward) {
+        const r = await claimReferralReward(form.email.trim(), address);
+        router.replace(`/order/${r.order_id}`);
+        return;
+      }
+      const result = await createPayment(cart.items, form.email.trim(), address);
       router.replace({ pathname: '/pay', params: { url: result.payment_url, orderId: result.order_id } });
     } catch (e) {
       setServerError(e instanceof Error ? e.message : 'Something went wrong starting checkout.');
@@ -143,7 +159,7 @@ export default function Checkout() {
           <Pressable onPress={() => router.back()} style={styles.back} accessibilityLabel="Back">
             <Text style={styles.backText}>‹</Text>
           </Pressable>
-          <Text style={styles.h1}>Checkout</Text>
+          <Text style={styles.h1}>{isReward ? 'Claim your reward' : 'Checkout'}</Text>
           <View style={{ width: 40 }} />
         </View>
 
@@ -153,7 +169,22 @@ export default function Checkout() {
           </Text>
         ) : null}
 
-        {cart.items.length === 0 ? (
+        {isReward ? (
+          <View style={styles.card}>
+            <View style={styles.summaryRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.summaryTitle}>{rewardTitle ?? '…'}</Text>
+                <Text style={styles.summarySub}>Your invite-friends reward</Text>
+              </View>
+              <Text style={styles.grandValue}>Free</Text>
+            </View>
+            <View style={styles.divider} />
+            <View style={styles.totalsRow}>
+              <Text style={styles.totalsLabel}>Shipping</Text>
+              <Text style={styles.totalsValue}>Free</Text>
+            </View>
+          </View>
+        ) : cart.items.length === 0 ? (
           <View style={styles.card}>
             <Text style={styles.summaryTitle}>Your cart is empty</Text>
             <Button label="Go to the shop" onPress={() => router.replace('/shop')} style={{ marginTop: 8 }} />
@@ -222,7 +253,12 @@ export default function Checkout() {
 
         {serverError ? <Text style={styles.serverError}>{serverError}</Text> : null}
 
-        <Button label="Pay" loading={submitting} disabled={!quote || cart.items.length === 0} onPress={onPay} />
+        <Button
+          label={isReward ? 'Claim my free bracelet' : 'Pay'}
+          loading={submitting}
+          disabled={!isReward && (!quote || cart.items.length === 0)}
+          onPress={onPay}
+        />
       </ScrollView>
     </View>
   );

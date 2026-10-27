@@ -80,6 +80,8 @@ export interface Product {
   swatches: { name: string; hex: string; image: string | null }[];
   faq: { q: string; a: string }[];
   created_at?: string;
+  /** Earned via referrals, never sold (migration 0012). */
+  reward_only?: boolean;
 }
 
 export interface JourneyPoint {
@@ -165,4 +167,14 @@ export interface RevealResult {
     tagged_place: string | null;
     hero_image: string | null;
   };
+}
+
+/** Invite-friends progress (get_my_referrals, migration 0012). */
+export interface ReferralStatus {
+  code: string;
+  invited: number;
+  qualified: number;
+  goal: number;
+  reward: { claimed_at: string; order_id: string | null } | null;
+  reward_product: { id: string; title: string; image: string | null } | null;
 }

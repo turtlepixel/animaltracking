@@ -15,7 +15,8 @@ export async function priceCart(supabase: any, cart: CartLine[]) {
   const ids = [...new Set(cart.map((l) => l.product_id))];
   const { data: products, error } = await supabase
     .from('products')
-    .select('id, type, price_cents, currency, conservation_cents, active, unlock_species_id, unlock_category')
+    // `*` so this keeps working whichever migrations have run (reward_only is 0012).
+    .select('*')
     .in('id', ids);
   if (error) throw new Error(error.message);
   const byId = new Map((products ?? []).map((p: any) => [p.id, p]));
@@ -25,7 +26,8 @@ export async function priceCart(supabase: any, cart: CartLine[]) {
   let hasPhysical = false;
   const items = cart.map((line) => {
     const p = byId.get(line.product_id);
-    if (!p || !p.active) throw new Error(`invalid product ${line.product_id}`);
+    // reward_only products (the VIP Bracelet) are earned, never bought.
+    if (!p || !p.active || p.reward_only) throw new Error(`invalid product ${line.product_id}`);
     const qty = Math.max(1, Math.floor(line.qty || 1));
     subtotal += p.price_cents * qty;
     conservation += (p.conservation_cents ?? 0) * qty;

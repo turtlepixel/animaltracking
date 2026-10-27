@@ -3,12 +3,13 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { devResetMe, getMyAnimals, getMyProfile, type MyProfile } from '@/api';
+import { devResetMe, getMyAnimals, getMyProfile, getMyReferrals, type MyProfile } from '@/api';
 import { useAuth } from '@/auth';
+import { ReferralCard } from '@/components/ReferralCard';
 import { usePrefs } from '@/prefs';
 import { joinedLabel } from '@/profile';
 import { colors, font, layout, radius } from '@/theme';
-import type { Adoption } from '@/types';
+import type { Adoption, ReferralStatus } from '@/types';
 import { formatDistance } from '@/units';
 
 export default function Profile() {
@@ -19,6 +20,7 @@ export default function Profile() {
   const [adoptions, setAdoptions] = useState<Adoption[]>([]);
   const [profile, setProfile] = useState<MyProfile | null>(null);
   const [resetting, setResetting] = useState(false);
+  const [referrals, setReferrals] = useState<ReferralStatus | null>(null);
 
   async function onReset() {
     setResetting(true);
@@ -46,6 +48,10 @@ export default function Profile() {
       getMyProfile()
         .then((p) => active && setProfile(p))
         .catch(() => {});
+      // Hidden until migration 0012 is applied (the RPC fails before then).
+      getMyReferrals()
+        .then((r) => active && setReferrals(r))
+        .catch(() => active && setReferrals(null));
       return () => {
         active = false;
       };
@@ -110,6 +116,8 @@ export default function Profile() {
             <Text style={styles.saveChev}>›</Text>
           </Pressable>
         ) : null}
+
+        {referrals ? <ReferralCard status={referrals} /> : null}
 
         <View style={styles.menu}>
           <MenuItem label="My animals" sub={adoptions.length > 0 ? `${adoptions.length} following` : 'None yet — scan a code'} onPress={() => router.push('/my-animals')} />

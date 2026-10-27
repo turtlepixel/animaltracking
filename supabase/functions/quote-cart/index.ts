@@ -43,11 +43,12 @@ Deno.serve(async (req) => {
     const ids = [...new Set(cart.map((l) => l.product_id))];
     const wellFormed = ids.filter((id) => UUID_RE.test(id));
     const { data: found, error } = wellFormed.length
-      ? await supabase.from('products').select('id').eq('active', true).in('id', wellFormed)
+      ? await supabase.from('products').select('*').eq('active', true).in('id', wellFormed)
       : { data: [], error: null };
     if (error) throw new Error(error.message);
 
-    const ok = new Set((found ?? []).map((p: { id: string }) => p.id));
+    // Same rule as priceCart: reward-only products are never for sale.
+    const ok = new Set((found ?? []).filter((p: { reward_only?: boolean }) => !p.reward_only).map((p: { id: string }) => p.id));
     const invalid = ids.filter((id) => !ok.has(id));
     const lines = cart.filter((l) => ok.has(l.product_id));
 
