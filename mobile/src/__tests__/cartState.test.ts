@@ -15,3 +15,7 @@ test('qty 0 removes the line', () => {
 test('reconcile drops deactivated products', () => {
   expect(reconcileCart([a, { product_id: 'p2', variant: null, qty: 2 }], ['p2'])).toEqual({ items: [a], removed: 1 });
 });
+test('reconcile drops a line whose colour is no longer offered, keeping other colours', () => {
+  const red = { ...a, variant: 'Red' };
+  expect(reconcileCart([a, red], [], [{ product_id: 'p1', variant: 'Red' }])).toEqual({ items: [a], removed: 1 });
+});

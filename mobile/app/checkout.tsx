@@ -76,8 +76,8 @@ export default function Checkout() {
     quoteCart(cart.items)
       .then((q) => {
         if (!active) return;
-        if (q.invalid_product_ids.length > 0) {
-          const { items, removed } = reconcileCart(cart.items, q.invalid_product_ids);
+        if (q.invalid_product_ids.length > 0 || (q.invalid_lines?.length ?? 0) > 0) {
+          const { items, removed } = reconcileCart(cart.items, q.invalid_product_ids, q.invalid_lines);
           setRemovedNotice(removed);
           cart.replace(items); // triggers a fresh quote for the remaining lines
           return;

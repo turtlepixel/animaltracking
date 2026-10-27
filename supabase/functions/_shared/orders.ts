@@ -1,6 +1,7 @@
 // Server-side order pricing, creation, and (on payment) code allocation.
 // Prices ALWAYS come from the DB — never trust amounts sent by the client.
 import { generateCode } from './codes.ts';
+import { variantIsValid } from './lines.ts';
 import { shippingCents } from './shipping.ts';
 
 export { FREE_SHIPPING_FROM_CENTS } from './shipping.ts';
@@ -28,6 +29,8 @@ export async function priceCart(supabase: any, cart: CartLine[]) {
     const p = byId.get(line.product_id);
     // reward_only products (the VIP Bracelet) are earned, never bought.
     if (!p || !p.active || p.reward_only) throw new Error(`invalid product ${line.product_id}`);
+    // A colour that was removed (or never existed) can't be fulfilled.
+    if (!variantIsValid(p.variants, line.variant)) throw new Error(`invalid colour for product ${line.product_id}`);
     const qty = Math.max(1, Math.floor(line.qty || 1));
     subtotal += p.price_cents * qty;
     conservation += (p.conservation_cents ?? 0) * qty;

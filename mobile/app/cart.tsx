@@ -43,8 +43,8 @@ export default function Cart() {
         .then((q) => {
           if (!active) return;
           setQuoteError('');
-          if (q.invalid_product_ids.length > 0) {
-            const { items, removed } = reconcileCart(cart.items, q.invalid_product_ids);
+          if (q.invalid_product_ids.length > 0 || (q.invalid_lines?.length ?? 0) > 0) {
+            const { items, removed } = reconcileCart(cart.items, q.invalid_product_ids, q.invalid_lines);
             cart.replace(items);
             Alert.alert('Cart updated', `${removed} item${removed === 1 ? ' is' : 's are'} no longer available and ${removed === 1 ? 'was' : 'were'} removed.`);
             return;

@@ -48,9 +48,16 @@ export function cartReducer(state: CartItem[], action: CartAction): CartItem[] {
   }
 }
 
-/** Drop lines whose product the server reported as unknown or inactive. */
-export function reconcileCart(items: CartItem[], invalidProductIds: string[]): { items: CartItem[]; removed: number } {
+/**
+ * Drop lines the server can no longer sell: products that are unknown or
+ * inactive, and single lines whose colour is no longer offered.
+ */
+export function reconcileCart(
+  items: CartItem[],
+  invalidProductIds: string[],
+  invalidLines: { product_id: string; variant: string | null }[] = [],
+): { items: CartItem[]; removed: number } {
   const bad = new Set(invalidProductIds);
-  const kept = items.filter((l) => !bad.has(l.product_id));
+  const kept = items.filter((l) => !bad.has(l.product_id) && !invalidLines.some((x) => same(x, l)));
   return { items: kept, removed: items.length - kept.length };
 }

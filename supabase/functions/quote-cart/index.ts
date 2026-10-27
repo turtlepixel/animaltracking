@@ -4,6 +4,7 @@
 // what the user sees is what they'll pay. Unknown or inactive products are
 // reported back instead of failing the whole quote. Writes nothing.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { variantIsValid } from '../_shared/lines.ts';
 import { FREE_SHIPPING_FROM_CENTS, priceCart, type CartLine } from '../_shared/orders.ts';
 
 const cors = {
@@ -48,9 +49,13 @@ Deno.serve(async (req) => {
     if (error) throw new Error(error.message);
 
     // Same rule as priceCart: reward-only products are never for sale.
-    const ok = new Set((found ?? []).filter((p: { reward_only?: boolean }) => !p.reward_only).map((p: { id: string }) => p.id));
-    const invalid = ids.filter((id) => !ok.has(id));
-    const lines = cart.filter((l) => ok.has(l.product_id));
+    const byId = new Map((found ?? []).filter((p: { reward_only?: boolean }) => !p.reward_only).map((p: any) => [p.id, p]));
+    const invalid = ids.filter((id) => !byId.has(id));
+    // Lines whose product is fine but whose colour is no longer offered.
+    const invalidLines = cart
+      .filter((l) => byId.has(l.product_id) && !variantIsValid(byId.get(l.product_id).variants, l.variant))
+      .map((l) => ({ product_id: l.product_id, variant: l.variant ?? null }));
+    const lines = cart.filter((l) => byId.has(l.product_id) && variantIsValid(byId.get(l.product_id).variants, l.variant));
 
     if (lines.length === 0) {
       return json({
@@ -60,6 +65,7 @@ Deno.serve(async (req) => {
         currency: 'EUR',
         free_shipping_from_cents: FREE_SHIPPING_FROM_CENTS,
         invalid_product_ids: invalid,
+        invalid_lines: invalidLines,
       });
     }
 
@@ -71,6 +77,7 @@ Deno.serve(async (req) => {
       currency: priced.currency,
       free_shipping_from_cents: FREE_SHIPPING_FROM_CENTS,
       invalid_product_ids: invalid,
+      invalid_lines: invalidLines,
     });
   } catch (e) {
     return json({ error: e instanceof Error ? e.message : 'error' }, 400);
