@@ -1,12 +1,13 @@
-import React, { useCallback, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getMyAnimals, getMyGlobePoints } from '@/api';
+import { getAllSpecies, getMyAnimals, getMyGlobePoints, getProductForSpecies } from '@/api';
 import type { GlobePoint } from '@/api';
 import { Globe, type GlobeProjection } from '@/components/Globe';
+import { SpeciesCarousel } from '@/components/SpeciesCarousel';
 import { colors, font, layout } from '@/theme';
-import type { Adoption } from '@/types';
+import type { Adoption, Species } from '@/types';
 
 const VIEWS: Record<string, { label: string; styleURL: string; projection: GlobeProjection }> = {
   satellite: { label: 'Satellite', styleURL: 'mapbox://styles/mapbox/satellite-streets-v12', projection: 'globe' },
@@ -43,7 +44,45 @@ export default function Home() {
     }, []),
   );
 
-  const hasAny = adoptions.length > 0;
+  const [species, setSpecies] = useState<Species[]>([]);
+  const [selectedSpecies, setSelectedSpecies] = useState<string | null>(null);
+  const [opening, setOpening] = useState(false);
+
+  useEffect(() => {
+    getAllSpecies().then(setSpecies).catch(() => {});
+  }, []);
+
+  // Species you follow, and the animal to fly to for each (most recent first).
+  const animalBySpecies = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const ad of adoptions) {
+      const sid = ad.animal?.species_id;
+      if (sid && !m.has(sid)) m.set(sid, ad.animal_id);
+    }
+    return m;
+  }, [adoptions]);
+  const owned = useMemo(() => new Set(animalBySpecies.keys()), [animalBySpecies]);
+
+  // Default selection: your most recent species, else the first one.
+  useEffect(() => {
+    if (selectedSpecies || species.length === 0 || !loaded) return;
+    setSelectedSpecies(adoptions[0]?.animal?.species_id ?? species[0].id);
+  }, [species, adoptions, loaded, selectedSpecies]);
+
+  const selected = species.find((s) => s.id === selectedSpecies) ?? null;
+  const focusAnimalId = selected ? animalBySpecies.get(selected.id) : undefined;
+
+  async function trackFirst(s: Species) {
+    setOpening(true);
+    try {
+      const product = await getProductForSpecies(s.id);
+      router.push(product ? `/product/${product.id}` : '/shop');
+    } catch {
+      router.push('/shop');
+    } finally {
+      setOpening(false);
+    }
+  }
 
   return (
     <View style={styles.fill}>
@@ -55,6 +94,7 @@ export default function Home() {
           styleURL={cfg.styleURL}
           projection={cfg.projection}
           spin={spin}
+          focusAnimalId={focusAnimalId}
         />
       </View>
 
@@ -77,20 +117,19 @@ export default function Home() {
 
       {/* Footer (overlay) */}
       <View style={[styles.footer, { paddingBottom: insets.bottom + layout.tabBarSpace }]} pointerEvents="box-none">
-        {hasAny ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 6 }}>
-            {adoptions.map((ad) => (
-              <Pressable key={ad.id} style={styles.chip} onPress={() => router.push(`/journey/${ad.animal_id}`)}>
-                <Text style={styles.chipName}>{ad.animal?.name ?? '—'}</Text>
-                <Text style={styles.chipSpecies}>{ad.animal?.species?.common_name ?? ''}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-        ) : loaded ? (
-          <Pressable style={styles.cta} onPress={() => router.push('/scan')}>
-            <Text style={styles.ctaText}>Track your first animal</Text>
+        {selected && !owned.has(selected.id) ? (
+          <Pressable style={[styles.cta, opening && { opacity: 0.6 }]} disabled={opening} onPress={() => trackFirst(selected)}>
+            <Text style={styles.ctaText} numberOfLines={1}>
+              Track your first {selected.common_name}
+            </Text>
           </Pressable>
         ) : null}
+        {selected ? (
+          <Text style={styles.speciesLabel} numberOfLines={1}>
+            {selected.common_name}
+          </Text>
+        ) : null}
+        <SpeciesCarousel species={species} owned={owned} selectedId={selectedSpecies} onSelect={setSelectedSpecies} />
       </View>
 
       {/* View switcher sheet */}
@@ -153,26 +192,27 @@ const styles = StyleSheet.create({
   plus: { color: colors.sand, fontSize: 22, fontFamily: font.bold, marginTop: -2 },
   layersBtn: { position: 'absolute', right: 20, zIndex: 2 },
   layersIcon: { color: colors.sand, fontSize: 18, marginTop: -1 },
-  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 28 },
-  chip: {
-    minWidth: 120,
-    borderRadius: 16,
-    backgroundColor: 'rgba(14,24,16,0.6)',
-    padding: 14,
+  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
+  speciesLabel: {
+    fontFamily: font.black,
+    fontSize: 17,
+    color: colors.onDark,
+    textShadowColor: 'rgba(0,0,0,0.6)',
+    textShadowRadius: 6,
+    marginBottom: 4,
+    paddingHorizontal: 40,
   },
-  chipName: { fontFamily: font.black, fontSize: 15, color: '#F7F2E7' },
-  chipSpecies: { fontFamily: font.bold, fontSize: 11, color: colors.onDarkFaint, marginTop: 2 },
   cta: {
-    height: 54,
+    height: 46,
+    paddingHorizontal: 24,
     borderRadius: 999,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: 'rgba(232,223,200,0.55)',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(14,24,16,0.45)',
+    backgroundColor: colors.primary,
+    marginBottom: 12,
+    maxWidth: '86%',
   },
-  ctaText: { fontFamily: font.extrabold, fontSize: 15, color: colors.sand },
+  ctaText: { fontFamily: font.black, fontSize: 15, color: colors.onDark },
 
   // View sheet
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },

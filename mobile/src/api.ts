@@ -248,3 +248,39 @@ export async function getPartnerForSpecies(speciesId: string): Promise<Partner |
   if (error) throw new Error(error.message);
   return (data as Partner) ?? null;
 }
+
+/** Every species, for the Animals carousel and Impact totals. */
+export async function getAllSpecies(): Promise<Species[]> {
+  const { data, error } = await supabase.from('species').select('*').order('common_name');
+  if (error) throw new Error(error.message);
+  return (data ?? []) as Species[];
+}
+
+/**
+ * The keepsake that unlocks this species: a product for exactly this species,
+ * else one for its whole category, else null.
+ */
+export async function getProductForSpecies(speciesId: string): Promise<Product | null> {
+  const { data: exact, error } = await supabase
+    .from('products')
+    .select('*')
+    .eq('active', true)
+    .eq('unlock_species_id', speciesId)
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (exact) return exact as Product;
+
+  const { data: sp, error: spErr } = await supabase.from('species').select('category').eq('id', speciesId).maybeSingle();
+  if (spErr) throw new Error(spErr.message);
+  if (!sp) return null;
+  const { data: byCategory, error: catErr } = await supabase
+    .from('products')
+    .select('*')
+    .eq('active', true)
+    .eq('unlock_category', sp.category)
+    .limit(1)
+    .maybeSingle();
+  if (catErr) throw new Error(catErr.message);
+  return (byCategory as Product) ?? null;
+}

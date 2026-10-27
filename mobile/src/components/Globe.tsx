@@ -29,12 +29,15 @@ export function Globe({
   styleURL = 'mapbox://styles/mapbox/satellite-streets-v12',
   projection = 'globe',
   spin = true,
+  focusAnimalId,
 }: {
   points: GlobePoint[];
   onSelect?: (animalId: string) => void;
   styleURL?: string;
   projection?: GlobeProjection;
   spin?: boolean;
+  /** Fly the camera to this animal's marker whenever it changes. */
+  focusAnimalId?: string;
 }) {
   const pts = useMemo(
     () => points.filter((p) => p.lat != null && p.lng != null),
@@ -85,6 +88,14 @@ export function Globe({
     }, 100);
     return () => clearInterval(id);
   }, [spin]);
+
+  // Zooming in past SPIN_MAX_ZOOM also parks the auto-spin on the animal.
+  useEffect(() => {
+    const p = pts.find((x) => x.animal_id === focusAnimalId);
+    if (!p || !cameraRef.current) return;
+    camPos.current = { lng: p.lng!, lat: p.lat! };
+    cameraRef.current.setCamera({ centerCoordinate: [p.lng!, p.lat!], zoomLevel: 3, animationDuration: 1200 });
+  }, [focusAnimalId, pts]);
 
   const onCameraChanged = (state: any) => {
     interacting.current = !!state?.gestures?.isGestureActive;
