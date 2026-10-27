@@ -1,256 +1,170 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, Share, StyleSheet, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { ActivityIndicator, Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Button } from '@/components/Button';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { claimAnimal, devSimulateScan } from '@/api';
+import { FullScreenError } from '@/components/FullScreenError';
 import { RarityBadge } from '@/components/RarityBadge';
-import { claimAnimal, devSimulateScan, getSpecies } from '@/api';
-import { tierOf } from '@/rarity';
-import { colors, font, radius } from '@/theme';
+import { colors, font } from '@/theme';
 import type { RevealResult } from '@/types';
 
-const MIN_SUSPENSE_MS = 2400;
+type Face = 'facedown' | 'flipping' | 'revealed';
 
+const FLIP_MS = 600;
+const HANDOFF_MS = 2000;
+const MEDALLION = 300;
+
+/**
+ * Scan → reveal. The claim starts on mount while the card is still face down,
+ * so the flip usually waits on nothing; a tap before the claim lands shows a
+ * spinner on the card until it does. Then the card flips, the name fades in,
+ * and we hand off to the tracking screen.
+ */
 export default function Reveal() {
   const { code, dev } = useLocalSearchParams<{ code?: string; dev?: string }>();
   const isDev = dev === '1';
-  const [phase, setPhase] = useState<'loading' | 'done' | 'error'>('loading');
   const [result, setResult] = useState<RevealResult | null>(null);
-  const [speciesName, setSpeciesName] = useState<string>('');
-  const [scientific, setScientific] = useState<string>('');
-  const [errorMsg, setErrorMsg] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [face, setFace] = useState<Face>('facedown');
+  const [tapped, setTapped] = useState(false);
 
-  const pop = useRef(new Animated.Value(0)).current;
-  const ring1 = useRef(new Animated.Value(0)).current;
-  const ring2 = useRef(new Animated.Value(0)).current;
-  const ring3 = useRef(new Animated.Value(0)).current;
-  const bar = useRef(new Animated.Value(0)).current;
+  const flip = useRef(new Animated.Value(0)).current;
+  const fade = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    // radar rings loop
-    const loop = (v: Animated.Value, delay: number) =>
-      Animated.loop(
-        Animated.timing(v, { toValue: 1, duration: 2400, delay, easing: Easing.out(Easing.ease), useNativeDriver: true }),
-      );
-    const anims = [loop(ring1, 0), loop(ring2, 800), loop(ring3, 1600)];
-    anims.forEach((a) => a.start());
-    Animated.timing(bar, { toValue: 1, duration: MIN_SUSPENSE_MS, useNativeDriver: false }).start();
-
     let cancelled = false;
-    const startedAt = Date.now();
-
-    (async () => {
-      try {
-        const res = isDev ? await devSimulateScan() : await claimAnimal(String(code));
-        const sp = await getSpecies(res.animal.species_id).catch(() => null);
-        if (cancelled) return;
-        setResult(res);
-        setSpeciesName(sp?.common_name ?? '');
-        setScientific(sp?.scientific_name ?? '');
-        const wait = Math.max(0, MIN_SUSPENSE_MS - (Date.now() - startedAt));
-        setTimeout(() => {
-          if (cancelled) return;
-          anims.forEach((a) => a.stop());
-          setPhase('done');
-          Animated.spring(pop, { toValue: 1, friction: 6, tension: 70, useNativeDriver: true }).start();
-        }, wait);
-      } catch (e) {
-        if (cancelled) return;
-        anims.forEach((a) => a.stop());
-        setErrorMsg(e instanceof Error ? e.message : 'Something went wrong.');
-        setPhase('error');
-      }
-    })();
-
+    (isDev ? devSimulateScan() : claimAnimal(String(code)))
+      .then((r) => !cancelled && setResult(r))
+      .catch((e) => !cancelled && setError(e instanceof Error ? e.message : 'Something went wrong.'));
     return () => {
       cancelled = true;
-      anims.forEach((a) => a.stop());
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code]);
 
-  if (phase === 'error') {
-    return (
-      <LinearGradient colors={[colors.night, colors.night3]} style={styles.errWrap}>
-        <Text style={styles.errTitle}>Hmm, that code didn't work</Text>
-        <Text style={styles.errMsg}>{errorMsg}</Text>
-        <View style={{ gap: 10, width: '100%', maxWidth: 300, marginTop: 24 }}>
-          <Button label="Try another code" variant="sand" onPress={() => router.replace('/claim')} />
-          <Button label="Back" variant="outline" onPress={() => router.replace('/home')} />
-        </View>
-      </LinearGradient>
-    );
-  }
-
-  if (phase === 'loading') {
-    const ringStyle = (v: Animated.Value) => ({
-      opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.9, 0] }),
-      transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.5, 2.4] }) }],
+  // Flip once the user has tapped AND the claim has landed, in either order.
+  useEffect(() => {
+    if (!tapped || !result || face !== 'facedown') return;
+    setFace('flipping');
+    Animated.timing(flip, { toValue: 1, duration: FLIP_MS, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start(() => {
+      setFace('revealed');
+      Animated.timing(fade, { toValue: 1, duration: 450, useNativeDriver: true }).start();
     });
-    return (
-      <LinearGradient colors={[colors.night, colors.night3]} style={styles.loadWrap}>
-        <View style={styles.radar}>
-          <Animated.View style={[styles.ring, ringStyle(ring1)]} />
-          <Animated.View style={[styles.ring, ringStyle(ring2)]} />
-          <Animated.View style={[styles.ring, ringStyle(ring3)]} />
-          <View style={styles.radarCore}>
-            <View style={styles.coreDot} />
-          </View>
-        </View>
-        <Text style={styles.loadTitle}>Your animal is out there…</Text>
-        <Text style={styles.loadSub}>Connecting to the satellite tracker and retrieving its recorded journey.</Text>
-        <View style={styles.track}>
-          <Animated.View
-            style={[styles.trackFill, { width: bar.interpolate({ inputRange: [0, 1], outputRange: ['6%', '100%'] }) }]}
-          />
-        </View>
-      </LinearGradient>
-    );
+  }, [tapped, result, face, flip, fade]);
+
+  useEffect(() => {
+    if (face !== 'revealed' || !result) return;
+    const t = setTimeout(() => router.replace(`/journey/${result.animal.id}`), HANDOFF_MS);
+    return () => clearTimeout(t);
+  }, [face, result]);
+
+  if (error) {
+    return <FullScreenError title="That code didn't work" detail={error} onOk={() => router.replace('/claim')} />;
   }
 
-  const a = result!.animal;
-  const tier = tierOf(a.rarity);
+  // Faces swap at 90°: opacity flips at the midpoint so Android needn't rely on backfaceVisibility.
+  const backStyle = {
+    opacity: flip.interpolate({ inputRange: [0, 0.5, 0.501, 1], outputRange: [1, 1, 0, 0] }),
+    transform: [{ perspective: 900 }, { rotateY: flip.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] }) }],
+  };
+  const frontStyle = {
+    opacity: flip.interpolate({ inputRange: [0, 0.5, 0.501, 1], outputRange: [0, 0, 1, 1] }),
+    transform: [{ perspective: 900 }, { rotateY: flip.interpolate({ inputRange: [0, 1], outputRange: ['180deg', '360deg'] }) }],
+  };
+
+  const waiting = tapped && !result;
+
   return (
-    <LinearGradient colors={['#2E5238', colors.night2]} style={styles.doneWrap}>
-      <Text style={styles.adopted}>YOU ADOPTED</Text>
-      <Animated.View
-        style={{
-          opacity: pop,
-          transform: [
-            { scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.65, 1] }) },
-            { translateY: pop.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) },
-          ],
-        }}
-      >
-        <View style={[styles.card, { shadowColor: '#000' }]}>
-          <View style={[styles.cardRing, { borderColor: tier.ring }]}>
-            <View style={styles.cardPhoto}>
-              {a.hero_image ? (
-                <Image source={{ uri: a.hero_image }} resizeMode="cover" style={StyleSheet.absoluteFillObject} />
-              ) : (
-                <Text style={styles.photoText}>( {a.name} photo )</Text>
-              )}
-              <View style={styles.badgeAbs}>
-                <RarityBadge rarity={a.rarity} />
+    <View style={styles.fill}>
+      <View style={styles.stage}>
+        <Medallion />
+        <Pressable onPress={() => setTapped(true)} disabled={face !== 'facedown'} accessibilityRole="button" accessibilityLabel="Tap to reveal">
+          <View style={styles.card}>
+            <Animated.View style={[styles.face, styles.back, backStyle]}>
+              <View style={styles.mark}>
+                <View style={styles.markDot} />
               </View>
-            </View>
-            <View style={styles.cardBody}>
-              <Text style={styles.animalName}>{a.name}</Text>
-              <Text style={styles.animalSpecies}>
-                {speciesName}
-                {scientific ? ' · ' : ''}
-                <Text style={{ fontStyle: 'italic' }}>{scientific}</Text>
-              </Text>
-              <View style={styles.statRow}>
-                <View style={styles.statPill}>
-                  <Text style={styles.statText}>{a.total_km.toLocaleString()} km traveled</Text>
-                </View>
-                <View style={styles.statPill}>
-                  <Text style={styles.statText}>{a.total_days} days tracked</Text>
-                </View>
+              <Text style={styles.wordmark}>WANDERWILD</Text>
+              {waiting ? <ActivityIndicator color={colors.sand} style={{ marginTop: 18 }} /> : null}
+            </Animated.View>
+            <Animated.View style={[styles.face, styles.front, frontStyle]}>
+              <View style={styles.photoWrap}>
+                {result?.animal.hero_image ? <Image source={{ uri: result.animal.hero_image }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
+                <Svg style={styles.wave} width="100%" height={18} viewBox="0 0 180 18" preserveAspectRatio="none">
+                  <Path d="M0 8 C 30 0, 60 0, 90 8 S 150 18, 180 6 L 180 18 L 0 18 Z" fill={colors.card} />
+                </Svg>
               </View>
-            </View>
+              <View style={styles.frontBody}>
+                <RarityBadge rarity={result?.animal.rarity} />
+              </View>
+            </Animated.View>
           </View>
-        </View>
-      </Animated.View>
-
-      {a.tagged_place ? <Text style={styles.taggedLine}>Tagged in {a.tagged_place}</Text> : null}
-
-      <View style={{ gap: 10, width: '100%', maxWidth: 300, marginTop: 22 }}>
-        <Button label={`View ${a.name}'s journey`} variant="sand" onPress={() => router.replace(`/journey/${a.id}`)} />
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Button
-            label="My collection"
-            variant="outline"
-            style={{ flex: 1 }}
-            onPress={() => router.replace('/my-animals')}
-          />
-          <Button
-            label="Share"
-            variant="outline"
-            style={{ flex: 1 }}
-            onPress={() => Share.share({ message: `I just adopted ${a.name}, a real tracked ${speciesName}, on Wanderwild!` })}
-          />
-        </View>
+        </Pressable>
       </View>
-    </LinearGradient>
+
+      <View style={styles.caption}>
+        {face === 'revealed' && result ? (
+          <Animated.View style={{ opacity: fade, alignItems: 'center' }}>
+            <Text style={styles.kicker}>You're now tracking</Text>
+            <Text style={styles.name}>{result.animal.name}</Text>
+          </Animated.View>
+        ) : face === 'facedown' ? (
+          <Text style={styles.kicker}>Tap to reveal</Text>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+/** Decorative ring behind the card: a solid band with an inner circle of dots. */
+function Medallion() {
+  const c = MEDALLION / 2;
+  const dots = Array.from({ length: 36 }, (_, i) => {
+    const a = (i / 36) * Math.PI * 2;
+    return { x: c + Math.cos(a) * 118, y: c + Math.sin(a) * 118, r: i % 3 === 0 ? 5 : 3 };
+  });
+  return (
+    <Svg width={MEDALLION} height={MEDALLION} style={StyleSheet.absoluteFill}>
+      <Circle cx={c} cy={c} r={136} fill="none" stroke={colors.sandDim} strokeWidth={18} />
+      {dots.map((d, i) => (
+        <Circle key={i} cx={d.x} cy={d.y} r={d.r} fill={colors.sandDim} />
+      ))}
+    </Svg>
   );
 }
 
 const styles = StyleSheet.create({
-  loadWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
-  radar: { width: 220, height: 220, alignItems: 'center', justifyContent: 'center' },
-  ring: {
-    position: 'absolute',
-    width: 90,
-    height: 90,
-    borderRadius: 45,
-    borderWidth: 2,
-    borderColor: 'rgba(232,223,200,0.5)',
+  fill: { flex: 1, backgroundColor: colors.cream, alignItems: 'center', justifyContent: 'center' },
+  stage: { width: MEDALLION, height: MEDALLION, alignItems: 'center', justifyContent: 'center' },
+  card: { width: 180, height: 250 },
+  face: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: 18,
+    overflow: 'hidden',
+    backfaceVisibility: 'hidden',
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 8,
   },
-  radarCore: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: colors.sand,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  coreDot: {
+  back: { backgroundColor: colors.forest, alignItems: 'center', justifyContent: 'center' },
+  mark: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.sand, alignItems: 'center', justifyContent: 'center' },
+  markDot: {
     width: 16,
     height: 16,
+    borderBottomLeftRadius: 16,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
-    borderBottomLeftRadius: 16,
     backgroundColor: colors.primary,
     transform: [{ rotate: '45deg' }],
   },
-  loadTitle: { fontFamily: font.black, fontSize: 26, color: '#F7F2E7', textAlign: 'center', marginTop: 34 },
-  loadSub: {
-    fontFamily: font.semibold,
-    fontSize: 14.5,
-    color: colors.onDarkFaint,
-    textAlign: 'center',
-    marginTop: 10,
-    lineHeight: 22,
-    maxWidth: 280,
-  },
-  track: {
-    width: 220,
-    height: 6,
-    borderRadius: 999,
-    backgroundColor: 'rgba(232,223,200,0.15)',
-    marginTop: 28,
-    overflow: 'hidden',
-  },
-  trackFill: { height: '100%', borderRadius: 999, backgroundColor: colors.sand },
-
-  doneWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28 },
-  adopted: { fontFamily: font.black, fontSize: 13, letterSpacing: 4, color: '#C9D3BE', marginBottom: 18 },
-  card: { width: 280 },
-  cardRing: {
-    borderRadius: radius.xl,
-    backgroundColor: colors.card,
-    overflow: 'hidden',
-    borderWidth: 5,
-  },
-  cardPhoto: {
-    height: 205,
-    backgroundColor: colors.sandDim,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  photoText: { fontFamily: 'monospace', fontSize: 10.5, color: '#7C8A72' },
-  badgeAbs: { position: 'absolute', top: 12, left: 12 },
-  cardBody: { padding: 18, alignItems: 'center' },
-  animalName: { fontFamily: font.black, fontSize: 28, color: colors.ink },
-  animalSpecies: { fontFamily: font.bold, fontSize: 13.5, color: colors.muted, marginTop: 2 },
-  statRow: { flexDirection: 'row', gap: 6, marginTop: 14 },
-  statPill: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, backgroundColor: '#EFE8D6' },
-  statText: { fontFamily: font.extrabold, fontSize: 11.5, color: colors.inkSoft },
-  taggedLine: { fontFamily: font.bold, fontSize: 13.5, color: colors.onDarkFaint, marginTop: 18, textAlign: 'center' },
-
-  errWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
-  errTitle: { fontFamily: font.black, fontSize: 24, color: '#F7F2E7', textAlign: 'center' },
-  errMsg: { fontFamily: font.semibold, fontSize: 14, color: colors.onDarkFaint, textAlign: 'center', marginTop: 10 },
+  wordmark: { fontFamily: font.black, fontSize: 15, letterSpacing: 3, color: colors.sand, marginTop: 12 },
+  front: { backgroundColor: colors.card },
+  photoWrap: { height: '60%', backgroundColor: colors.night3 },
+  wave: { position: 'absolute', left: 0, right: 0, bottom: -1 },
+  frontBody: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  caption: { height: 110, marginTop: 36, alignItems: 'center', justifyContent: 'flex-start' },
+  kicker: { fontFamily: font.bold, fontSize: 18, color: colors.inkSoft },
+  name: { fontFamily: font.black, fontSize: 30, color: colors.ink, marginTop: 4 },
 });
