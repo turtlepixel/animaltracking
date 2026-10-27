@@ -36,3 +36,12 @@ export function authErrorMessage(e: unknown): string {
   if (typeof message === 'string' && message) return message;
   return 'Something went wrong. Try again.';
 }
+
+/**
+ * Signing in to another account switches this device to it; a guest's animals
+ * stay behind on the guest account and can't be reached again. Warn first
+ * whenever there's something to lose.
+ */
+export function warnGuestBeforeSignIn(p: { mode: 'link' | 'sign-in'; isGuest: boolean; adoptionCount: number }): boolean {
+  return p.mode === 'sign-in' && p.isGuest && p.adoptionCount > 0;
+}

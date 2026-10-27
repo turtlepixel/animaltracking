@@ -2,11 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { EmailTakenError, startEmailAuth, verifyEmailCode, type EmailAuthMode } from '@/api';
+import { EmailTakenError, getMyAnimals, startEmailAuth, verifyEmailCode, type EmailAuthMode } from '@/api';
 import { useAuth } from '@/auth';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
-import { authErrorMessage, cleanOtp, isOtpReady, isValidEmail, normalizeEmail } from '@/email';
+import { authErrorMessage, cleanOtp, isOtpReady, isValidEmail, normalizeEmail, warnGuestBeforeSignIn } from '@/email';
 import { useKeyboardPadding } from '@/keyboard';
 import { colors, font } from '@/theme';
 
@@ -31,16 +31,38 @@ export default function SignIn() {
   const [busy, setBusy] = useState(false);
   const [cooldown, setCooldown] = useState(0);
 
+  // How much a guest would leave behind by switching accounts.
+  const [adoptionCount, setAdoptionCount] = useState(0);
+  useEffect(() => {
+    if (!isGuest) return;
+    getMyAnimals()
+      .then((a) => setAdoptionCount(a.length))
+      .catch(() => {});
+  }, [isGuest]);
+
   useEffect(() => {
     if (cooldown <= 0) return;
     const t = setTimeout(() => setCooldown((s) => s - 1), 1000);
     return () => clearTimeout(t);
   }, [cooldown]);
 
-  async function send(m: EmailAuthMode = mode) {
+  async function send(m: EmailAuthMode = mode, warned = false) {
     const addr = normalizeEmail(email);
     if (!isValidEmail(addr)) {
       setError('Enter a valid email address.');
+      return;
+    }
+    if (!warned && warnGuestBeforeSignIn({ mode: m, isGuest, adoptionCount })) {
+      Alert.alert(
+        'Switch to another account?',
+        `You're following ${adoptionCount} animal${adoptionCount === 1 ? '' : 's'} as a guest. Signing in to another account leaves ${
+          adoptionCount === 1 ? 'it' : 'them'
+        } behind for good. To keep ${adoptionCount === 1 ? 'it' : 'them'}, save this collection with a new email instead.`,
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Sign in anyway', style: 'destructive', onPress: () => send(m, true) },
+        ],
+      );
       return;
     }
     setError(null);
@@ -58,7 +80,7 @@ export default function SignIn() {
           'Sign in to it instead? The animals on this guest account will not move over to it.',
           [
             { text: 'Cancel', style: 'cancel' },
-            { text: 'Sign in', onPress: () => send('sign-in') },
+            { text: 'Sign in', onPress: () => send('sign-in', true) },
           ],
         );
       } else {
