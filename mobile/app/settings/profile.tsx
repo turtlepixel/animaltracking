@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getMyProfile, updateDisplayName } from '@/api';
+import { useAuth } from '@/auth';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
 import { SettingsHeader } from '@/components/SettingsList';
 import { useKeyboardPadding } from '@/keyboard';
 import { validateDisplayName } from '@/profile';
-import { colors } from '@/theme';
+import { colors, font, radius } from '@/theme';
 
 export default function EditProfile() {
   const insets = useSafeAreaInsets();
@@ -16,6 +17,9 @@ export default function EditProfile() {
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const { session } = useAuth();
+  // Guests have no email; a linked account shows the one it signs in with.
+  const email = session && !session.user.is_anonymous ? session.user.email ?? null : null;
 
   useEffect(() => {
     getMyProfile()
@@ -67,6 +71,18 @@ export default function EditProfile() {
           onSubmitEditing={save}
         />
         <Button label="Save" onPress={save} loading={saving} style={{ marginTop: 20 }} />
+
+        <View style={styles.emailBox}>
+          <Text style={styles.emailLabel}>Email</Text>
+          {email ? (
+            <Text style={styles.email}>{email}</Text>
+          ) : (
+            <>
+              <Text style={styles.emailHint}>Add an email so you can sign back in on another phone.</Text>
+              <Button label="Add email" variant="outlineDark" onPress={() => router.push('/sign-in?mode=link')} style={{ marginTop: 10 }} />
+            </>
+          )}
+        </View>
       </View>
     </ScrollView>
   );
@@ -75,4 +91,8 @@ export default function EditProfile() {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
   body: { paddingHorizontal: 22, paddingTop: 18 },
+  emailBox: { marginTop: 28, borderRadius: radius.lg, backgroundColor: colors.card, padding: 16 },
+  emailLabel: { fontFamily: font.extrabold, fontSize: 12.5, color: colors.muted },
+  email: { fontFamily: font.black, fontSize: 15.5, color: colors.ink, marginTop: 4 },
+  emailHint: { fontFamily: font.semibold, fontSize: 13.5, color: colors.inkSoft, marginTop: 4, lineHeight: 20 },
 });

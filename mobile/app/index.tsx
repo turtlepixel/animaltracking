@@ -41,6 +41,9 @@ export default function Welcome() {
           <Text style={styles.skip} onPress={() => router.replace('/home')}>
             Skip for now
           </Text>
+          <Text style={styles.skip} onPress={() => router.push('/sign-in?mode=sign-in')}>
+            I already have an account
+          </Text>
         </View>
       </View>
     </LinearGradient>

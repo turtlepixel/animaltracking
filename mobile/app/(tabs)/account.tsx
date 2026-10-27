@@ -4,6 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { devResetMe, getMyAnimals, getMyProfile, type MyProfile } from '@/api';
+import { useAuth } from '@/auth';
 import { usePrefs } from '@/prefs';
 import { joinedLabel } from '@/profile';
 import { colors, font, layout, radius } from '@/theme';
@@ -13,6 +14,8 @@ import { formatDistance } from '@/units';
 export default function Profile() {
   const insets = useSafeAreaInsets();
   const { units } = usePrefs();
+  const { session } = useAuth();
+  const isGuest = !!session && !!session.user.is_anonymous;
   const [adoptions, setAdoptions] = useState<Adoption[]>([]);
   const [profile, setProfile] = useState<MyProfile | null>(null);
   const [resetting, setResetting] = useState(false);
@@ -98,6 +101,16 @@ export default function Profile() {
           </View>
         </View>
 
+        {isGuest ? (
+          <Pressable style={styles.saveCard} onPress={() => router.push('/sign-in')}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.saveTitle}>Save your collection</Text>
+              <Text style={styles.saveSub}>Add your email to keep your animals if you change phones.</Text>
+            </View>
+            <Text style={styles.saveChev}>›</Text>
+          </Pressable>
+        ) : null}
+
         <View style={styles.menu}>
           <MenuItem label="My animals" sub={adoptions.length > 0 ? `${adoptions.length} following` : 'None yet — scan a code'} onPress={() => router.push('/my-animals')} />
           <MenuItem label="My orders" onPress={() => router.push('/orders')} last />
@@ -153,6 +166,10 @@ const styles = StyleSheet.create({
   impactRow: { flexDirection: 'row', gap: 22, marginTop: 12 },
   statValue: { fontFamily: font.black, fontSize: 24, color: colors.onDark },
   statLabel: { fontFamily: font.bold, fontSize: 11, color: colors.onDarkFaint },
+  saveCard: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.lg, backgroundColor: colors.primary, padding: 18 },
+  saveTitle: { fontFamily: font.black, fontSize: 16, color: colors.onDark },
+  saveSub: { fontFamily: font.bold, fontSize: 12.5, color: colors.onDarkSoft, marginTop: 3, lineHeight: 18 },
+  saveChev: { fontFamily: font.bold, fontSize: 24, color: colors.onDark },
   menu: { borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: 'rgba(34,48,30,0.08)', overflow: 'hidden' },
   menuItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 17 },
   menuDivider: { borderBottomWidth: 1, borderBottomColor: 'rgba(34,48,30,0.08)' },

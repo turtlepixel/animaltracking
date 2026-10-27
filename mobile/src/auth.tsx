@@ -46,7 +46,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     bootstrap();
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s);
+      // After signing out (or deleting the account) start a fresh guest so the
+      // app keeps working. Deferred: supabase calls inside this callback deadlock.
+      if (event === 'SIGNED_OUT' && hasConfig) {
+        setTimeout(() => {
+          supabase.auth.signInAnonymously().catch(() => {});
+        }, 0);
+      }
+    });
     return () => {
       active = false;
       sub.subscription.unsubscribe();

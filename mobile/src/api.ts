@@ -338,3 +338,36 @@ export async function quoteCart(cart: CartLine[]): Promise<CartQuote> {
   if (!res.ok) throw new Error(body?.error ?? 'Could not price your cart.');
   return body as CartQuote;
 }
+
+// ---------------------------------------------------------------------------
+// Email sign-in with a one-time code. Guests "link" an email to their current
+// account (keeps their animals); returning users "sign in" to an existing one.
+// The email templates must include {{ .Token }} for codes to arrive.
+// ---------------------------------------------------------------------------
+export type EmailAuthMode = 'link' | 'sign-in';
+
+/** The email already belongs to another account (link mode only). */
+export class EmailTakenError extends Error {
+  constructor() {
+    super('That email already has an account.');
+    this.name = 'EmailTakenError';
+  }
+}
+
+export async function startEmailAuth(email: string, mode: EmailAuthMode): Promise<void> {
+  if (mode === 'link') {
+    const { error } = await supabase.auth.updateUser({ email });
+    if (error) {
+      if (error.code === 'email_exists') throw new EmailTakenError();
+      throw error;
+    }
+    return;
+  }
+  const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+  if (error) throw error;
+}
+
+export async function verifyEmailCode(email: string, code: string, mode: EmailAuthMode): Promise<void> {
+  const { error } = await supabase.auth.verifyOtp({ email, token: code, type: mode === 'link' ? 'email_change' : 'email' });
+  if (error) throw error;
+}
