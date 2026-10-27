@@ -178,3 +178,16 @@ export interface ReferralStatus {
   reward: { claimed_at: string; order_id: string | null } | null;
   reward_product: { id: string; title: string; image: string | null } | null;
 }
+
+/** A shop that stocks Wanderwild keepsakes (migration 0013). */
+export interface Store {
+  id: string;
+  name: string;
+  address: string | null;
+  city: string;
+  country: string;
+  lat: number;
+  lng: number;
+  url: string | null;
+  phone: string | null;
+}

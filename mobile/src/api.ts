@@ -12,6 +12,7 @@ import type {
   ShippingAddress,
   Species,
   SpeciesCategory,
+  Store,
 } from './types';
 
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -424,4 +425,11 @@ export async function claimReferralReward(email: string, shipping: ShippingAddre
   const body = await res.json().catch(() => null);
   if (!res.ok) throw new Error(body?.error ?? 'Could not claim your reward.');
   return body as { order_id: string };
+}
+
+/** Retailers for the store locator (migration 0013); active ones only via RLS. */
+export async function getStores(): Promise<Store[]> {
+  const { data, error } = await supabase.from('stores').select('id, name, address, city, country, lat, lng, url, phone').order('name');
+  if (error) throw new Error(error.message);
+  return (data ?? []) as Store[];
 }

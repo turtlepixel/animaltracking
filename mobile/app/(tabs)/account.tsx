@@ -119,6 +119,14 @@ export default function Profile() {
 
         {referrals ? <ReferralCard status={referrals} /> : null}
 
+        <Pressable style={styles.storeCard} onPress={() => router.push('/stores')}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.storeTitle}>Find a store near you</Text>
+            <Text style={styles.storeSub}>See Wanderwild keepsakes in person.</Text>
+          </View>
+          <Text style={styles.chev}>›</Text>
+        </Pressable>
+
         <View style={styles.menu}>
           <MenuItem label="My animals" sub={adoptions.length > 0 ? `${adoptions.length} following` : 'None yet — scan a code'} onPress={() => router.push('/my-animals')} />
           <MenuItem label="My orders" onPress={() => router.push('/orders')} last />
@@ -178,6 +186,9 @@ const styles = StyleSheet.create({
   saveTitle: { fontFamily: font.black, fontSize: 16, color: colors.onDark },
   saveSub: { fontFamily: font.bold, fontSize: 12.5, color: colors.onDarkSoft, marginTop: 3, lineHeight: 18 },
   saveChev: { fontFamily: font.bold, fontSize: 24, color: colors.onDark },
+  storeCard: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: 'rgba(34,48,30,0.08)', padding: 18 },
+  storeTitle: { fontFamily: font.black, fontSize: 15.5, color: colors.ink },
+  storeSub: { fontFamily: font.bold, fontSize: 12.5, color: colors.muted, marginTop: 2 },
   menu: { borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: 'rgba(34,48,30,0.08)', overflow: 'hidden' },
   menuItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 17 },
   menuDivider: { borderBottomWidth: 1, borderBottomColor: 'rgba(34,48,30,0.08)' },

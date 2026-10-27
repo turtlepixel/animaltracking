@@ -59,6 +59,8 @@ export default function Settings() {
         </SettingsSection>
 
         <SettingsSection title="Helpful links">
+          <SettingsRow label="Store locator" onPress={() => router.push('/stores')} />
+          <SettingsRow label="Invite friends" detail="Have an invite code? Enter it here" onPress={() => router.push('/invite')} />
           <SettingsRow label="Contact us" onPress={() => open(`mailto:${SUPPORT_EMAIL}`)} />
           {storeUrl ? <SettingsRow label="Rate us" onPress={() => open(storeUrl)} /> : null}
           <SettingsRow label="Report a bug" onPress={() => open(`mailto:${SUPPORT_EMAIL}?subject=Bug%20report`)} />
