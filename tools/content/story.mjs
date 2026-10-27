@@ -12,6 +12,18 @@ function taggedDate(isoDay) {
 
 const clean = (s) => (typeof s === 'string' && s.trim() ? s.trim() : null);
 
+// Species names are stored capitalised ("Osprey", "Gray wolf"). Mid-sentence
+// they read as common nouns, except when they open with a place-derived word.
+const PROPER_FIRST_WORDS = new Set(['african', 'american', 'eurasian', 'european', 'galápagos', 'mediterranean', 'western']);
+
+function speciesPhrase(name) {
+  const first = name.split(' ')[0].toLowerCase();
+  const noun = PROPER_FIRST_WORDS.has(first) ? name : name.charAt(0).toLowerCase() + name.slice(1);
+  // "an" before a vowel sound; "eu"/"uni" sound like "you" (a European ...).
+  const article = /^[aeiou]/i.test(noun) && !/^(eu|uni|use)/i.test(noun) ? 'an' : 'a';
+  return `${article} ${noun}`;
+}
+
 export function composeStory(a) {
   const species = clean(a.common_name);
   const place = clean(a.tagged_place);
@@ -19,7 +31,7 @@ export function composeStory(a) {
   const tracker = clean(a.tracker_type);
 
   const first =
-    (species ? `${a.name} is a ${species} tagged by researchers` : `${a.name} was tagged by researchers`) +
+    (species ? `${a.name} is ${speciesPhrase(species)} tagged by researchers` : `${a.name} was tagged by researchers`) +
     (place ? ` in ${place}` : '') +
     (date ? ` on ${date}` : '') +
     (tracker ? ` (${tracker})` : '') +
