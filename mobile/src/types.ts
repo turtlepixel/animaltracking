@@ -1,3 +1,4 @@
+import type { BiomeId } from './biomes';
 import type { Rarity } from './rarity';
 
 export type SpeciesCategory = 'sea' | 'land' | 'air';
@@ -16,6 +17,8 @@ export interface Species {
   hero_image: string | null;
   range_map_image: string | null;
   conservation_notes: string | null;
+  /** Impact biome (migration 0009); null = not counted in Impact. */
+  biome: BiomeId | null;
 }
 
 export interface Animal {

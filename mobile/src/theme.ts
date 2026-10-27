@@ -61,3 +61,11 @@ export const iucn = {
   DD: '#D1D1C6',
   NE: '#FFFFFF',
 } as const;
+
+// One accent per Impact biome.
+export const biome = {
+  ocean: colors.ocean,
+  savanna: colors.goldDeep,
+  forest: colors.forest,
+  skies: '#5E8FB8',
+} as const;
