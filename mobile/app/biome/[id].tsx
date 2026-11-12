@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: 22, paddingBottom: 44 },
   back: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.2)', alignItems: 'center', justifyContent: 'center' },
   backText: { color: colors.onDark, fontSize: 26, fontFamily: font.bold, marginTop: -4 },
-  title: { fontFamily: font.black, fontSize: 34, color: colors.onDark, marginTop: 14 },
+  title: { fontFamily: font.display, fontSize: 34, color: colors.onDark, marginTop: 14 },
   subtitle: { fontFamily: font.extrabold, fontSize: 14, color: colors.onDarkSoft, marginTop: 2 },
   wave: { position: 'absolute', left: 0, right: 0, bottom: -1 },
   node: {

@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   header: { backgroundColor: colors.night, paddingHorizontal: 20, paddingBottom: 16 },
   back: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(247,242,231,0.12)', alignItems: 'center', justifyContent: 'center' },
   backText: { color: colors.onDark, fontSize: 26, fontFamily: font.bold, marginTop: -4 },
-  title: { fontFamily: font.black, fontSize: 28, color: colors.onDark, marginTop: 10 },
+  title: { fontFamily: font.display, fontSize: 28, color: colors.onDark, marginTop: 10 },
   search: {
     marginTop: 12,
     height: 48,

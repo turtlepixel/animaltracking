@@ -166,5 +166,5 @@ const styles = StyleSheet.create({
   frontBody: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   caption: { height: 110, marginTop: 36, alignItems: 'center', justifyContent: 'flex-start' },
   kicker: { fontFamily: font.bold, fontSize: 18, color: colors.inkSoft },
-  name: { fontFamily: font.black, fontSize: 30, color: colors.ink, marginTop: 4 },
+  name: { fontFamily: font.display, fontSize: 30, color: colors.ink, marginTop: 4 },
 });

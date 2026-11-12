@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   back: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, borderWidth: 1, borderColor: 'rgba(34,48,30,0.1)', alignItems: 'center', justifyContent: 'center' },
   backText: { fontFamily: font.bold, fontSize: 26, color: colors.ink, marginTop: -4 },
   eyebrow: { fontFamily: font.black, fontSize: 11, letterSpacing: 2.5, color: colors.faint },
-  name: { fontFamily: font.black, fontSize: 27, color: colors.ink },
+  name: { fontFamily: font.display, fontSize: 27, color: colors.ink },
   sci: { fontFamily: font.semibold, fontSize: 14, fontStyle: 'italic', color: colors.muted, marginTop: 2 },
   card: { borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: 'rgba(34,48,30,0.08)', padding: 15 },
   cardLabel: { fontFamily: font.black, fontSize: 10.5, letterSpacing: 1.5, color: colors.faint },

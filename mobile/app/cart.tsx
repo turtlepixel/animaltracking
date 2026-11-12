@@ -173,7 +173,7 @@ export default function Cart() {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
   header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: 22 },
-  h1: { fontFamily: font.black, fontSize: 28, color: colors.ink },
+  h1: { fontFamily: font.display, fontSize: 28, color: colors.ink },
   count: { fontFamily: font.bold, fontSize: 13, color: colors.muted, marginTop: 2 },
   close: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   closeText: { fontFamily: font.extrabold, fontSize: 16, color: colors.ink },

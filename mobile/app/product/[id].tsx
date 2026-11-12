@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: 'rgba(247,242,231,0.55)' },
   dotOn: { backgroundColor: colors.onDark, width: 18 },
   body: { padding: 22, gap: 18 },
-  title: { fontFamily: font.black, fontSize: 26, color: colors.ink },
+  title: { fontFamily: font.display, fontSize: 26, color: colors.ink },
   variantName: { fontFamily: font.bold, fontSize: 14, color: colors.muted, marginTop: -12 },
   swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   swatchRing: { width: 40, height: 40, borderRadius: 20, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },

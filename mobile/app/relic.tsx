@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   photo: { width: '100%', height: '100%' },
-  title: { fontFamily: font.black, fontSize: 32, color: colors.onDark, textAlign: 'center', marginTop: 24 },
+  title: { fontFamily: font.display, fontSize: 32, color: colors.onDark, textAlign: 'center', marginTop: 24 },
   rule: { fontFamily: font.bold, fontSize: 16, color: colors.onDarkSoft, textAlign: 'center', marginTop: 6 },
   status: { fontFamily: font.extrabold, fontSize: 15, color: colors.onDark, marginTop: 22 },
   cta: { alignSelf: 'stretch', marginTop: 16 },

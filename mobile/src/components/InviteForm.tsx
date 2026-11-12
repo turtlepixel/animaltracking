@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.night },
   close: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(247,242,231,0.14)', alignItems: 'center', justifyContent: 'center' },
   closeText: { color: colors.onDark, fontSize: 16, fontFamily: font.extrabold },
-  h1: { fontFamily: font.black, fontSize: 28, color: colors.onDark, marginTop: 40 },
+  h1: { fontFamily: font.display, fontSize: 28, color: colors.onDark, marginTop: 40 },
   sub: { fontFamily: font.semibold, fontSize: 15, color: colors.onDarkSoft, marginTop: 8, lineHeight: 22 },
   input: {
     marginTop: 26,

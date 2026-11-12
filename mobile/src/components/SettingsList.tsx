@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
   header: { backgroundColor: colors.night, paddingHorizontal: 22, paddingBottom: 40 },
   back: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(247,242,231,0.12)', alignItems: 'center', justifyContent: 'center' },
   backText: { color: colors.onDark, fontSize: 26, fontFamily: font.bold, marginTop: -4 },
-  title: { fontFamily: font.black, fontSize: 30, color: colors.onDark, marginTop: 12 },
+  title: { fontFamily: font.display, fontSize: 30, color: colors.onDark, marginTop: 12 },
   wave: { position: 'absolute', left: 0, right: 0, bottom: -1 },
   section: { marginTop: 18 },
   sectionTitle: { fontFamily: font.black, fontSize: 13, letterSpacing: 1, color: colors.muted, textTransform: 'uppercase', marginBottom: 8, marginLeft: 4 },

@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '45deg' }],
   },
   brand: { fontFamily: font.black, fontSize: 15, letterSpacing: 3, color: colors.sand },
-  h1: { fontFamily: font.black, fontSize: 34, lineHeight: 38, color: '#F7F2E7' },
+  h1: { fontFamily: font.display, fontSize: 34, lineHeight: 38, color: '#F7F2E7' },
   sub: {
     fontFamily: font.semibold,
     fontSize: 15.5,

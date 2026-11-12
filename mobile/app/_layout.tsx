@@ -13,6 +13,7 @@ import {
   Nunito_800ExtraBold,
   Nunito_900Black,
 } from '@expo-google-fonts/nunito';
+import { Fraunces_900Black } from '@expo-google-fonts/fraunces';
 import { AuthProvider } from '@/auth';
 import { CartProvider } from '@/cart';
 import { PrefsProvider } from '@/prefs';
@@ -25,6 +26,7 @@ export default function RootLayout() {
     Nunito_700Bold,
     Nunito_800ExtraBold,
     Nunito_900Black,
+    Fraunces_900Black,
   });
 
   if (!fontsLoaded) {

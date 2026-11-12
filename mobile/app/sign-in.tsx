@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
   close: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   closeText: { color: colors.ink, fontSize: 16, fontFamily: font.extrabold },
-  h1: { fontFamily: font.black, fontSize: 28, color: colors.ink, marginTop: 30 },
+  h1: { fontFamily: font.display, fontSize: 28, color: colors.ink, marginTop: 30 },
   sub: { fontFamily: font.semibold, fontSize: 15, color: colors.muted, marginTop: 8, lineHeight: 22 },
   link: { textAlign: 'center', fontFamily: font.extrabold, fontSize: 14, color: colors.primary, marginTop: 16, paddingVertical: 4 },
   linkOff: { color: colors.faint },

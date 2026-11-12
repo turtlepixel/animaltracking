@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
   confirmSub: { fontFamily: font.semibold, fontSize: 13, color: colors.muted },
   hero: { alignItems: 'center', borderRadius: radius.lg, backgroundColor: colors.forest, padding: 24, gap: 8 },
   heroEmoji: { fontSize: 42 },
-  heroTitle: { fontFamily: font.black, fontSize: 24, color: '#F7F2E7', textAlign: 'center' },
+  heroTitle: { fontFamily: font.display, fontSize: 24, color: '#F7F2E7', textAlign: 'center' },
   heroCopy: { fontFamily: font.semibold, fontSize: 13.5, color: colors.sandDim, textAlign: 'center', lineHeight: 20 },
   heroMuted: { alignItems: 'center', borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: 'rgba(34,48,30,0.08)', padding: 24, gap: 8 },
   heroEmojiMuted: { fontSize: 34, color: colors.muted },

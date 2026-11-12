@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   closeText: { color: colors.onDark, fontSize: 16, fontFamily: font.extrabold },
-  h1: { fontFamily: font.black, fontSize: 28, color: colors.onDark, marginTop: 40 },
+  h1: { fontFamily: font.display, fontSize: 28, color: colors.onDark, marginTop: 40 },
   sub: { fontFamily: font.semibold, fontSize: 15, color: colors.onDarkSoft, marginTop: 8, lineHeight: 22 },
   input: {
     marginTop: 26,

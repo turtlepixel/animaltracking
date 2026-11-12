@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   },
   closeText: { color: colors.onDark, fontSize: 16, fontFamily: font.extrabold },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14 },
-  h1: { fontFamily: font.black, fontSize: 28, color: colors.onDark, textAlign: 'center' },
+  h1: { fontFamily: font.display, fontSize: 28, color: colors.onDark, textAlign: 'center' },
   sub: { fontFamily: font.semibold, fontSize: 15, lineHeight: 22, color: colors.onDarkSoft, textAlign: 'center', maxWidth: 300 },
   finder: { width: FINDER, height: FINDER, marginTop: 18 },
   camClip: { ...StyleSheet.absoluteFillObject, margin: 6, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.night2 },

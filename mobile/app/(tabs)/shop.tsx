@@ -128,7 +128,7 @@ function BannerCard({ product, image }: { product: Product; image: string | null
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.night },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 22, paddingBottom: 6 },
-  h1: { fontFamily: font.black, fontSize: 30, color: colors.onDark },
+  h1: { fontFamily: font.display, fontSize: 30, color: colors.onDark },
   pills: { gap: 8, paddingHorizontal: 22, paddingVertical: 10 },
   pill: { paddingHorizontal: 18, paddingVertical: 9, borderRadius: radius.pill, backgroundColor: 'rgba(232,223,200,0.1)' },
   pillOn: { backgroundColor: colors.sand },
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   newTag: { position: 'absolute', top: 14, left: 14, backgroundColor: colors.gold, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
   newTagText: { fontFamily: font.black, fontSize: 11.5, color: colors.ink },
   heroBody: { position: 'absolute', left: 18, right: 18, bottom: 16 },
-  heroTitle: { fontFamily: font.black, fontSize: 24, color: colors.onDark },
+  heroTitle: { fontFamily: font.display, fontSize: 24, color: colors.onDark },
   heroTagline: { fontFamily: font.bold, fontSize: 13, color: colors.onDarkSoft, marginTop: 2 },
   section: { paddingHorizontal: 22, marginTop: 24, gap: 12 },
   h2: { fontFamily: font.black, fontSize: 20, color: colors.onDark },

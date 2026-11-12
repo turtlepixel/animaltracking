@@ -43,6 +43,8 @@ export const font = {
   bold: 'Nunito_700Bold',
   extrabold: 'Nunito_800ExtraBold',
   black: 'Nunito_900Black',
+  // Headline face for screen titles; body text stays Nunito.
+  display: 'Fraunces_900Black',
 } as const;
 
 // The floating tab bar overlays content; tab screens pad their bottom by

@@ -52,7 +52,7 @@ export default function Impact() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.night },
-  h1: { fontFamily: font.black, fontSize: 32, color: colors.gold, paddingHorizontal: 22, marginBottom: 10 },
+  h1: { fontFamily: font.display, fontSize: 32, color: colors.gold, paddingHorizontal: 22, marginBottom: 10 },
   list: { paddingHorizontal: 22, gap: 12, marginTop: 18 },
   listHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   h2: { fontFamily: font.black, fontSize: 20, color: colors.onDark },

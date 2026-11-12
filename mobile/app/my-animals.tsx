@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: 22 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   back: { fontFamily: font.black, fontSize: 34, lineHeight: 36, color: colors.ink },
-  h1: { fontFamily: font.black, fontSize: 30, color: colors.ink },
+  h1: { fontFamily: font.display, fontSize: 30, color: colors.ink },
   count: { fontFamily: font.extrabold, fontSize: 12.5, color: colors.muted, paddingBottom: 6 },
   progressTrack: { height: 7, borderRadius: 999, backgroundColor: '#E7DCC6', marginHorizontal: 22, marginTop: 10 },
   progressFill: { height: '100%', borderRadius: 999, backgroundColor: colors.primary },
