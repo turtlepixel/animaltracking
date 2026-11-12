@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Image, Pressable, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
 import Mapbox, {
   Atmosphere,
   Camera,
@@ -22,6 +21,7 @@ import { unlockedSkins } from '@/impact';
 import { effectiveSkin, MAP_SKINS } from '@/mapSkins';
 import { usePrefs } from '@/prefs';
 import { useImpactProgress } from '@/useImpactProgress';
+import { Icon } from '@/components/Icon';
 import { colors, font } from '@/theme';
 import type { Adoption, Animal, Journey, JourneyPoint, Partner } from '@/types';
 
@@ -283,14 +283,14 @@ export default function JourneyMap() {
 
       <View style={[styles.header, { paddingTop: insets.top + 6 }]} pointerEvents="box-none">
         <Pressable style={styles.hBtn} onPress={() => router.back()} accessibilityLabel="Back">
-          <Text style={styles.hBtnText}>‹</Text>
+          <Icon name="back" size={22} color={colors.onDark} />
         </Pressable>
         <Text style={styles.title} numberOfLines={1}>
           {animal ? `Tracking ${animal.name}` : ''}
         </Text>
         {adoption ? (
           <Pressable style={styles.hBtn} onPress={toggleBell} accessibilityLabel={notify ? 'Turn off alerts' : 'Turn on alerts'}>
-            <Bell on={notify} />
+            <Icon name={notify ? 'bell' : 'bellOff'} size={20} color={colors.onDark} />
           </Pressable>
         ) : (
           <View style={styles.hBtnSpacer} />
@@ -300,7 +300,7 @@ export default function JourneyMap() {
       {n > 0 ? (
         <View style={[styles.controls, { top: insets.top + 64 }]}>
           <Pressable style={styles.ctrl} onPress={togglePlay} accessibilityLabel={playing ? 'Pause replay' : 'Replay journey'}>
-            <Text style={styles.ctrlIcon}>{playing ? '❚❚' : '▶'}</Text>
+            <Icon name={playing ? 'pause' : 'play'} size={18} color={colors.onDark} />
           </Pressable>
           <Pressable style={[styles.ctrl, tilted && styles.ctrlOn]} onPress={toggle3D} accessibilityLabel="Toggle 3D">
             <Text style={[styles.ctrlLabel, tilted && styles.ctrlLabelOn]}>3D</Text>
@@ -323,21 +323,6 @@ export default function JourneyMap() {
         </TrackingSheet>
       ) : null}
     </View>
-  );
-}
-
-function Bell({ on }: { on: boolean }) {
-  return (
-    <Svg width={20} height={22} viewBox="0 0 20 22">
-      <Path
-        d="M10 2a6 6 0 00-6 6v4.5L2 16h16l-2-3.5V8a6 6 0 00-6-6zM7.5 18.5a2.5 2.5 0 005 0"
-        fill={on ? colors.onDark : 'none'}
-        stroke={colors.onDark}
-        strokeWidth={1.8}
-        strokeLinejoin="round"
-      />
-      {on ? null : <Path d="M3 3l14 16" stroke={colors.onDark} strokeWidth={1.8} strokeLinecap="round" />}
-    </Svg>
   );
 }
 

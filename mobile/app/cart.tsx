@@ -10,6 +10,7 @@ import { Confetti } from '@/components/Confetti';
 import { QtyStepper } from '@/components/QtyStepper';
 import { money } from '@/format';
 import { freeShippingStatus } from '@/freeShipping';
+import { Icon } from '@/components/Icon';
 import { colors, font, radius } from '@/theme';
 import type { Product } from '@/types';
 
@@ -86,7 +87,7 @@ export default function Cart() {
           </Text>
         </View>
         <Pressable style={styles.close} onPress={() => router.back()} accessibilityLabel="Close">
-          <Text style={styles.closeText}>✕</Text>
+          <Icon name="close" size={18} color={colors.ink} />
         </Pressable>
       </View>
 

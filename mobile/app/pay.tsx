@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
+import { Icon } from '@/components/Icon';
 import { colors, font } from '@/theme';
 
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -48,7 +49,7 @@ export default function Pay() {
       <View style={styles.header}>
         <Text style={styles.title}>Secure payment</Text>
         <Pressable style={styles.close} onPress={() => router.back()}>
-          <Text style={styles.closeText}>✕</Text>
+          <Icon name="close" size={18} color={colors.ink} />
         </Pressable>
       </View>
 

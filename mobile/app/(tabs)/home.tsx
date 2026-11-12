@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getAllSpecies, getMyAnimals, getMyGlobePoints, getProductForSpecies } from '@/api';
@@ -11,6 +10,7 @@ import { SpeciesCarousel } from '@/components/SpeciesCarousel';
 import { unlockedSkins } from '@/impact';
 import { effectiveSkin, MAP_SKINS } from '@/mapSkins';
 import { usePrefs } from '@/prefs';
+import { Icon } from '@/components/Icon';
 import { colors, font, layout } from '@/theme';
 import type { Adoption, Species } from '@/types';
 import { useImpactProgress } from '@/useImpactProgress';
@@ -116,21 +116,21 @@ export default function Home() {
       {/* Header (overlay): scan · brand · my animals */}
       <View style={[styles.header, { paddingTop: insets.top + 8 }]} pointerEvents="box-none">
         <Pressable style={styles.iconBtn} onPress={() => router.push('/scan')} accessibilityLabel="Scan a code">
-          <ScanIcon />
+          <Icon name="scan" size={20} color={colors.onDark} />
         </Pressable>
         <Text style={styles.title}>Wanderwild</Text>
         <Pressable style={styles.iconBtn} onPress={() => router.push('/my-animals')} accessibilityLabel="My animals">
-          <ListIcon />
+          <Icon name="list" size={20} color={colors.onDark} />
         </Pressable>
       </View>
 
       {/* Right-edge buttons: map settings + share */}
       <View style={[styles.sideBtns, { top: insets.top + 8 + 52 }]}>
         <Pressable style={styles.iconBtn} onPress={() => setSheetOpen(true)} accessibilityLabel="Map settings">
-          <LayersIcon />
+          <Icon name="layers" size={20} color={colors.onDark} />
         </Pressable>
         <Pressable style={styles.iconBtn} onPress={onShare} accessibilityLabel="Share">
-          <ShareIcon />
+          <Icon name="share" size={20} color={colors.onDark} />
         </Pressable>
       </View>
 
@@ -153,46 +153,6 @@ export default function Home() {
 
       <MapSettingsSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} unlocked={unlocked} spin={spin} onSpinChange={setSpin} />
     </View>
-  );
-}
-
-function ScanIcon() {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 20 20">
-      <Path d="M2 7V3.5A1.5 1.5 0 013.5 2H7M13 2h3.5A1.5 1.5 0 0118 3.5V7M18 13v3.5a1.5 1.5 0 01-1.5 1.5H13M7 18H3.5A1.5 1.5 0 012 16.5V13" fill="none" stroke={colors.onDark} strokeWidth={2} strokeLinecap="round" />
-      <Path d="M5.5 10h9" stroke={colors.onDark} strokeWidth={2} strokeLinecap="round" />
-    </Svg>
-  );
-}
-
-function ListIcon() {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 20 20">
-      {[4, 10, 16].map((y) => (
-        <React.Fragment key={y}>
-          <Circle cx={3} cy={y} r={1.6} fill={colors.onDark} />
-          <Path d={`M7.5 ${y}H18`} stroke={colors.onDark} strokeWidth={2} strokeLinecap="round" />
-        </React.Fragment>
-      ))}
-    </Svg>
-  );
-}
-
-function LayersIcon() {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 20 20">
-      <Path d="M10 2l8 4.5-8 4.5-8-4.5z" fill="none" stroke={colors.onDark} strokeWidth={1.8} strokeLinejoin="round" />
-      <Path d="M2 10.5l8 4.5 8-4.5M2 14l8 4.5 8-4.5" fill="none" stroke={colors.onDark} strokeWidth={1.8} strokeLinejoin="round" />
-    </Svg>
-  );
-}
-
-function ShareIcon() {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 20 20">
-      <Path d="M10 2v11M6 5.5L10 2l4 3.5" fill="none" stroke={colors.onDark} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
-      <Rect x={3} y={8} width={14} height={10} rx={2} fill="none" stroke={colors.onDark} strokeWidth={1.8} />
-    </Svg>
   );
 }
 

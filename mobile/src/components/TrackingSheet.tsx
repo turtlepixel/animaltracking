@@ -2,7 +2,7 @@ import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import Svg, { Path } from 'react-native-svg';
+import { Icon } from '@/components/Icon';
 import { colors, font } from '@/theme';
 import type { Animal } from '@/types';
 
@@ -53,10 +53,7 @@ export function TrackingSheet({ animal, rank, tab, onTabChange, onShare, childre
           ) : null}
         </View>
         <Pressable onPress={onShare} hitSlop={10} accessibilityLabel={`Share ${animal.name}`}>
-          <Svg width={24} height={26} viewBox="0 0 24 26">
-            <Path d="M12 2v14M7 6.5L12 2l5 4.5" fill="none" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-            <Path d="M7 10H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2V12a2 2 0 00-2-2h-2" fill="none" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" />
-          </Svg>
+          <Icon name="share" size={24} color={colors.ink} />
         </Pressable>
       </View>
 

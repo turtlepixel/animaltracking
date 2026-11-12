@@ -8,6 +8,7 @@ import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
 import { authErrorMessage, cleanOtp, isOtpReady, isValidEmail, normalizeEmail, warnGuestBeforeSignIn } from '@/email';
 import { useKeyboardPadding } from '@/keyboard';
+import { Icon } from '@/components/Icon';
 import { colors, font } from '@/theme';
 
 const RESEND_SECONDS = 30;
@@ -126,7 +127,7 @@ export default function SignIn() {
       contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: insets.bottom + 30 + kb.pad, paddingHorizontal: 24 }}
     >
       <Pressable onPress={() => router.back()} style={styles.close} accessibilityLabel="Close">
-        <Text style={styles.closeText}>✕</Text>
+        <Icon name="close" size={18} color={colors.ink} />
       </Pressable>
 
       <Text style={styles.h1}>{title}</Text>

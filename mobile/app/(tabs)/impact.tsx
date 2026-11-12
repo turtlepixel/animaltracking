@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BiomeCard } from '@/components/BiomeCard';
 import { ImpactRing } from '@/components/ImpactRing';
 import { usePrefs } from '@/prefs';
+import { Icon } from '@/components/Icon';
 import { colors, font, layout } from '@/theme';
 import { formatDistance } from '@/units';
 import { useImpactProgress } from '@/useImpactProgress';
@@ -39,7 +40,7 @@ export default function Impact() {
         <View style={styles.listHead}>
           <Text style={styles.h2}>Biome progress</Text>
           <Pressable style={styles.help} onPress={explain} accessibilityLabel="How biomes level up">
-            <Text style={styles.helpText}>?</Text>
+            <Icon name="help" size={18} color={colors.onDarkSoft} />
           </Pressable>
         </View>
         {progress.map((p) => (

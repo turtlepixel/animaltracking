@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { extractCode } from '@/api';
+import { Icon } from '@/components/Icon';
 import { colors, font } from '@/theme';
 
 const FINDER = 240;
@@ -31,7 +32,7 @@ export default function Scan() {
   return (
     <View style={[styles.fill, { paddingTop: insets.top + 10, paddingBottom: insets.bottom + 20 }]}>
       <Pressable onPress={() => router.back()} style={styles.close} accessibilityLabel="Close">
-        <Text style={styles.closeText}>✕</Text>
+        <Icon name="close" size={18} color={colors.onDark} />
       </Pressable>
 
       <View style={styles.center}>

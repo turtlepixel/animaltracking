@@ -6,6 +6,7 @@ import { Button } from '@/components/Button';
 import { extractCode } from '@/api';
 import { CLAIM_CODE_INPUT_MAX, formatClaimCode } from '@/claimCode';
 import { useKeyboardPadding } from '@/keyboard';
+import { Icon } from '@/components/Icon';
 import { colors, font, radius } from '@/theme';
 
 export default function Claim() {
@@ -25,7 +26,7 @@ export default function Claim() {
       contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: insets.bottom + 30 + kb.pad, paddingHorizontal: 24 }}
     >
       <Pressable onPress={() => router.back()} style={styles.close} accessibilityLabel="Close">
-        <Text style={styles.closeText}>✕</Text>
+        <Icon name="close" size={18} color={colors.onDark} />
       </Pressable>
 
       <Text style={styles.h1}>Enter your code</Text>

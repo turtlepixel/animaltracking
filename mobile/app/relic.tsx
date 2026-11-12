@@ -7,6 +7,7 @@ import { Button } from '@/components/Button';
 import { BiomeGlyph, relicCount, relicDate } from '@/components/RelicBadge';
 import { relicRuleText } from '@/impact';
 import { usePrefs } from '@/prefs';
+import { Icon } from '@/components/Icon';
 import { biome as biomeColor, colors, font } from '@/theme';
 import { useImpactProgress } from '@/useImpactProgress';
 
@@ -25,7 +26,7 @@ export default function RelicCard() {
   return (
     <View style={[styles.fill, { backgroundColor: biomeColor[biome], paddingTop: insets.top + 8, paddingBottom: insets.bottom + 24 }]}>
       <Pressable style={styles.close} onPress={() => router.back()} accessibilityLabel="Close">
-        <Text style={styles.closeText}>✕</Text>
+        <Icon name="close" size={18} color={colors.onDark} />
       </Pressable>
 
       {p ? (

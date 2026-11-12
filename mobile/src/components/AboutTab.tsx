@@ -11,6 +11,7 @@ import { usePrefs } from '@/prefs';
 import { storyFallback } from '@/story';
 import { computeTrackStats } from '@/trackStats';
 import { formatDistance, formatSpeed } from '@/units';
+import { Icon } from '@/components/Icon';
 import { colors, font, radius } from '@/theme';
 import type { Animal, Journey, Partner, Species } from '@/types';
 
@@ -97,7 +98,7 @@ export function AboutTab({ animal, species, journey, partner, adoptionId }: Prop
         {species ? (
           <Pressable style={styles.guideRow} onPress={() => router.push(`/species/${species.id}`)}>
             <Text style={styles.guideText}>{species.common_name} species guide</Text>
-            <Text style={styles.guideChev}>›</Text>
+            <Icon name="chevron" size={18} color={colors.onDarkSoft} />
           </Pressable>
         ) : null}
       </View>

@@ -6,6 +6,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { getPartners } from '@/api';
 import { BIOMES, biomeLabel, type BiomeId } from '@/biomes';
 import { RelicBadge } from '@/components/RelicBadge';
+import { Icon } from '@/components/Icon';
 import { biome as biomeColor, colors, font, radius } from '@/theme';
 import type { Partner } from '@/types';
 import { useImpactProgress } from '@/useImpactProgress';
@@ -59,7 +60,7 @@ export default function BiomePage() {
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 110 }}>
         <View style={[styles.header, { backgroundColor: tint, paddingTop: insets.top + 8 }]}>
           <Pressable style={styles.back} onPress={() => router.back()} accessibilityLabel="Back">
-            <Text style={styles.backText}>‹</Text>
+            <Icon name="back" size={22} color={colors.onDark} />
           </Pressable>
           <Text style={styles.title}>{label}</Text>
           <Text style={styles.subtitle}>Level {level}</Text>
@@ -113,7 +114,7 @@ export default function BiomePage() {
               <View key={r} style={styles.relicRow}>
                 {row.map((p, i) => (
                   <React.Fragment key={p.rule.id}>
-                    {i > 0 ? <Text style={styles.chev}>›</Text> : null}
+                    {i > 0 ? <Icon name="chevron" size={18} color={colors.faint} /> : null}
                     <RelicBadge progress={p} tint={tint} onPress={() => openRelic(p.rule.id)} />
                   </React.Fragment>
                 ))}

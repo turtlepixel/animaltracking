@@ -14,6 +14,7 @@ import { QtyStepper } from '@/components/QtyStepper';
 import { DEFAULT_FAQ } from '@/content/faq';
 import { money } from '@/format';
 import { normalizeIucn } from '@/iucn';
+import { Icon } from '@/components/Icon';
 import { colors, font, radius } from '@/theme';
 import type { Partner, Product, Species } from '@/types';
 
@@ -88,7 +89,7 @@ export default function ProductDetail() {
     <View style={styles.fill}>
       <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
         <Pressable style={styles.iconBtn} onPress={() => router.back()} accessibilityLabel="Back">
-          <Text style={styles.backText}>‹</Text>
+          <Icon name="back" size={22} color={colors.onDark} />
         </Pressable>
         <Text style={styles.headerTitle} numberOfLines={1}>
           {species?.common_name ?? 'Shop'}

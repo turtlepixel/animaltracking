@@ -7,6 +7,7 @@ import { getStores } from '@/api';
 import { Button } from '@/components/Button';
 import { usePrefs } from '@/prefs';
 import { filterStores, sortByDistance } from '@/stores';
+import { Icon } from '@/components/Icon';
 import { colors, font, radius } from '@/theme';
 import type { Store } from '@/types';
 import { formatDistance } from '@/units';
@@ -63,7 +64,7 @@ export default function StoreLocator() {
     <View style={styles.fill}>
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <Pressable style={styles.back} onPress={() => router.back()} accessibilityLabel="Back">
-          <Text style={styles.backText}>‹</Text>
+          <Icon name="back" size={22} color={colors.onDark} />
         </Pressable>
         <Text style={styles.title}>Find a store</Text>
         {!empty ? (

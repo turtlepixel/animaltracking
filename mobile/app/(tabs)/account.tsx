@@ -2,12 +2,12 @@ import React, { useCallback, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
 import { devResetMe, getMyAnimals, getMyProfile, getMyReferrals, type MyProfile } from '@/api';
 import { useAuth } from '@/auth';
 import { ReferralCard } from '@/components/ReferralCard';
 import { usePrefs } from '@/prefs';
 import { joinedLabel } from '@/profile';
+import { Icon } from '@/components/Icon';
 import { colors, font, layout, radius } from '@/theme';
 import type { Adoption, ReferralStatus } from '@/types';
 import { formatDistance } from '@/units';
@@ -66,26 +66,10 @@ export default function Profile() {
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <View style={styles.headerRow}>
           <Pressable style={styles.iconBtn} onPress={() => router.push('/scan')} accessibilityLabel="Scan a code">
-            <Svg width={20} height={20} viewBox="0 0 20 20">
-              <Path
-                d="M2 7V3.5A1.5 1.5 0 013.5 2H7M13 2h3.5A1.5 1.5 0 0118 3.5V7M18 13v3.5a1.5 1.5 0 01-1.5 1.5H13M7 18H3.5A1.5 1.5 0 012 16.5V13M5.5 10h9"
-                fill="none"
-                stroke={colors.onDark}
-                strokeWidth={2}
-                strokeLinecap="round"
-              />
-            </Svg>
+<Icon name="scan" size={20} color={colors.onDark} />
           </Pressable>
           <Pressable style={styles.iconBtn} onPress={() => router.push('/settings')} accessibilityLabel="Settings">
-            <Svg width={22} height={22} viewBox="0 0 22 22">
-              <Circle cx={11} cy={11} r={3.2} fill="none" stroke={colors.onDark} strokeWidth={2} />
-              <Path
-                d="M11 2v2.5M11 17.5V20M2 11h2.5M17.5 11H20M4.6 4.6l1.8 1.8M15.6 15.6l1.8 1.8M4.6 17.4l1.8-1.8M15.6 6.4l1.8-1.8"
-                stroke={colors.onDark}
-                strokeWidth={2}
-                strokeLinecap="round"
-              />
-            </Svg>
+            <Icon name="settings" size={22} color={colors.onDark} />
           </Pressable>
         </View>
         <Text style={styles.name} numberOfLines={1}>
@@ -111,7 +95,7 @@ export default function Profile() {
               <Text style={styles.saveTitle}>Save your collection</Text>
               <Text style={styles.saveSub}>Add your email to keep your animals if you change phones.</Text>
             </View>
-            <Text style={styles.saveChev}>›</Text>
+            <Icon name="chevron" size={18} color={colors.onDark} />
           </Pressable>
         ) : null}
 
@@ -122,7 +106,7 @@ export default function Profile() {
             <Text style={styles.storeTitle}>Find a store near you</Text>
             <Text style={styles.storeSub}>See Wanderwild keepsakes in person.</Text>
           </View>
-          <Text style={styles.chev}>›</Text>
+          <Icon name="chevron" size={18} color={colors.faint} />
         </Pressable>
 
         <View style={styles.menu}>
@@ -163,7 +147,7 @@ function MenuItem({ label, sub, last, onPress }: { label: string; sub?: string; 
         <Text style={styles.menuText}>{label}</Text>
         {sub ? <Text style={styles.menuSub}>{sub}</Text> : null}
       </View>
-      <Text style={styles.chev}>›</Text>
+      <Icon name="chevron" size={18} color={colors.faint} />
     </Pressable>
   );
 }

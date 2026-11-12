@@ -9,6 +9,7 @@ import { useCart } from '@/cart';
 import { reconcileCart } from '@/cartState';
 import { money } from '@/format';
 import { useKeyboardPadding } from '@/keyboard';
+import { Icon } from '@/components/Icon';
 import { colors, font, radius } from '@/theme';
 import type { Product } from '@/types';
 
@@ -157,7 +158,7 @@ export default function Checkout() {
       >
         <View style={styles.headerRow}>
           <Pressable onPress={() => router.back()} style={styles.back} accessibilityLabel="Back">
-            <Text style={styles.backText}>‹</Text>
+            <Icon name="back" size={22} color={colors.ink} />
           </Pressable>
           <Text style={styles.h1}>{isReward ? 'Claim your reward' : 'Checkout'}</Text>
           <View style={{ width: 40 }} />

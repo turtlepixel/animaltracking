@@ -6,6 +6,7 @@ import { redeemInvite } from '@/api';
 import { Button } from '@/components/Button';
 import { useKeyboardPadding } from '@/keyboard';
 import { parseInviteCode } from '@/referral';
+import { Icon } from '@/components/Icon';
 import { colors, font, radius } from '@/theme';
 
 /** Enter (or confirm a deep-linked) friend's invite code. */
@@ -46,7 +47,7 @@ export function InviteForm({ initialCode = '' }: { initialCode?: string }) {
       contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: insets.bottom + 30 + kb.pad, paddingHorizontal: 24 }}
     >
       <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/home'))} style={styles.close} accessibilityLabel="Close">
-        <Text style={styles.closeText}>✕</Text>
+        <Icon name="close" size={18} color={colors.onDark} />
       </Pressable>
 
       {joined ? (

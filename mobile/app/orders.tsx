@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { getMyOrders } from '@/api';
 import { money, shortDate } from '@/format';
+import { Icon } from '@/components/Icon';
 import { colors, font, radius } from '@/theme';
 import type { Order, OrderStatus } from '@/types';
 
@@ -57,7 +58,7 @@ export default function Orders() {
     <View style={[styles.fill, { paddingTop: insets.top + 8 }]}>
       <View style={styles.headerRow}>
         <Pressable onPress={() => router.back()} style={styles.back}>
-          <Text style={styles.backText}>‹</Text>
+          <Icon name="back" size={22} color={colors.ink} />
         </Pressable>
         <Text style={styles.h1}>My orders</Text>
         <View style={{ width: 40 }} />

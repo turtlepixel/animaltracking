@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import { Icon } from '@/components/Icon';
 import { colors, font } from '@/theme';
 
 /**
@@ -30,16 +30,14 @@ export function QtyStepper({
         hitSlop={6}
       >
         {atMin && allowRemove ? (
-          <Svg width={16} height={18} viewBox="0 0 16 18">
-            <Path d="M1.5 4h13M6 4V2h4v2M3 4l1 12h8l1-12" fill="none" stroke={colors.terracotta} strokeWidth={1.8} strokeLinejoin="round" strokeLinecap="round" />
-          </Svg>
+          <Icon name="trash" size={17} color={colors.terracotta} />
         ) : (
-          <Text style={[styles.sign, minusDisabled && styles.disabled]}>−</Text>
+          <Icon name="minus" size={17} color={minusDisabled ? colors.faint : colors.ink} />
         )}
       </Pressable>
       <Text style={styles.count}>{value}</Text>
       <Pressable style={styles.btn} disabled={value >= max} onPress={() => onChange(value + 1)} accessibilityLabel="Increase quantity" hitSlop={6}>
-        <Text style={[styles.sign, value >= max && styles.disabled]}>+</Text>
+        <Icon name="plus" size={17} color={value >= max ? colors.faint : colors.ink} />
       </Pressable>
     </View>
   );

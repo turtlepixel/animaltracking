@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getSpecies } from '@/api';
+import { Icon } from '@/components/Icon';
 import { colors, font, radius } from '@/theme';
 import type { Species } from '@/types';
 
@@ -23,7 +24,7 @@ export default function SpeciesGuide() {
     <View style={[styles.fill, { paddingTop: insets.top + 6 }]}>
       <View style={styles.header}>
         <Pressable style={styles.back} onPress={() => router.back()}>
-          <Text style={styles.backText}>‹</Text>
+          <Icon name="back" size={22} color={colors.ink} />
         </Pressable>
         <Text style={styles.eyebrow}>SPECIES GUIDE</Text>
       </View>

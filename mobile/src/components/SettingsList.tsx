@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
+import { Icon } from '@/components/Icon';
 import { colors, font, radius } from '@/theme';
 
 /** Dark settings header with a back button and a wave edge into the cream page. */
@@ -11,7 +12,7 @@ export function SettingsHeader({ title }: { title: string }) {
   return (
     <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
       <Pressable style={styles.back} onPress={() => router.back()} accessibilityLabel="Back">
-        <Text style={styles.backText}>‹</Text>
+        <Icon name="back" size={22} color={colors.onDark} />
       </Pressable>
       <Text style={styles.title}>{title}</Text>
       <Svg style={styles.wave} width="100%" height={22} viewBox="0 0 400 22" preserveAspectRatio="none">
@@ -50,7 +51,7 @@ export function SettingsRow({
         <Text style={styles.label}>{label}</Text>
         {detail ? <Text style={styles.detail}>{detail}</Text> : null}
       </View>
-      {right ?? (onPress ? <Text style={styles.chev}>›</Text> : null)}
+      {right ?? (onPress ? <Icon name="chevron" size={18} color={colors.faint} /> : null)}
     </Pressable>
   );
 }

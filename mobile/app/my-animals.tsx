@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { RarityBadge } from '@/components/RarityBadge';
 import { getMyAnimals } from '@/api';
+import { Icon } from '@/components/Icon';
 import { colors, font, radius } from '@/theme';
 import type { Adoption, SpeciesCategory } from '@/types';
 
@@ -40,7 +41,7 @@ export default function MyAnimals() {
     return (
       <View style={[styles.fill, styles.empty, { paddingTop: insets.top }]}>
         <Pressable style={[styles.emptyBack, { top: insets.top + 8 }]} onPress={() => router.back()} hitSlop={12} accessibilityLabel="Back">
-          <Text style={styles.back}>‹</Text>
+          <Icon name="back" size={22} color={colors.ink} />
         </Pressable>
         <View style={styles.emptyCard}>
           <Text style={styles.qMark}>?</Text>
@@ -61,7 +62,7 @@ export default function MyAnimals() {
       <View style={styles.header}>
         <View style={styles.titleRow}>
           <Pressable onPress={() => router.back()} hitSlop={12} accessibilityLabel="Back">
-            <Text style={styles.back}>‹</Text>
+            <Icon name="back" size={22} color={colors.ink} />
           </Pressable>
           <Text style={styles.h1}>My animals</Text>
         </View>
