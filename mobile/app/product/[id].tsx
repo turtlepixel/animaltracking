@@ -15,6 +15,8 @@ import { DEFAULT_FAQ } from '@/content/faq';
 import { money } from '@/format';
 import { normalizeIucn } from '@/iucn';
 import { Icon } from '@/components/Icon';
+import { FadeImage } from '@/components/FadeImage';
+import { DetailSkeleton } from '@/components/Skeleton';
 import { colors, font, radius } from '@/theme';
 import type { Partner, Product, Species } from '@/types';
 
@@ -70,7 +72,7 @@ export default function ProductDetail() {
     return [...new Set([swatchImage, ...(product?.images ?? [])].filter((x): x is string => !!x))];
   }, [product, variant]);
 
-  if (!product) return <View style={styles.fill} />;
+  if (!product) return <DetailSkeleton />;
 
   const isDigital = product.type === 'digital';
   const hasVariants = product.variants.length > 0;
@@ -107,7 +109,7 @@ export default function ProductDetail() {
           >
             {(images.length ? images : [null]).map((uri, i) => (
               <View key={uri ?? i} style={[styles.slide, { width }]}>
-                {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
+                {uri ? <FadeImage source={{ uri }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
               </View>
             ))}
           </ScrollView>
@@ -176,7 +178,7 @@ export default function ProductDetail() {
           {partner || product.conservation_cents > 0 || species ? (
             <View style={styles.helping}>
               <Text style={styles.h2}>How you're helping</Text>
-              {partner?.logo_url ? <Image source={{ uri: partner.logo_url }} style={styles.logo} resizeMode="contain" /> : null}
+              {partner?.logo_url ? <FadeImage source={{ uri: partner.logo_url }} style={styles.logo} resizeMode="contain" /> : null}
               {partner ? <Text style={styles.partnerName}>{partner.name}</Text> : null}
               {product.conservation_cents > 0 ? (
                 <Text style={styles.helpText}>

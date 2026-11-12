@@ -3,6 +3,7 @@ import { Image, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
 import { inviteMessage, referralSlots } from '@/referral';
+import { FadeImage } from '@/components/FadeImage';
 import { colors, font, radius } from '@/theme';
 import type { ReferralStatus } from '@/types';
 
@@ -27,7 +28,7 @@ export function ReferralCard({ status }: { status: ReferralStatus }) {
           </Text>
         </View>
         <View style={styles.thumb}>
-          {status.reward_product?.image ? <Image source={{ uri: status.reward_product.image }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
+          {status.reward_product?.image ? <FadeImage source={{ uri: status.reward_product.image }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
         </View>
       </View>
 

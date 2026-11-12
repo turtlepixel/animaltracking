@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { Icon } from '@/components/Icon';
+import { FadeImage } from '@/components/FadeImage';
 import { colors, font } from '@/theme';
 import type { Animal } from '@/types';
 
@@ -36,7 +37,7 @@ export function TrackingSheet({ animal, rank, tab, onTabChange, onShare, childre
       <View style={styles.header}>
         <View style={styles.ring}>
           {animal.hero_image ? (
-            <Image source={{ uri: animal.hero_image }} style={styles.avatar} resizeMode="cover" />
+            <FadeImage source={{ uri: animal.hero_image }} style={styles.avatar} resizeMode="cover" />
           ) : (
             <View style={[styles.avatar, styles.avatarEmpty]} />
           )}

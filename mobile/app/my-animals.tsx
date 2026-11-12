@@ -6,6 +6,7 @@ import { Button } from '@/components/Button';
 import { RarityBadge } from '@/components/RarityBadge';
 import { getMyAnimals } from '@/api';
 import { Icon } from '@/components/Icon';
+import { FadeImage } from '@/components/FadeImage';
 import { colors, font, radius } from '@/theme';
 import type { Adoption, SpeciesCategory } from '@/types';
 
@@ -94,7 +95,7 @@ export default function MyAnimals() {
           <Pressable key={ad.id} style={styles.gridCard} onPress={() => router.push(`/journey/${ad.animal_id}`)}>
             <View style={styles.gridPhoto}>
               {ad.animal?.hero_image ? (
-                <Image source={{ uri: ad.animal.hero_image }} resizeMode="cover" style={StyleSheet.absoluteFillObject} />
+                <FadeImage source={{ uri: ad.animal.hero_image }} resizeMode="cover" style={StyleSheet.absoluteFillObject} />
               ) : null}
               {rarity && rarity !== 'common' ? (
                 <RarityBadge rarity={rarity} compact style={styles.gridBadge} />

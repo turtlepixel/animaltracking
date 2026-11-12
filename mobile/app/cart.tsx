@@ -11,6 +11,7 @@ import { QtyStepper } from '@/components/QtyStepper';
 import { money } from '@/format';
 import { freeShippingStatus } from '@/freeShipping';
 import { Icon } from '@/components/Icon';
+import { FadeImage } from '@/components/FadeImage';
 import { colors, font, radius } from '@/theme';
 import type { Product } from '@/types';
 
@@ -116,7 +117,7 @@ export default function Cart() {
               const image = p?.swatches?.find((s) => s.name === l.variant)?.image ?? p?.images?.[0];
               return (
                 <View key={`${l.product_id}-${l.variant ?? ''}`} style={styles.line}>
-                  <View style={styles.thumb}>{image ? <Image source={{ uri: image }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}</View>
+                  <View style={styles.thumb}>{image ? <FadeImage source={{ uri: image }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}</View>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={styles.lineTitle} numberOfLines={2}>
                       {p?.title ?? 'Item'}
@@ -137,7 +138,7 @@ export default function Cart() {
                   {suggestions.map((p) => (
                     <View key={p.id} style={styles.suggest}>
                       <View style={styles.suggestImg}>
-                        {p.images?.[0] ? <Image source={{ uri: p.images[0] }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
+                        {p.images?.[0] ? <FadeImage source={{ uri: p.images[0] }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
                       </View>
                       <Text style={styles.suggestTitle} numberOfLines={2}>
                         {p.title}

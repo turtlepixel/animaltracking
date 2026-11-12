@@ -7,6 +7,7 @@ import { getPartners } from '@/api';
 import { BIOMES, biomeLabel, type BiomeId } from '@/biomes';
 import { RelicBadge } from '@/components/RelicBadge';
 import { Icon } from '@/components/Icon';
+import { FadeImage } from '@/components/FadeImage';
 import { biome as biomeColor, colors, font, radius } from '@/theme';
 import type { Partner } from '@/types';
 import { useImpactProgress } from '@/useImpactProgress';
@@ -98,7 +99,7 @@ export default function BiomePage() {
                 return (
                   <Pressable key={s.id} style={styles.animal} onPress={() => openRelic(`${biome}-caretaker-${s.id}`)}>
                     <View style={[styles.animalCircle, { borderColor: n > 0 ? tint : colors.faint }, n === 0 && { opacity: 0.55 }]}>
-                      {s.hero_image ? <Image source={{ uri: s.hero_image }} style={styles.animalPhoto} resizeMode="cover" /> : null}
+                      {s.hero_image ? <FadeImage source={{ uri: s.hero_image }} style={styles.animalPhoto} resizeMode="cover" /> : null}
                     </View>
                     <Text style={styles.animalName} numberOfLines={1}>
                       {s.common_name}
@@ -128,7 +129,7 @@ export default function BiomePage() {
                   {biomePartners.map((p) => (
                     <View key={p.id} style={styles.partner}>
                       {p.logo_url ? (
-                        <Image source={{ uri: p.logo_url }} style={styles.partnerLogo} resizeMode="contain" />
+                        <FadeImage source={{ uri: p.logo_url }} style={styles.partnerLogo} resizeMode="contain" />
                       ) : (
                         <Text style={styles.partnerName}>{p.name}</Text>
                       )}

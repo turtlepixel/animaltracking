@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { buildUpdates, type UpdateItem } from '@/updates';
+import { FadeImage } from '@/components/FadeImage';
 import { colors, font, radius } from '@/theme';
 import type { JourneyMilestone } from '@/types';
 
@@ -61,7 +62,7 @@ function Entry({ item }: { item: UpdateItem }) {
         {item.body ? <Text style={styles.body}>{item.body}</Text> : null}
         {item.imageUrl && !imageFailed ? (
           <View style={styles.photoCard}>
-            <Image source={{ uri: item.imageUrl }} style={styles.photo} resizeMode="cover" onError={() => setImageFailed(true)} />
+            <FadeImage source={{ uri: item.imageUrl }} style={styles.photo} resizeMode="cover" onError={() => setImageFailed(true)} />
             {item.credit ? <Text style={styles.credit}>{item.credit}</Text> : null}
           </View>
         ) : null}

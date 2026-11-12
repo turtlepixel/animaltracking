@@ -8,6 +8,7 @@ import { BiomeGlyph, relicCount, relicDate } from '@/components/RelicBadge';
 import { relicRuleText } from '@/impact';
 import { usePrefs } from '@/prefs';
 import { Icon } from '@/components/Icon';
+import { FadeImage } from '@/components/FadeImage';
 import { biome as biomeColor, colors, font } from '@/theme';
 import { useImpactProgress } from '@/useImpactProgress';
 
@@ -32,7 +33,7 @@ export default function RelicCard() {
       {p ? (
         <View style={styles.body}>
           <View style={[styles.art, !p.earned && { opacity: 0.6 }]}>
-            {photo ? <Image source={{ uri: photo }} style={styles.photo} resizeMode="cover" /> : <BiomeGlyph biome={biome} size={110} color={colors.onDark} />}
+            {photo ? <FadeImage source={{ uri: photo }} style={styles.photo} resizeMode="cover" /> : <BiomeGlyph biome={biome} size={110} color={colors.onDark} />}
           </View>
           <Text style={styles.title}>{p.rule.title}</Text>
           <Text style={styles.rule}>{relicRuleText(p.rule, units)}</Text>

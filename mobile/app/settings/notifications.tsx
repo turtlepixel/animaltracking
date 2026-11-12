@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getMyAnimals, getMyProfile, setAnimalNotify, setMarketingConsent } from '@/api';
 import { SettingsHeader, SettingsRow, SettingsSection } from '@/components/SettingsList';
 import { Toggle } from '@/components/Toggle';
+import { FadeImage } from '@/components/FadeImage';
 import { colors, font } from '@/theme';
 import type { Adoption } from '@/types';
 
@@ -62,7 +63,7 @@ export default function NotificationSettings() {
           {adoptions.length === 0 ? <SettingsRow label="No animals yet" detail="Scan a keepsake to start following one." last /> : null}
           {adoptions.map((ad, i) => (
             <View key={ad.id} style={[styles.animalRow, i < adoptions.length - 1 && styles.divider]}>
-              {ad.animal?.hero_image ? <Image source={{ uri: ad.animal.hero_image }} style={styles.photo} /> : <View style={styles.photo} />}
+              {ad.animal?.hero_image ? <FadeImage source={{ uri: ad.animal.hero_image }} style={styles.photo} /> : <View style={styles.photo} />}
               <View style={{ flex: 1 }}>
                 <Text style={styles.name}>{ad.animal?.name ?? 'Unknown'}</Text>
                 <Text style={styles.species}>{ad.animal?.species?.common_name ?? ''}</Text>

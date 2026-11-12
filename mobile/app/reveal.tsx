@@ -5,6 +5,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { claimAnimal, devSimulateScan } from '@/api';
 import { FullScreenError } from '@/components/FullScreenError';
 import { RarityBadge } from '@/components/RarityBadge';
+import { FadeImage } from '@/components/FadeImage';
 import { colors, font } from '@/theme';
 import type { RevealResult } from '@/types';
 
@@ -89,7 +90,7 @@ export default function Reveal() {
             </Animated.View>
             <Animated.View style={[styles.face, styles.front, frontStyle]}>
               <View style={styles.photoWrap}>
-                {result?.animal.hero_image ? <Image source={{ uri: result.animal.hero_image }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
+                {result?.animal.hero_image ? <FadeImage source={{ uri: result.animal.hero_image }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
                 <Svg style={styles.wave} width="100%" height={18} viewBox="0 0 180 18" preserveAspectRatio="none">
                   <Path d="M0 8 C 30 0, 60 0, 90 8 S 150 18, 180 6 L 180 18 L 0 18 Z" fill={colors.card} />
                 </Svg>

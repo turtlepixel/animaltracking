@@ -12,6 +12,7 @@ import { storyFallback } from '@/story';
 import { computeTrackStats } from '@/trackStats';
 import { formatDistance, formatSpeed } from '@/units';
 import { Icon } from '@/components/Icon';
+import { FadeImage } from '@/components/FadeImage';
 import { colors, font, radius } from '@/theme';
 import type { Animal, Journey, Partner, Species } from '@/types';
 
@@ -64,7 +65,7 @@ export function AboutTab({ animal, species, journey, partner, adoptionId }: Prop
     <View>
       {/* 1. Hero */}
       <View style={styles.hero}>
-        {animal.hero_image ? <Image source={{ uri: animal.hero_image }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
+        {animal.hero_image ? <FadeImage source={{ uri: animal.hero_image }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
         <Svg style={styles.wave} width="100%" height={28} viewBox="0 0 400 28" preserveAspectRatio="none">
           <Path d="M0 14 C 60 0, 120 0, 200 12 S 330 28, 400 10 L 400 28 L 0 28 Z" fill={colors.card} />
         </Svg>
@@ -121,7 +122,7 @@ export function AboutTab({ animal, species, journey, partner, adoptionId }: Prop
         <View style={[styles.section, styles.divided, { alignItems: 'center' }]}>
           <Text style={styles.h2}>How you're helping</Text>
           <Text style={styles.muted}>Part of every keepsake supports:</Text>
-          {partner.logo_url ? <Image source={{ uri: partner.logo_url }} style={styles.logo} resizeMode="contain" /> : null}
+          {partner.logo_url ? <FadeImage source={{ uri: partner.logo_url }} style={styles.logo} resizeMode="contain" /> : null}
           <Text style={styles.partnerName}>{partner.name}</Text>
           {partner.description ? <Text style={[styles.body, { textAlign: 'center' }]}>{partner.description}</Text> : null}
           {partner.url ? (

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { FadeImage } from '@/components/FadeImage';
 import { colors } from '@/theme';
 import type { Species } from '@/types';
 
@@ -47,7 +48,7 @@ export function SpeciesCarousel({ species, owned, selectedId, onSelect }: Props)
         return (
           <Pressable style={styles.item} onPress={() => onSelect(item.id)} accessibilityLabel={item.common_name} accessibilityState={{ selected: on }}>
             <View style={[styles.circle, on && styles.circleOn, mine && styles.owned, !mine && !on && styles.unowned]}>
-              {item.hero_image ? <Image source={{ uri: item.hero_image }} style={styles.photo} resizeMode="cover" /> : null}
+              {item.hero_image ? <FadeImage source={{ uri: item.hero_image }} style={styles.photo} resizeMode="cover" /> : null}
             </View>
           </Pressable>
         );

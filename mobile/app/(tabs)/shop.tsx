@@ -5,6 +5,8 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getAllSpecies, getProducts } from '@/api';
 import { CartButton } from '@/components/CartButton';
+import { FadeImage } from '@/components/FadeImage';
+import { Skeleton } from '@/components/Skeleton';
 import { colors, font, layout, radius } from '@/theme';
 import type { Product, Species } from '@/types';
 
@@ -30,11 +32,13 @@ export default function Shop() {
   const [products, setProducts] = useState<Product[]>([]);
   const [species, setSpecies] = useState<Species[]>([]);
   const [type, setType] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     getProducts()
       .then((all) => setProducts(all.filter((p) => p.type !== 'digital')))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoaded(true));
     getAllSpecies().then(setSpecies).catch(() => {});
   }, []);
 
@@ -67,9 +71,18 @@ export default function Shop() {
           })}
         </ScrollView>
 
+        {!loaded ? (
+          <View style={styles.loading}>
+            <Skeleton dark height={190} round={radius.xl} />
+            <Skeleton dark height={22} width="40%" style={{ marginTop: 18 }} />
+            <Skeleton dark height={120} round={radius.lg} />
+            <Skeleton dark height={120} round={radius.lg} />
+          </View>
+        ) : null}
+
         {newest ? (
           <Pressable style={styles.hero} onPress={() => router.push(`/product/${newest.id}`)}>
-            {heroImage(newest) ? <Image source={{ uri: heroImage(newest)! }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
+            {heroImage(newest) ? <FadeImage source={{ uri: heroImage(newest)! }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
             <LinearGradient colors={['rgba(11,23,16,0)', 'rgba(11,23,16,0.85)']} style={StyleSheet.absoluteFill} />
             <View style={styles.newTag}>
               <Text style={styles.newTagText}>New</Text>
@@ -105,7 +118,7 @@ function BannerCard({ product, image }: { product: Product; image: string | null
   const colours = product.swatches?.length || product.variants?.length || 0;
   return (
     <Pressable style={styles.card} onPress={() => router.push(`/product/${product.id}`)}>
-      {image ? <Image source={{ uri: image }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
+      {image ? <FadeImage source={{ uri: image }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
       <LinearGradient colors={['rgba(11,23,16,0.85)', 'rgba(11,23,16,0.15)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
       <View style={styles.cardBody}>
         <Text style={styles.cardTitle} numberOfLines={2}>
@@ -114,7 +127,7 @@ function BannerCard({ product, image }: { product: Product; image: string | null
         {colours > 0 ? <Text style={styles.cardSub}>{colours} colour{colours === 1 ? '' : 's'}</Text> : null}
       </View>
       {product.images?.[0] && product.images[0] !== image ? (
-        <Image source={{ uri: product.images[0] }} style={styles.cardProduct} resizeMode="contain" />
+        <FadeImage source={{ uri: product.images[0] }} style={styles.cardProduct} resizeMode="contain" />
       ) : null}
       {product.collection === 'off_season' ? (
         <View style={styles.ribbon}>
@@ -150,5 +163,6 @@ const styles = StyleSheet.create({
   cardProduct: { width: 110, height: 110, alignSelf: 'center', marginRight: 6 },
   ribbon: { position: 'absolute', top: 12, right: -30, width: 120, transform: [{ rotate: '35deg' }], backgroundColor: colors.terracotta, paddingVertical: 3 },
   ribbonText: { fontFamily: font.black, fontSize: 10.5, color: colors.onDark, textAlign: 'center' },
+  loading: { paddingHorizontal: 22, marginTop: 6, gap: 12 },
   empty: { fontFamily: font.bold, color: colors.onDarkFaint, textAlign: 'center', paddingVertical: 24 },
 });

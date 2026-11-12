@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getSpecies } from '@/api';
 import { Icon } from '@/components/Icon';
+import { DetailSkeleton } from '@/components/Skeleton';
 import { colors, font, radius } from '@/theme';
 import type { Species } from '@/types';
 
@@ -18,7 +19,7 @@ export default function SpeciesGuide() {
     getSpecies(String(id)).then(setSp).catch(() => {});
   }, [id]);
 
-  if (!sp) return <View style={styles.fill} />;
+  if (!sp) return <DetailSkeleton />;
 
   return (
     <View style={[styles.fill, { paddingTop: insets.top + 6 }]}>
