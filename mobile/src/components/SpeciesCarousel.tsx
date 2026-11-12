@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: colors.night3,
     borderWidth: 2,
-    borderColor: 'rgba(247,242,231,0.35)',
+    borderColor: 'rgba(255,246,234,0.35)',
   },
   circleOn: { width: 64, height: 64, borderRadius: 32 },
   owned: { borderWidth: 3, borderColor: colors.gold },

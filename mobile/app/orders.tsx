@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: 'rgba(34,48,30,0.08)',
+    borderColor: 'rgba(27,42,65,0.08)',
     padding: 16,
     gap: 10,
   },

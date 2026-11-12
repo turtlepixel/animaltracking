@@ -44,7 +44,7 @@ export function QtyStepper({
 }
 
 const styles = StyleSheet.create({
-  wrap: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(34,48,30,0.12)', paddingHorizontal: 4, paddingVertical: 3 },
+  wrap: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(27,42,65,0.12)', paddingHorizontal: 4, paddingVertical: 3 },
   btn: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   sign: { fontFamily: font.black, fontSize: 19, color: colors.ink, marginTop: -2 },
   disabled: { color: colors.faint },

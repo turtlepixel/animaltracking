@@ -14,7 +14,7 @@ const TAB_LABELS: Record<string, string> = {
 };
 
 // Tabs that sit on a dark scene get the night bar; Profile is a light screen.
-const DARK_TABS = ['home', 'shop', 'impact'];
+const DARK_TABS: string[] = []; // one light bar with a coral active tab on every screen
 
 function Icon({ name, color }: { name: string; color: string }) {
   switch (name) {
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 6 },
     elevation: 10,
   },
-  barLight: { borderWidth: 1, borderColor: 'rgba(34,48,30,0.08)' },
+  barLight: { borderWidth: 1, borderColor: 'rgba(27,42,65,0.08)' },
   item: { alignItems: 'center', gap: 3, flex: 1 },
   label: { fontSize: 10.5, fontFamily: font.extrabold },
 });

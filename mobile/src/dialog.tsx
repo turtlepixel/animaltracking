@@ -85,7 +85,7 @@ export function DialogHost() {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(11,23,16,0.6)', alignItems: 'center', justifyContent: 'center', padding: 28 },
+  backdrop: { flex: 1, backgroundColor: 'rgba(10,25,41,0.6)', alignItems: 'center', justifyContent: 'center', padding: 28 },
   card: { alignSelf: 'stretch', backgroundColor: colors.card, borderRadius: radius.xl, padding: 24 },
   title: { fontFamily: font.display, fontSize: 22, lineHeight: 27, color: colors.ink, textAlign: 'center' },
   body: { fontFamily: font.semibold, fontSize: 14.5, lineHeight: 22, color: colors.inkSoft, textAlign: 'center', marginTop: 10 },

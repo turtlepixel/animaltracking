@@ -30,8 +30,8 @@ export function Accordion({ title, items }: { title: string; items: { q: string;
 const styles = StyleSheet.create({
   wrap: { gap: 10 },
   title: { fontFamily: font.black, fontSize: 18, color: colors.ink },
-  card: { borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: 'rgba(34,48,30,0.08)', overflow: 'hidden' },
-  divider: { borderBottomWidth: 1, borderBottomColor: 'rgba(34,48,30,0.08)' },
+  card: { borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: 'rgba(27,42,65,0.08)', overflow: 'hidden' },
+  divider: { borderBottomWidth: 1, borderBottomColor: 'rgba(27,42,65,0.08)' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 },
   q: { flex: 1, fontFamily: font.extrabold, fontSize: 14.5, color: colors.ink },
   sign: { fontFamily: font.black, fontSize: 20, color: colors.primary },

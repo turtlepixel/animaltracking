@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: font.black,
     fontSize: 20,
-    color: '#F7F2E7',
+    color: colors.onDark,
     textShadowColor: 'rgba(0,0,0,0.6)',
     textShadowRadius: 6,
   },
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(14,24,16,0.55)',
+    backgroundColor: 'rgba(10,25,41,0.55)',
     alignItems: 'center',
     justifyContent: 'center',
   },

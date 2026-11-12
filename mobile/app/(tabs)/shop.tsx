@@ -83,7 +83,7 @@ export default function Shop() {
         {newest ? (
           <Pressable style={styles.hero} onPress={() => router.push(`/product/${newest.id}`)}>
             {heroImage(newest) ? <FadeImage source={{ uri: heroImage(newest)! }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
-            <LinearGradient colors={['rgba(11,23,16,0)', 'rgba(11,23,16,0.85)']} style={StyleSheet.absoluteFill} />
+            <LinearGradient colors={['rgba(10,25,41,0)', 'rgba(10,25,41,0.85)']} style={StyleSheet.absoluteFill} />
             <View style={styles.newTag}>
               <Text style={styles.newTagText}>New</Text>
             </View>
@@ -119,7 +119,7 @@ function BannerCard({ product, image }: { product: Product; image: string | null
   return (
     <Pressable style={styles.card} onPress={() => router.push(`/product/${product.id}`)}>
       {image ? <FadeImage source={{ uri: image }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
-      <LinearGradient colors={['rgba(11,23,16,0.85)', 'rgba(11,23,16,0.15)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['rgba(10,25,41,0.85)', 'rgba(10,25,41,0.15)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
       <View style={styles.cardBody}>
         <Text style={styles.cardTitle} numberOfLines={2}>
           {product.title}
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 22, paddingBottom: 6 },
   h1: { fontFamily: font.display, fontSize: 30, color: colors.onDark },
   pills: { gap: 8, paddingHorizontal: 22, paddingVertical: 10 },
-  pill: { paddingHorizontal: 18, paddingVertical: 9, borderRadius: radius.pill, backgroundColor: 'rgba(232,223,200,0.1)' },
+  pill: { paddingHorizontal: 18, paddingVertical: 9, borderRadius: radius.pill, backgroundColor: 'rgba(255,233,210,0.1)' },
   pillOn: { backgroundColor: colors.sand },
   pillText: { fontFamily: font.black, fontSize: 13.5, color: colors.onDarkSoft },
   pillTextOn: { color: colors.night2 },

@@ -255,6 +255,6 @@ const styles = StyleSheet.create({
   },
   bubbleOn: { borderColor: colors.gold },
   photo: { width: '100%', height: '100%' },
-  namePill: { marginTop: 3, backgroundColor: 'rgba(14,24,16,0.8)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, maxWidth: 110 },
+  namePill: { marginTop: 3, backgroundColor: 'rgba(10,25,41,0.8)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, maxWidth: 110 },
   name: { fontFamily: font.extrabold, fontSize: 11, color: colors.onDark },
 });

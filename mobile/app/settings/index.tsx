@@ -82,7 +82,7 @@ export default function Settings() {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
   body: { paddingHorizontal: 22 },
-  seg: { flexDirection: 'row', backgroundColor: 'rgba(34,48,30,0.08)', borderRadius: radius.pill, padding: 3 },
+  seg: { flexDirection: 'row', backgroundColor: 'rgba(27,42,65,0.08)', borderRadius: radius.pill, padding: 3 },
   segItem: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill },
   segOn: { backgroundColor: colors.primary },
   segText: { fontFamily: font.extrabold, fontSize: 12, color: colors.inkSoft },

@@ -86,7 +86,7 @@ export function InviteForm({ initialCode = '' }: { initialCode?: string }) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.night },
-  close: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(247,242,231,0.14)', alignItems: 'center', justifyContent: 'center' },
+  close: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,246,234,0.14)', alignItems: 'center', justifyContent: 'center' },
   closeText: { color: colors.onDark, fontSize: 16, fontFamily: font.extrabold },
   h1: { fontFamily: font.display, fontSize: 28, color: colors.onDark, marginTop: 40 },
   sub: { fontFamily: font.semibold, fontSize: 15, color: colors.onDarkSoft, marginTop: 8, lineHeight: 22 },

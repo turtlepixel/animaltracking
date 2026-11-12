@@ -361,7 +361,7 @@ function lineFeature(coords: [number, number][]) {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.ocean },
 
-  pill: { backgroundColor: 'rgba(14,24,16,0.85)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  pill: { backgroundColor: 'rgba(10,25,41,0.85)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   pillText: { fontFamily: font.extrabold, fontSize: 11.5, color: colors.onDark },
   datePill: { marginTop: 4 },
   avatarWrap: { alignItems: 'center' },
@@ -384,16 +384,16 @@ const styles = StyleSheet.create({
   bubble: {
     minWidth: 168,
     maxWidth: 240,
-    backgroundColor: 'rgba(14,24,16,0.94)',
+    backgroundColor: 'rgba(10,25,41,0.94)',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(232,223,200,0.25)',
+    borderColor: 'rgba(255,233,210,0.25)',
     paddingHorizontal: 13,
     paddingVertical: 10,
     marginBottom: 8,
   },
   bubbleTitle: { fontFamily: font.black, fontSize: 13, color: colors.onDark },
-  bubbleMeta: { fontFamily: font.semibold, fontSize: 11, color: 'rgba(247,242,231,0.65)', marginTop: 2 },
+  bubbleMeta: { fontFamily: font.semibold, fontSize: 11, color: 'rgba(255,246,234,0.65)', marginTop: 2 },
   bubbleTail: {
     position: 'absolute',
     bottom: -6,
@@ -401,7 +401,7 @@ const styles = StyleSheet.create({
     marginLeft: -6,
     width: 12,
     height: 12,
-    backgroundColor: 'rgba(14,24,16,0.94)',
+    backgroundColor: 'rgba(10,25,41,0.94)',
     transform: [{ rotate: '45deg' }],
   },
 
@@ -415,12 +415,12 @@ const styles = StyleSheet.create({
     textShadowColor: 'rgba(0,0,0,0.5)',
     textShadowRadius: 6,
   },
-  hBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(14,24,16,0.55)', alignItems: 'center', justifyContent: 'center' },
+  hBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(10,25,41,0.55)', alignItems: 'center', justifyContent: 'center' },
   hBtnSpacer: { width: 40 },
   hBtnText: { color: colors.onDark, fontSize: 26, fontFamily: font.bold, marginTop: -4 },
 
   controls: { position: 'absolute', right: 16, gap: 10 },
-  ctrl: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(14,24,16,0.62)', alignItems: 'center', justifyContent: 'center' },
+  ctrl: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(10,25,41,0.62)', alignItems: 'center', justifyContent: 'center' },
   ctrlOn: { backgroundColor: colors.gold },
   ctrlIcon: { color: colors.onDark, fontSize: 13, fontFamily: font.black },
   ctrlLabel: { color: colors.onDark, fontSize: 13, fontFamily: font.black },

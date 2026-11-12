@@ -77,7 +77,7 @@ export function TrackingSheet({ animal, rank, tab, onTabChange, onShare, childre
 
 const styles = StyleSheet.create({
   bg: { backgroundColor: colors.card, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
-  handle: { backgroundColor: 'rgba(34,48,30,0.18)', width: 40 },
+  handle: { backgroundColor: 'rgba(27,42,65,0.18)', width: 40 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 2 },
   ring: {
     width: 68,
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   name: { fontFamily: font.black, fontSize: 22, color: colors.primary },
   rank: { fontFamily: font.semibold, fontSize: 12.5, color: colors.muted, marginTop: 2 },
   rankNum: { fontFamily: font.black, color: colors.ink },
-  tabs: { flexDirection: 'row', marginTop: 14, borderBottomWidth: 1, borderBottomColor: 'rgba(34,48,30,0.08)' },
+  tabs: { flexDirection: 'row', marginTop: 14, borderBottomWidth: 1, borderBottomColor: 'rgba(27,42,65,0.08)' },
   tab: { flex: 1, alignItems: 'center', paddingTop: 6 },
   tabText: { fontFamily: font.bold, fontSize: 15, color: colors.muted, paddingBottom: 9 },
   tabTextOn: { fontFamily: font.black, color: colors.ink },

@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.card,
     borderWidth: 1.5,
-    borderColor: 'rgba(34,48,30,0.12)',
+    borderColor: 'rgba(27,42,65,0.12)',
     paddingHorizontal: 16,
     fontFamily: font.bold,
     fontSize: 15,

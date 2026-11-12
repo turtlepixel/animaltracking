@@ -15,8 +15,8 @@ export function FullScreenError({ title, detail, onOk }: { title: string; detail
           <Path d="M10 30l10-22h14l2 22M86 30L76 8H62l-2 22" fill={colors.onDark} />
           <Circle cx={24} cy={46} r={20} fill={colors.onDark} />
           <Circle cx={72} cy={46} r={20} fill={colors.onDark} />
-          <Circle cx={24} cy={46} r={12} fill={colors.terracotta} />
-          <Circle cx={72} cy={46} r={12} fill={colors.terracotta} />
+          <Circle cx={24} cy={46} r={12} fill={colors.primary} />
+          <Circle cx={72} cy={46} r={12} fill={colors.primary} />
         </Svg>
         <Text style={styles.title}>{title}</Text>
         {detail ? <Text style={styles.detail}>{detail}</Text> : null}
@@ -29,10 +29,10 @@ export function FullScreenError({ title, detail, onOk }: { title: string; detail
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: colors.terracotta, paddingHorizontal: 32 },
+  fill: { flex: 1, backgroundColor: colors.primary, paddingHorizontal: 32 },
   body: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14 },
   title: { fontFamily: font.black, fontSize: 22, color: colors.onDark, textAlign: 'center', marginTop: 10 },
-  detail: { fontFamily: font.semibold, fontSize: 15, lineHeight: 22, color: colors.onDarkSoft, textAlign: 'center' },
+  detail: { fontFamily: font.semibold, fontSize: 15, lineHeight: 22, color: colors.onDark, textAlign: 'center' },
   ok: { height: 54, borderRadius: 999, backgroundColor: colors.cream, alignItems: 'center', justifyContent: 'center' },
   okText: { fontFamily: font.black, fontSize: 16, color: colors.ink },
 });

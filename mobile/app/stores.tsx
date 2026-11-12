@@ -146,7 +146,7 @@ export default function StoreLocator() {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
   header: { backgroundColor: colors.night, paddingHorizontal: 20, paddingBottom: 16 },
-  back: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(247,242,231,0.12)', alignItems: 'center', justifyContent: 'center' },
+  back: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,246,234,0.12)', alignItems: 'center', justifyContent: 'center' },
   backText: { color: colors.onDark, fontSize: 26, fontFamily: font.bold, marginTop: -4 },
   title: { fontFamily: font.display, fontSize: 28, color: colors.onDark, marginTop: 10 },
   search: {

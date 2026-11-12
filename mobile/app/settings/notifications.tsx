@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: 22 },
   note: { fontFamily: font.semibold, fontSize: 13.5, color: colors.muted, marginTop: 14, lineHeight: 20 },
   animalRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 15, paddingVertical: 12 },
-  divider: { borderBottomWidth: 1, borderBottomColor: 'rgba(34,48,30,0.08)' },
+  divider: { borderBottomWidth: 1, borderBottomColor: 'rgba(27,42,65,0.08)' },
   photo: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.sandDim },
   name: { fontFamily: font.black, fontSize: 14.5, color: colors.ink },
   species: { fontFamily: font.bold, fontSize: 12, color: colors.muted },

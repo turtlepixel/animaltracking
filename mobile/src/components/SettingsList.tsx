@@ -58,15 +58,15 @@ export function SettingsRow({
 
 const styles = StyleSheet.create({
   header: { backgroundColor: colors.night, paddingHorizontal: 22, paddingBottom: 40 },
-  back: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(247,242,231,0.12)', alignItems: 'center', justifyContent: 'center' },
+  back: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,246,234,0.12)', alignItems: 'center', justifyContent: 'center' },
   backText: { color: colors.onDark, fontSize: 26, fontFamily: font.bold, marginTop: -4 },
   title: { fontFamily: font.display, fontSize: 30, color: colors.onDark, marginTop: 12 },
   wave: { position: 'absolute', left: 0, right: 0, bottom: -1 },
   section: { marginTop: 18 },
   sectionTitle: { fontFamily: font.black, fontSize: 13, letterSpacing: 1, color: colors.muted, textTransform: 'uppercase', marginBottom: 8, marginLeft: 4 },
-  card: { borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: 'rgba(34,48,30,0.08)', overflow: 'hidden' },
+  card: { borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: 'rgba(27,42,65,0.08)', overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 17, paddingVertical: 15, minHeight: 54 },
-  divider: { borderBottomWidth: 1, borderBottomColor: 'rgba(34,48,30,0.08)' },
+  divider: { borderBottomWidth: 1, borderBottomColor: 'rgba(27,42,65,0.08)' },
   label: { fontFamily: font.extrabold, fontSize: 14.5, color: colors.ink },
   detail: { fontFamily: font.bold, fontSize: 12, color: colors.muted, marginTop: 2 },
   chev: { fontFamily: font.bold, fontSize: 22, color: colors.faint },

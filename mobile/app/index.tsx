@@ -21,7 +21,7 @@ export default function Welcome() {
         )}
       </View>
       <LinearGradient
-        colors={['rgba(20,37,26,0)', colors.night2]}
+        colors={['rgba(10,25,41,0)', colors.night2]}
         style={StyleSheet.absoluteFill}
       />
       <View style={[styles.body, { paddingBottom: insets.bottom + 40 }]}>
@@ -84,12 +84,12 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '45deg' }],
   },
   brand: { fontFamily: font.black, fontSize: 15, letterSpacing: 3, color: colors.sand },
-  h1: { fontFamily: font.display, fontSize: 34, lineHeight: 38, color: '#F7F2E7' },
+  h1: { fontFamily: font.display, fontSize: 34, lineHeight: 38, color: colors.onDark },
   sub: {
     fontFamily: font.semibold,
     fontSize: 15.5,
     lineHeight: 24,
-    color: '#B9C4AD',
+    color: colors.onDarkSoft,
     marginTop: 12,
     maxWidth: 320,
   },

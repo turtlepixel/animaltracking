@@ -1,37 +1,38 @@
-// Design tokens lifted from the Wanderwild prototype.
+// Design tokens. Palette: coral accent on deep navy with warm cream — the one
+// place to change colours (screens must not hardcode them).
 export const colors = {
-  cream: '#F2EBDC',
-  card: '#FBF7ED',
-  cardAlt: '#F5EFE0',
-  ink: '#22301E',
-  inkSoft: '#4A5442',
-  muted: '#77806B',
-  faint: '#9AA08D',
+  cream: '#FDF1E1',
+  card: '#FFF9F0',
+  cardAlt: '#FBEBD8',
+  ink: '#1B2A41',
+  inkSoft: '#3F4E66',
+  muted: '#75829A',
+  faint: '#A3ADBF',
 
-  primary: '#3F6B44',
-  primaryDark: '#35603B',
-  forest: '#24422C',
+  primary: '#F0685F', // coral accent: buttons, active states, the track line
+  primaryDark: '#D9544C',
+  forest: '#1F4E79', // mid-navy panel (name kept from the old green palette)
 
-  sand: '#E8DFC8',
-  sandDim: '#DCE4D2',
+  sand: '#FFE9D2',
+  sandDim: '#E3E9F2',
 
   // dark scene backgrounds
-  night: '#0B1710',
-  night2: '#14251A',
-  night3: '#1B3122',
+  night: '#0A1F33',
+  night2: '#11304D',
+  night3: '#1A4266',
 
-  gold: '#F2C14E',
-  goldDeep: '#D8A94E',
-  goldInk: '#C2913A',
-  terracotta: '#C06B3E',
+  gold: '#FFC857',
+  goldDeep: '#F0A83A',
+  goldInk: '#C98A1E',
+  terracotta: '#C2362B', // destructive / error red, distinct from the coral accent
 
-  ocean: '#176080',
-  oceanDeep: '#0B3345',
-  card2: '#123B4C',
+  ocean: '#1F7FA6',
+  oceanDeep: '#0E3A5C',
+  card2: '#16466B',
 
-  onDark: '#F7F2E7',
-  onDarkSoft: '#C9D3BE',
-  onDarkFaint: '#9DAB92',
+  onDark: '#FFF6EA',
+  onDarkSoft: '#C7D6E8',
+  onDarkFaint: '#8FA6C0',
 } as const;
 
 export const radius = { sm: 12, md: 16, lg: 20, xl: 26, pill: 999 } as const;
@@ -68,6 +69,6 @@ export const iucn = {
 export const biome = {
   ocean: colors.ocean,
   savanna: colors.goldDeep,
-  forest: colors.forest,
+  forest: '#2E7D5B',
   skies: '#5E8FB8',
 } as const;

@@ -42,7 +42,7 @@ export function Button({
         {
           backgroundColor: bg[variant],
           borderWidth: isOutline ? 1.5 : 0,
-          borderColor: variant === 'outline' ? 'rgba(232,223,200,0.45)' : 'rgba(34,48,30,0.15)',
+          borderColor: variant === 'outline' ? 'rgba(255,233,210,0.45)' : 'rgba(27,42,65,0.15)',
           opacity: disabled ? 0.5 : pressed ? 0.9 : 1,
           transform: [{ scale: pressed ? 0.98 : 1 }],
         },
