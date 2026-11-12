@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getProducts, quoteCart, type CartQuote } from '@/api';
@@ -12,6 +12,7 @@ import { money } from '@/format';
 import { freeShippingStatus } from '@/freeShipping';
 import { Icon } from '@/components/Icon';
 import { FadeImage } from '@/components/FadeImage';
+import { Dialog } from '@/dialog';
 import { colors, font, radius } from '@/theme';
 import type { Product } from '@/types';
 
@@ -48,7 +49,7 @@ export default function Cart() {
           if (q.invalid_product_ids.length > 0 || (q.invalid_lines?.length ?? 0) > 0) {
             const { items, removed } = reconcileCart(cart.items, q.invalid_product_ids, q.invalid_lines);
             cart.replace(items);
-            Alert.alert('Cart updated', `${removed} item${removed === 1 ? ' is' : 's are'} no longer available and ${removed === 1 ? 'was' : 'were'} removed.`);
+            Dialog.alert('Cart updated', `${removed} item${removed === 1 ? ' is' : 's are'} no longer available and ${removed === 1 ? 'was' : 'were'} removed.`);
             return;
           }
           setQuote(q);

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { signOut } from '@/api';
@@ -8,6 +8,7 @@ import { SettingsHeader, SettingsRow, SettingsSection } from '@/components/Setti
 import { Toggle } from '@/components/Toggle';
 import { ABOUT_URL, PRIVACY_URL, STORE_URL, SUPPORT_EMAIL, TERMS_URL } from '@/config';
 import { usePrefs } from '@/prefs';
+import { Dialog } from '@/dialog';
 import { colors, font, radius } from '@/theme';
 import type { Units } from '@/units';
 
@@ -20,14 +21,14 @@ export default function Settings() {
   const canSignOut = !!session && !session.user.is_anonymous;
 
   const storeUrl = STORE_URL;
-  const open = (url: string) => Linking.openURL(url).catch(() => Alert.alert('Could not open link', url));
+  const open = (url: string) => Linking.openURL(url).catch(() => Dialog.alert('Could not open link', url));
 
   async function logOut() {
     try {
       await signOut();
       router.replace('/');
     } catch (e) {
-      Alert.alert('Could not log out', e instanceof Error ? e.message : 'Unknown error');
+      Dialog.alert('Could not log out', e instanceof Error ? e.message : 'Unknown error');
     }
   }
 

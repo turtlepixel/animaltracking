@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Image, Pressable, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Image, Pressable, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Mapbox, {
@@ -22,6 +22,7 @@ import { effectiveSkin, MAP_SKINS } from '@/mapSkins';
 import { usePrefs } from '@/prefs';
 import { useImpactProgress } from '@/useImpactProgress';
 import { Icon } from '@/components/Icon';
+import { Dialog } from '@/dialog';
 import { colors, font } from '@/theme';
 import type { Adoption, Animal, Journey, JourneyPoint, Partner } from '@/types';
 
@@ -187,7 +188,7 @@ export default function JourneyMap() {
       await setAnimalNotify(adoption.id, next);
     } catch (e) {
       setAdoption((a) => (a ? { ...a, notify: !next } : a));
-      Alert.alert('Could not update alerts', e instanceof Error ? e.message : 'Unknown error');
+      Dialog.alert('Could not update alerts', e instanceof Error ? e.message : 'Unknown error');
     }
   }
 

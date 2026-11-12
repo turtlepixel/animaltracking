@@ -1,11 +1,12 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getMyAnimals, getMyProfile, setAnimalNotify, setMarketingConsent } from '@/api';
 import { SettingsHeader, SettingsRow, SettingsSection } from '@/components/SettingsList';
 import { Toggle } from '@/components/Toggle';
 import { FadeImage } from '@/components/FadeImage';
+import { Dialog } from '@/dialog';
 import { colors, font } from '@/theme';
 import type { Adoption } from '@/types';
 
@@ -38,7 +39,7 @@ export default function NotificationSettings() {
       await setAnimalNotify(ad.id, next);
     } catch (e) {
       set(!next);
-      Alert.alert('Could not update alerts', e instanceof Error ? e.message : 'Unknown error');
+      Dialog.alert('Could not update alerts', e instanceof Error ? e.message : 'Unknown error');
     }
   }
 
@@ -49,7 +50,7 @@ export default function NotificationSettings() {
       await setMarketingConsent(next);
     } catch (e) {
       setDrops(!next);
-      Alert.alert('Could not update', e instanceof Error ? e.message : 'Unknown error');
+      Dialog.alert('Could not update', e instanceof Error ? e.message : 'Unknown error');
     }
   }
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmailTakenError, getMyAnimals, startEmailAuth, verifyEmailCode, type EmailAuthMode } from '@/api';
@@ -9,6 +9,7 @@ import { Input } from '@/components/Input';
 import { authErrorMessage, cleanOtp, isOtpReady, isValidEmail, normalizeEmail, warnGuestBeforeSignIn } from '@/email';
 import { useKeyboardPadding } from '@/keyboard';
 import { Icon } from '@/components/Icon';
+import { Dialog } from '@/dialog';
 import { colors, font } from '@/theme';
 
 const RESEND_SECONDS = 30;
@@ -54,7 +55,7 @@ export default function SignIn() {
       return;
     }
     if (!warned && warnGuestBeforeSignIn({ mode: m, isGuest, adoptionCount })) {
-      Alert.alert(
+      Dialog.alert(
         'Switch to another account?',
         `You're following ${adoptionCount} animal${adoptionCount === 1 ? '' : 's'} as a guest. Signing in to another account leaves ${
           adoptionCount === 1 ? 'it' : 'them'
@@ -76,7 +77,7 @@ export default function SignIn() {
       setCooldown(RESEND_SECONDS);
     } catch (e) {
       if (e instanceof EmailTakenError) {
-        Alert.alert(
+        Dialog.alert(
           'That email already has an account',
           'Sign in to it instead? The animals on this guest account will not move over to it.',
           [

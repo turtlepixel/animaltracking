@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { deleteAccount, getMyProfile, updateDisplayName } from '@/api';
@@ -9,6 +9,7 @@ import { Input } from '@/components/Input';
 import { SettingsHeader } from '@/components/SettingsList';
 import { useKeyboardPadding } from '@/keyboard';
 import { validateDisplayName } from '@/profile';
+import { Dialog } from '@/dialog';
 import { colors, font, radius } from '@/theme';
 
 export default function EditProfile() {
@@ -29,7 +30,7 @@ export default function EditProfile() {
 
   const [deleting, setDeleting] = useState(false);
   function confirmDelete() {
-    Alert.alert(
+    Dialog.alert(
       'Delete your account?',
       'This permanently deletes your account and the animals you follow. Orders are kept for our records.',
       [
@@ -44,7 +45,7 @@ export default function EditProfile() {
               router.replace('/');
             } catch (e) {
               setDeleting(false);
-              Alert.alert('Could not delete your account', e instanceof Error ? e.message : 'Unknown error');
+              Dialog.alert('Could not delete your account', e instanceof Error ? e.message : 'Unknown error');
             }
           },
         },
@@ -64,7 +65,7 @@ export default function EditProfile() {
       await updateDisplayName(check.name);
       router.back();
     } catch (e) {
-      Alert.alert('Could not save', e instanceof Error ? e.message : 'Unknown error');
+      Dialog.alert('Could not save', e instanceof Error ? e.message : 'Unknown error');
     } finally {
       setSaving(false);
     }

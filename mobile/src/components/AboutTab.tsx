@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Alert, Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { unfollowAnimal } from '@/api';
@@ -13,6 +13,7 @@ import { computeTrackStats } from '@/trackStats';
 import { formatDistance, formatSpeed } from '@/units';
 import { Icon } from '@/components/Icon';
 import { FadeImage } from '@/components/FadeImage';
+import { Dialog } from '@/dialog';
 import { colors, font, radius } from '@/theme';
 import type { Animal, Journey, Partner, Species } from '@/types';
 
@@ -40,7 +41,7 @@ export function AboutTab({ animal, species, journey, partner, adoptionId }: Prop
 
   function confirmUnfollow() {
     if (!adoptionId) return;
-    Alert.alert(
+    Dialog.alert(
       `Stop following ${name}?`,
       `This can't be undone: ${name} leaves your collection for good, and the code you scanned can't be used again.`,
       [
@@ -53,7 +54,7 @@ export function AboutTab({ animal, species, journey, partner, adoptionId }: Prop
               await unfollowAnimal(adoptionId);
               router.replace('/home');
             } catch (e) {
-              Alert.alert('Could not unfollow', e instanceof Error ? e.message : 'Unknown error');
+              Dialog.alert('Could not unfollow', e instanceof Error ? e.message : 'Unknown error');
             }
           },
         },

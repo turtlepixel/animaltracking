@@ -1,11 +1,12 @@
 import React, { useRef } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BiomeCard } from '@/components/BiomeCard';
 import { ImpactRing } from '@/components/ImpactRing';
 import { usePrefs } from '@/prefs';
 import { Icon } from '@/components/Icon';
+import { Dialog } from '@/dialog';
 import { colors, font, layout } from '@/theme';
 import { formatDistance } from '@/units';
 import { useImpactProgress } from '@/useImpactProgress';
@@ -18,7 +19,7 @@ export default function Impact() {
   const { units } = usePrefs();
 
   function explain() {
-    Alert.alert(
+    Dialog.alert(
       'How biomes level up',
       'Every animal you follow belongs to a biome. Each biome has six relics to earn: follow 1, 3 and 5 of its animals, ' +
         `and watch them travel ${[1_000, 10_000, 50_000].map((km) => formatDistance(km, units)).join(', ')}. ` +

@@ -35,6 +35,10 @@ Supabase project ref: **`ylieimszldbvcqvggwoy`** (hosted; there is no local DB).
 - **State:** `src/prefs.tsx` (units, hide-inactive, map skin) and `src/cart.tsx`
   (cart lines, no prices) persist to AsyncStorage. Every distance/speed shown goes
   through `formatDistance`/`formatSpeed` in `src/units.ts`.
+- **Look and feel:** titles use `font.display` (Fraunces), body text Nunito. Icons come
+  only from `src/components/Icon.tsx` (no text glyphs or one-off SVG icons). Photos use
+  `FadeImage`, loading screens use `Skeleton`, and pop-ups use `Dialog.alert` from
+  `src/dialog.tsx` (same call shape as `Alert.alert`) — never the system `Alert`.
 - **Forms:** use `useKeyboardPadding()` from `src/keyboard.ts` (the Android
   edge-to-edge keyboard fix below, packaged as a hook).
 - **Money paths** (`supabase/functions/`) are server-authoritative: prices are always

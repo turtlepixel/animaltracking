@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { devResetMe, getMyAnimals, getMyProfile, getMyReferrals, type MyProfile } from '@/api';
@@ -8,6 +8,7 @@ import { ReferralCard } from '@/components/ReferralCard';
 import { usePrefs } from '@/prefs';
 import { joinedLabel } from '@/profile';
 import { Icon } from '@/components/Icon';
+import { Dialog } from '@/dialog';
 import { colors, font, layout, radius } from '@/theme';
 import type { Adoption, ReferralStatus } from '@/types';
 import { formatDistance } from '@/units';
@@ -26,11 +27,11 @@ export default function Profile() {
     setResetting(true);
     try {
       const r = await devResetMe();
-      Alert.alert('Collection reset', `Removed ${r.animals_removed} animal(s) and freed ${r.codes_reset} code(s). You can re-scan them now.`);
+      Dialog.alert('Collection reset', `Removed ${r.animals_removed} animal(s) and freed ${r.codes_reset} code(s). You can re-scan them now.`);
       setAdoptions([]);
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Unknown error';
-      Alert.alert(
+      Dialog.alert(
         'Reset needs one-time setup',
         `${msg}\n\nRun once in a terminal:\nnpx supabase db query --linked -f supabase/patch_dev_testing.sql`,
       );

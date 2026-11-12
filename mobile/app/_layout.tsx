@@ -16,6 +16,7 @@ import {
 import { Fraunces_900Black } from '@expo-google-fonts/fraunces';
 import { AuthProvider } from '@/auth';
 import { CartProvider } from '@/cart';
+import { DialogHost } from '@/dialog';
 import { PrefsProvider } from '@/prefs';
 import { colors } from '@/theme';
 
@@ -59,6 +60,7 @@ export default function RootLayout() {
                 <Stack.Screen name="cart" options={{ presentation: 'modal' }} />
                 <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
               </Stack>
+              <DialogHost />
             </CartProvider>
           </AuthProvider>
         </SafeAreaProvider>
