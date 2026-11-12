@@ -8,6 +8,7 @@ import { BIOMES, biomeLabel, type BiomeId } from '@/biomes';
 import { RelicBadge } from '@/components/RelicBadge';
 import { Icon } from '@/components/Icon';
 import { FadeImage } from '@/components/FadeImage';
+import { BiomeScene } from '@/components/art/BiomeScene';
 import { biome as biomeColor, colors, font, radius } from '@/theme';
 import type { Partner } from '@/types';
 import { useImpactProgress } from '@/useImpactProgress';
@@ -60,6 +61,8 @@ export default function BiomePage() {
     <View style={styles.fill}>
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 110 }}>
         <View style={[styles.header, { backgroundColor: tint, paddingTop: insets.top + 8 }]}>
+          <BiomeScene biome={biome} />
+          <View style={styles.headerScrim} />
           <Pressable style={styles.back} onPress={() => router.back()} accessibilityLabel="Back">
             <Icon name="back" size={22} color={colors.onDark} />
           </Pressable>
@@ -184,7 +187,8 @@ function Lock({ color }: { color: string }) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
-  header: { paddingHorizontal: 22, paddingBottom: 44 },
+  header: { paddingHorizontal: 22, paddingBottom: 70, overflow: 'hidden' },
+  headerScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(10,25,41,0.28)' },
   back: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.2)', alignItems: 'center', justifyContent: 'center' },
   backText: { color: colors.onDark, fontSize: 26, fontFamily: font.bold, marginTop: -4 },
   title: { fontFamily: font.display, fontSize: 34, color: colors.onDark, marginTop: 14 },

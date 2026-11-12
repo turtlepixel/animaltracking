@@ -4,11 +4,13 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BIOMES, type BiomeId } from '@/biomes';
 import { Button } from '@/components/Button';
-import { BiomeGlyph, relicCount, relicDate } from '@/components/RelicBadge';
+import { relicCount, relicDate } from '@/components/RelicBadge';
 import { relicRuleText } from '@/impact';
 import { usePrefs } from '@/prefs';
 import { Icon } from '@/components/Icon';
 import { FadeImage } from '@/components/FadeImage';
+import { Medallion, relicTier } from '@/components/art/Medallion';
+import { BiomeScene } from '@/components/art/BiomeScene';
 import { biome as biomeColor, colors, font } from '@/theme';
 import { useImpactProgress } from '@/useImpactProgress';
 
@@ -26,15 +28,21 @@ export default function RelicCard() {
 
   return (
     <View style={[styles.fill, { backgroundColor: biomeColor[biome], paddingTop: insets.top + 8, paddingBottom: insets.bottom + 24 }]}>
+      <BiomeScene biome={biome} />
+      <View style={styles.scrim} />
       <Pressable style={styles.close} onPress={() => router.back()} accessibilityLabel="Close">
         <Icon name="close" size={18} color={colors.onDark} />
       </Pressable>
 
       {p ? (
         <View style={styles.body}>
-          <View style={[styles.art, !p.earned && { opacity: 0.6 }]}>
-            {photo ? <FadeImage source={{ uri: photo }} style={styles.photo} resizeMode="cover" /> : <BiomeGlyph biome={biome} size={110} color={colors.onDark} />}
-          </View>
+          {photo ? (
+            <View style={[styles.art, !p.earned && { opacity: 0.6 }]}>
+              <FadeImage source={{ uri: photo }} style={styles.photo} resizeMode="cover" />
+            </View>
+          ) : (
+            <Medallion biome={biome} tier={relicTier(p.rule.id)} earned={p.earned} size={220} />
+          )}
           <Text style={styles.title}>{p.rule.title}</Text>
           <Text style={styles.rule}>{relicRuleText(p.rule, units)}</Text>
           {p.earned ? (
@@ -62,7 +70,8 @@ export default function RelicCard() {
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1, paddingHorizontal: 28 },
+  fill: { flex: 1, paddingHorizontal: 28, overflow: 'hidden' },
+  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(10,25,41,0.55)' },
   close: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.2)', alignItems: 'center', justifyContent: 'center' },
   closeText: { color: colors.onDark, fontSize: 18, fontFamily: font.black },
   body: { flex: 1, alignItems: 'center', justifyContent: 'center' },

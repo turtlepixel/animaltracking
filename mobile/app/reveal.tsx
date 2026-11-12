@@ -6,6 +6,7 @@ import { claimAnimal, devSimulateScan } from '@/api';
 import { FullScreenError } from '@/components/FullScreenError';
 import { RarityBadge } from '@/components/RarityBadge';
 import { FadeImage } from '@/components/FadeImage';
+import { LogoMark } from '@/components/art/LogoMark';
 import { colors, font } from '@/theme';
 import type { RevealResult } from '@/types';
 
@@ -82,9 +83,7 @@ export default function Reveal() {
         <Pressable onPress={() => setTapped(true)} disabled={face !== 'facedown'} accessibilityRole="button" accessibilityLabel="Tap to reveal">
           <View style={styles.card}>
             <Animated.View style={[styles.face, styles.back, backStyle]}>
-              <View style={styles.mark}>
-                <View style={styles.markDot} />
-              </View>
+              <LogoMark size={56} />
               <Text style={styles.wordmark}>WANDERWILD</Text>
               {waiting ? <ActivityIndicator color={colors.sand} style={{ marginTop: 18 }} /> : null}
             </Animated.View>

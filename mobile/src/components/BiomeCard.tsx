@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { biomeLabel } from '@/biomes';
 import type { BiomeProgress } from '@/impact';
+import { BiomeScene } from '@/components/art/BiomeScene';
 import { biome as biomeColor, colors, font, radius } from '@/theme';
 
 const MAX_LEVEL = 6;
@@ -11,6 +12,8 @@ const MAX_LEVEL = 6;
 export function BiomeCard({ progress, onPress }: { progress: BiomeProgress; onPress(): void }) {
   return (
     <Pressable style={[styles.card, { backgroundColor: biomeColor[progress.biome] }]} onPress={onPress} accessibilityRole="button">
+      <BiomeScene biome={progress.biome} />
+      <View style={styles.scrim} />
       <View style={styles.top}>
         <Text style={styles.biome}>{biomeLabel(progress.biome)}</Text>
         {/* Chest glyph */}
@@ -38,7 +41,8 @@ export function BiomeCard({ progress, onPress }: { progress: BiomeProgress; onPr
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.lg, padding: 18, gap: 10 },
+  card: { borderRadius: radius.lg, padding: 18, gap: 10, overflow: 'hidden' },
+  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(10,25,41,0.42)' },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   biome: { fontFamily: font.black, fontSize: 22, color: colors.onDark },
   levels: { flexDirection: 'row', justifyContent: 'space-between' },

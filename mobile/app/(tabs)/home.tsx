@@ -11,6 +11,7 @@ import { unlockedSkins } from '@/impact';
 import { effectiveSkin, MAP_SKINS } from '@/mapSkins';
 import { usePrefs } from '@/prefs';
 import { Icon } from '@/components/Icon';
+import { LogoMark } from '@/components/art/LogoMark';
 import { colors, font, layout } from '@/theme';
 import type { Adoption, Species } from '@/types';
 import { useImpactProgress } from '@/useImpactProgress';
@@ -118,7 +119,10 @@ export default function Home() {
         <Pressable style={styles.iconBtn} onPress={() => router.push('/scan')} accessibilityLabel="Scan a code">
           <Icon name="scan" size={20} color={colors.onDark} />
         </Pressable>
-        <Text style={styles.title}>Wanderwild</Text>
+        <View style={styles.brand}>
+          <LogoMark size={26} />
+          <Text style={styles.title}>Wanderwild</Text>
+        </View>
         <Pressable style={styles.iconBtn} onPress={() => router.push('/my-animals')} accessibilityLabel="My animals">
           <Icon name="list" size={20} color={colors.onDark} />
         </Pressable>
@@ -158,6 +162,7 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.night },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   sideBtns: { position: 'absolute', right: 20, gap: 10, zIndex: 2 },
   header: {
     position: 'absolute',

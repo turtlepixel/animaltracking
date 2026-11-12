@@ -5,20 +5,16 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { FadeImage } from '@/components/FadeImage';
+import { BiomeScene } from '@/components/art/BiomeScene';
+import { LogoMark } from '@/components/art/LogoMark';
 import { colors, font } from '@/theme';
-
-const HERO_PHOTO = 'https://images.unsplash.com/photo-1515335648329-2c4104f5f758?auto=format&fit=crop&w=1200&q=80';
 
 export default function Welcome() {
   const insets = useSafeAreaInsets();
   return (
     <LinearGradient colors={[colors.night2, colors.night3]} style={styles.fill}>
       <View style={styles.heroArt}>
-        {HERO_PHOTO ? (
-          <FadeImage source={{ uri: HERO_PHOTO }} resizeMode="cover" style={StyleSheet.absoluteFillObject} />
-        ) : (
-          <Text style={styles.placeholder}>( hero photo: sea turtle underwater )</Text>
-        )}
+        <BiomeScene biome="ocean" />
       </View>
       <LinearGradient
         colors={['rgba(10,25,41,0)', colors.night2]}
@@ -26,9 +22,7 @@ export default function Welcome() {
       />
       <View style={[styles.body, { paddingBottom: insets.bottom + 40 }]}>
         <View style={styles.brandRow}>
-          <View style={styles.mark}>
-            <View style={styles.markDot} />
-          </View>
+          <LogoMark size={30} />
           <Text style={styles.brand}>WANDERWILD</Text>
         </View>
         <Text style={styles.h1}>Follow a real{'\n'}wild animal.</Text>
