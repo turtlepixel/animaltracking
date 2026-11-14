@@ -4,7 +4,7 @@ import { colors } from '@/theme';
 
 // The Wanderwild mark: sun, land or sky, and water inside a round emblem.
 // Two refined directions from the logo concepts; LOGO_VARIANT picks the one in use.
-//   sunrise — a rising sun with rays between two peaks, over waves (concept 5)
+//   sunrise — a rising sun with rays over waves (concept 5)
 //   peak    — a sun behind mountains, reflected in water (concept 4)
 export type LogoVariant = 'sunrise' | 'peak';
 export const LOGO_VARIANT: LogoVariant = 'sunrise';
@@ -29,11 +29,6 @@ export function LogoMark({ size = 40, variant = LOGO_VARIANT }: { size?: number;
             ))}
             <Path d="M31 58 a19 19 0 0 1 38 0 z" fill={colors.gold} />
             <Path d="M39 58 a11 11 0 0 1 22 0 z" fill={colors.primary} />
-            {/* snow-capped peaks either side of the sun */}
-            <Path d="M-2 58 L20 34 L28 43 L36 36 L48 58 Z" fill={colors.night3} />
-            <Path d="M20 34 L25 39.5 L21.5 38.5 L19 41 L16.5 38 Z" fill={colors.onDark} />
-            <Path d="M54 58 L66 40 L74 47 L82 32 L102 58 Z" fill={colors.night3} />
-            <Path d="M82 32 L87 39 L83.5 38 L81 40.5 L78.5 37.5 Z" fill={colors.onDark} />
             <Rect x={0} y={58} width={100} height={42} fill={colors.night2} />
             <Path d="M-4 69 q8 -6 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0" fill="none" stroke={colors.onDark} strokeWidth={5} strokeLinecap="round" />
             <Path d="M-4 83 q8 -6 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0" fill="none" stroke={colors.gold} strokeWidth={5} strokeLinecap="round" />
