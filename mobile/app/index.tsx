@@ -5,7 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { FadeImage } from '@/components/FadeImage';
-import { BiomeScene } from '@/components/art/BiomeScene';
+import { WELCOME_HERO } from '@/components/art/assets';
 import { LogoMark } from '@/components/art/LogoMark';
 import { colors, font } from '@/theme';
 
@@ -14,7 +14,7 @@ export default function Welcome() {
   return (
     <LinearGradient colors={[colors.night2, colors.night3]} style={styles.fill}>
       <View style={styles.heroArt}>
-        <BiomeScene biome="ocean" />
+        <Image source={WELCOME_HERO} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
       </View>
       <LinearGradient
         colors={['rgba(10,25,41,0)', colors.night2]}
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    height: '54%',
+    height: '100%',
     backgroundColor: colors.night3,
     alignItems: 'center',
     justifyContent: 'center',

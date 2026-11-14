@@ -1,25 +1,50 @@
 import React from 'react';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
 import { colors } from '@/theme';
 
-/**
- * The Wanderwild mark: a winding animal track that ends in a paw print, inside
- * a coral disc. Draft brand art — replace with the final logo when there is one.
- */
-export function LogoMark({ size = 40, disc = colors.primary, ink = colors.onDark }: { size?: number; disc?: string; ink?: string }) {
+// The Wanderwild mark: sun, land or sky, and water inside a round emblem.
+// Two refined directions from the logo concepts; LOGO_VARIANT picks the one in use.
+//   sunrise — a rising sun with rays over waves (concept 5)
+//   peak    — a sun behind mountains, reflected in water (concept 4)
+export type LogoVariant = 'sunrise' | 'peak';
+export const LOGO_VARIANT: LogoVariant = 'sunrise';
+
+const RAYS = [-72, -48, -24, 0, 24, 48, 72];
+
+export function LogoMark({ size = 40, variant = LOGO_VARIANT }: { size?: number; variant?: LogoVariant }) {
+  const id = `logo-clip-${variant}`;
   return (
-    <Svg width={size} height={size} viewBox="0 0 64 64">
-      <Circle cx={32} cy={32} r={32} fill={disc} />
-      {/* the journey: a dashed, winding track */}
-      <Path d="M12 46c8 2 12-4 10-10s2-12 10-10 10 8 8 12" fill="none" stroke={ink} strokeWidth={3} strokeLinecap="round" strokeDasharray="1 6.5" />
-      {/* paw print at the end of it */}
-      <Path d="M44 34c-4 0-7 4-7 7 0 2 2 3 4 2.4 1-.3 2-.7 3-.7s2 .4 3 .7c2 .6 4-.4 4-2.4 0-3-3-7-7-7z" fill={ink} />
-      <Circle cx={36.5} cy={31} r={2.4} fill={ink} />
-      <Circle cx={41.5} cy={27.5} r={2.5} fill={ink} />
-      <Circle cx={47} cy={27.5} r={2.5} fill={ink} />
-      <Circle cx={51.5} cy={31} r={2.4} fill={ink} />
-      {/* origin dot */}
-      <Circle cx={12} cy={46} r={3} fill={ink} />
+    <Svg width={size} height={size} viewBox="0 0 100 100">
+      <Defs>
+        <ClipPath id={id}>
+          <Circle cx={50} cy={50} r={46} />
+        </ClipPath>
+      </Defs>
+      <G clipPath={`url(#${id})`}>
+        <Rect x={0} y={0} width={100} height={58} fill={colors.cream} />
+        {variant === 'sunrise' ? (
+          <>
+            {RAYS.map((deg) => (
+              <Path key={deg} d="M46 20 L54 20 L52 33 L48 33 Z" fill={colors.primary} transform={`rotate(${deg} 50 58)`} />
+            ))}
+            <Path d="M31 58 a19 19 0 0 1 38 0 z" fill={colors.gold} />
+            <Path d="M39 58 a11 11 0 0 1 22 0 z" fill={colors.primary} />
+            <Rect x={0} y={58} width={100} height={42} fill={colors.night2} />
+            <Path d="M-4 69 q8 -6 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0" fill="none" stroke={colors.onDark} strokeWidth={5} strokeLinecap="round" />
+            <Path d="M-4 83 q8 -6 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0" fill="none" stroke={colors.gold} strokeWidth={5} strokeLinecap="round" />
+          </>
+        ) : (
+          <>
+            <Circle cx={36} cy={36} r={15} fill={colors.primary} />
+            <Path d="M2 58 L27 33 L35 41 L50 21 L64 39 L71 32 L98 58 Z" fill={colors.night2} />
+            <Path d="M50 21 L55.5 28.3 L51.5 27.2 L48.5 30.5 L45.6 26.9 Z" fill={colors.onDark} />
+            <Rect x={0} y={58} width={100} height={42} fill={colors.gold} />
+            <Path d="M2 58 L27 79 L35 72 L50 90 L64 74 L71 80 L98 58 Z" fill={colors.night2} opacity={0.85} />
+            <Path d="M-2 66 h104 M-2 76 h104 M-2 86 h104" stroke={colors.gold} strokeWidth={3.2} />
+          </>
+        )}
+      </G>
+      <Circle cx={50} cy={50} r={46} fill="none" stroke={colors.night2} strokeWidth={4} />
     </Svg>
   );
 }

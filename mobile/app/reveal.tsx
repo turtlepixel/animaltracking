@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 import { claimAnimal, devSimulateScan } from '@/api';
 import { FullScreenError } from '@/components/FullScreenError';
 import { RarityBadge } from '@/components/RarityBadge';
 import { FadeImage } from '@/components/FadeImage';
+import { CARD_BACK, REVEAL_RING } from '@/components/art/assets';
 import { LogoMark } from '@/components/art/LogoMark';
 import { colors, font } from '@/theme';
 import type { RevealResult } from '@/types';
@@ -14,7 +15,7 @@ type Face = 'facedown' | 'flipping' | 'revealed';
 
 const FLIP_MS = 600;
 const HANDOFF_MS = 2000;
-const MEDALLION = 300;
+const MEDALLION = 330;
 
 /**
  * Scan → reveal. The claim starts on mount while the card is still face down,
@@ -79,12 +80,12 @@ export default function Reveal() {
   return (
     <View style={styles.fill}>
       <View style={styles.stage}>
-        <Medallion />
+        <Image source={REVEAL_RING} style={styles.ring} resizeMode="contain" />
         <Pressable onPress={() => setTapped(true)} disabled={face !== 'facedown'} accessibilityRole="button" accessibilityLabel="Tap to reveal">
           <View style={styles.card}>
             <Animated.View style={[styles.face, styles.back, backStyle]}>
-              <LogoMark size={56} />
-              <Text style={styles.wordmark}>WANDERWILD</Text>
+              <Image source={CARD_BACK} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+              <LogoMark size={64} />
               {waiting ? <ActivityIndicator color={colors.sand} style={{ marginTop: 18 }} /> : null}
             </Animated.View>
             <Animated.View style={[styles.face, styles.front, frontStyle]}>
@@ -116,25 +117,9 @@ export default function Reveal() {
   );
 }
 
-/** Decorative ring behind the card: a solid band with an inner circle of dots. */
-function Medallion() {
-  const c = MEDALLION / 2;
-  const dots = Array.from({ length: 36 }, (_, i) => {
-    const a = (i / 36) * Math.PI * 2;
-    return { x: c + Math.cos(a) * 118, y: c + Math.sin(a) * 118, r: i % 3 === 0 ? 5 : 3 };
-  });
-  return (
-    <Svg width={MEDALLION} height={MEDALLION} style={StyleSheet.absoluteFill}>
-      <Circle cx={c} cy={c} r={136} fill="none" stroke={colors.sandDim} strokeWidth={18} />
-      {dots.map((d, i) => (
-        <Circle key={i} cx={d.x} cy={d.y} r={d.r} fill={colors.sandDim} />
-      ))}
-    </Svg>
-  );
-}
-
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream, alignItems: 'center', justifyContent: 'center' },
+  ring: { ...StyleSheet.absoluteFillObject, width: MEDALLION, height: MEDALLION },
   stage: { width: MEDALLION, height: MEDALLION, alignItems: 'center', justifyContent: 'center' },
   card: { width: 180, height: 250 },
   face: {
@@ -159,7 +144,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     transform: [{ rotate: '45deg' }],
   },
-  wordmark: { fontFamily: font.black, fontSize: 15, letterSpacing: 3, color: colors.sand, marginTop: 12 },
   front: { backgroundColor: colors.card },
   photoWrap: { height: '60%', backgroundColor: colors.night3 },
   wave: { position: 'absolute', left: 0, right: 0, bottom: -1 },
