@@ -1,8 +1,9 @@
-import React, { useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect, useNavigation } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BiomeCard } from '@/components/BiomeCard';
+import { FadeInUp } from '@/components/FadeInUp';
 import { ImpactRing } from '@/components/ImpactRing';
 import { usePrefs } from '@/prefs';
 import { Icon } from '@/components/Icon';
@@ -17,6 +18,22 @@ export default function Impact() {
   const listY = useRef(0);
   const { progress } = useImpactProgress();
   const { units } = usePrefs();
+
+  // Replay the intro animation each time the tab opens, and when its tab button
+  // is tapped again while already here.
+  const [play, setPlay] = useState(0);
+  useFocusEffect(useCallback(() => setPlay((n) => n + 1), []));
+  const navigation = useNavigation();
+  useEffect(
+    () =>
+      navigation.addListener('tabPress' as never, () => {
+        if (navigation.isFocused()) {
+          scroll.current?.scrollTo({ y: 0, animated: true });
+          setPlay((n) => n + 1);
+        }
+      }),
+    [navigation],
+  );
 
   function explain() {
     Dialog.alert(
@@ -34,8 +51,10 @@ export default function Impact() {
       style={styles.fill}
       contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + layout.tabBarSpace + 16 }}
     >
-      <Text style={styles.h1}>Your Impact</Text>
-      <ImpactRing progress={progress} onPressCenter={() => scroll.current?.scrollTo({ y: listY.current, animated: true })} />
+      <FadeInUp play={play}>
+        <Text style={styles.h1}>Your Impact</Text>
+      </FadeInUp>
+      <ImpactRing play={play} progress={progress} onPressCenter={() => scroll.current?.scrollTo({ y: listY.current, animated: true })} />
 
       <View onLayout={(e) => (listY.current = e.nativeEvent.layout.y)} style={styles.list}>
         <View style={styles.listHead}>
@@ -44,8 +63,10 @@ export default function Impact() {
             <Icon name="help" size={18} color={colors.onDarkSoft} />
           </Pressable>
         </View>
-        {progress.map((p) => (
-          <BiomeCard key={p.biome} progress={p} onPress={() => router.push(`/biome/${p.biome}`)} />
+        {progress.map((p, i) => (
+          <FadeInUp key={p.biome} play={play} delay={500 + i * 110}>
+            <BiomeCard progress={p} onPress={() => router.push(`/biome/${p.biome}`)} />
+          </FadeInUp>
         ))}
       </View>
     </ScrollView>

@@ -72,3 +72,12 @@ export const biome = {
   forest: '#2E7D5B',
   skies: '#5E8FB8',
 } as const;
+
+// Deep version of each biome colour: card and header backgrounds that keep
+// white text readable over the painted scenes.
+export const biomeDeep = {
+  ocean: '#0E3A5C',
+  savanna: '#6E3512',
+  forest: '#123B32',
+  skies: '#1F4E79',
+} as const;

@@ -1,19 +1,31 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { biomeLabel } from '@/biomes';
 import type { BiomeProgress } from '@/impact';
-import { BiomeScene } from '@/components/art/BiomeScene';
-import { biome as biomeColor, colors, font, radius } from '@/theme';
+import { SCENES } from '@/components/art/assets';
+import { biomeDeep, colors, font, radius } from '@/theme';
 
 const MAX_LEVEL = 6;
 
-/** One biome's level, species and relic counts, and progress to the next level. */
+/**
+ * One biome's level, species and relic counts, and progress to the next level.
+ * The painted scene sits on the right and fades into a deep tint on the left,
+ * so the text always reads on a solid, dark colour whatever the artwork.
+ */
 export function BiomeCard({ progress, onPress }: { progress: BiomeProgress; onPress(): void }) {
+  const deep = biomeDeep[progress.biome];
   return (
-    <Pressable style={[styles.card, { backgroundColor: biomeColor[progress.biome] }]} onPress={onPress} accessibilityRole="button">
-      <BiomeScene biome={progress.biome} />
-      <View style={styles.scrim} />
+    <Pressable style={[styles.card, { backgroundColor: deep }]} onPress={onPress} accessibilityRole="button">
+      <Image source={SCENES[progress.biome]} style={styles.art} resizeMode="cover" />
+      <LinearGradient
+        colors={[deep, deep, `${deep}00`]}
+        locations={[0, 0.38, 0.85]}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={StyleSheet.absoluteFill}
+      />
       <View style={styles.top}>
         <Text style={styles.biome}>{biomeLabel(progress.biome)}</Text>
         {/* Chest glyph */}
@@ -42,13 +54,13 @@ export function BiomeCard({ progress, onPress }: { progress: BiomeProgress; onPr
 
 const styles = StyleSheet.create({
   card: { borderRadius: radius.lg, padding: 18, gap: 10, overflow: 'hidden' },
-  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(10,25,41,0.42)' },
+  art: { position: 'absolute', top: 0, right: 0, bottom: 0, width: '68%' },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  biome: { fontFamily: font.black, fontSize: 22, color: colors.onDark },
+  biome: { fontFamily: font.display, fontSize: 24, color: colors.onDark },
   levels: { flexDirection: 'row', justifyContent: 'space-between' },
   lvl: { fontFamily: font.extrabold, fontSize: 13, color: colors.onDark },
-  track: { height: 10, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.25)', overflow: 'hidden' },
+  track: { height: 10, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.35)', overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 999, backgroundColor: colors.gold },
   stats: { flexDirection: 'row', justifyContent: 'space-between' },
-  stat: { fontFamily: font.bold, fontSize: 12.5, color: colors.onDarkSoft },
+  stat: { fontFamily: font.bold, fontSize: 12.5, color: colors.onDark },
 });
