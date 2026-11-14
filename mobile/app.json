@@ -7,16 +7,16 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
-    "splash": {
-      "backgroundColor": "#14251A",
-      "resizeMode": "contain"
-    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.wanderwild.app"
     },
     "android": {
-      "package": "com.wanderwild.app"
+      "package": "com.wanderwild.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FDF1E1"
+      }
     },
     "web": {
       "bundler": "metro"
@@ -29,6 +29,15 @@
         {
           "cameraPermission": "Wanderwild uses the camera to scan the QR code on your keepsake."
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#FDF1E1"
+        }
       ]
     ],
     "extra": {
@@ -37,6 +46,7 @@
         "projectId": "3e1a76ee-7b04-4f8e-8d21-50a6c8827085"
       }
     },
-    "owner": "denis.nasi"
+    "owner": "denis.nasi",
+    "icon": "./assets/icon.png"
   }
 }

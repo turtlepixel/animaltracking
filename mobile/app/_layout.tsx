@@ -31,7 +31,7 @@ export default function RootLayout() {
   });
 
   if (!fontsLoaded) {
-    return <View style={{ flex: 1, backgroundColor: colors.night2 }} />;
+    return <View style={{ flex: 1, backgroundColor: colors.cream }} />; // matches the splash
   }
 
   return (
