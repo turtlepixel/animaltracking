@@ -8,7 +8,7 @@ import { Globe } from '@/components/Globe';
 import { MapSettingsSheet } from '@/components/MapSettingsSheet';
 import { SpeciesCarousel } from '@/components/SpeciesCarousel';
 import { unlockedSkins } from '@/impact';
-import { effectiveSkin, MAP_SKINS } from '@/mapSkins';
+import { effectiveSkin, globeBasemap, MAP_SKINS } from '@/mapSkins';
 import { usePrefs } from '@/prefs';
 import { Icon } from '@/components/Icon';
 import { LogoMark } from '@/components/art/LogoMark';
@@ -108,6 +108,8 @@ export default function Home() {
           points={visiblePoints}
           onSelect={(id) => router.push(`/journey/${id}`)}
           styleURL={skin.styleURL}
+          basemap={globeBasemap(skin)}
+          logoTop={insets.top + 64}
           projection={skin.projection}
           spin={spin}
           focusAnimalId={focusAnimalId}

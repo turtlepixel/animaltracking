@@ -11,6 +11,7 @@ import Mapbox, {
   RasterDemSource,
   ShapeSource,
   SkyLayer,
+  StyleImport,
   Terrain,
 } from '@rnmapbox/maps';
 import { getAdoption, getAnimal, getFollowerRank, getJourney, getPartnerForSpecies, setAnimalNotify } from '@/api';
@@ -18,7 +19,7 @@ import { AboutTab } from '@/components/AboutTab';
 import { TrackingSheet, type TrackingTab } from '@/components/TrackingSheet';
 import { UpdatesTab } from '@/components/UpdatesTab';
 import { unlockedSkins } from '@/impact';
-import { effectiveSkin, MAP_SKINS } from '@/mapSkins';
+import { effectiveSkin, journeyBasemap, MAP_SKINS } from '@/mapSkins';
 import { usePrefs } from '@/prefs';
 import { useImpactProgress } from '@/useImpactProgress';
 import { Icon } from '@/components/Icon';
@@ -208,12 +209,13 @@ export default function JourneyMap() {
         compassEnabled={false}
         rotateEnabled
         pitchEnabled
-        attributionEnabled={false}
-        logoEnabled={false}
+        logoPosition={{ top: insets.top + 58, left: 16 }}
+        attributionPosition={{ top: insets.top + 58, left: 98 }}
         onDidFinishLoadingMap={() => setMapReady(true)}
         onPress={() => setOpenPin(null)}
       >
         <Camera ref={camera} />
+        <StyleImport id="basemap" existing config={journeyBasemap(skin)} />
 
         {/* Real terrain relief — the ground rises under the animal when tilted. */}
         <RasterDemSource id="dem" url="mapbox://mapbox.terrain-rgb" tileSize={512}>

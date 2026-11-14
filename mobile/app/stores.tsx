@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Mapbox, { Camera, MapView, MarkerView } from '@rnmapbox/maps';
+import Mapbox, { Camera, MapView, MarkerView, StyleImport } from '@rnmapbox/maps';
+import { MAP_SKINS } from '@/mapSkins';
 import { getStores } from '@/api';
 import { Button } from '@/components/Button';
 import { usePrefs } from '@/prefs';
@@ -91,11 +92,11 @@ export default function StoreLocator() {
           <View style={styles.mapWrap}>
             <MapView
               style={StyleSheet.absoluteFill}
-              styleURL="mapbox://styles/mapbox/outdoors-v12"
+              styleURL="mapbox://styles/mapbox/standard"
               scaleBarEnabled={false}
               compassEnabled={false}
-              attributionEnabled={false}
-              logoEnabled={false}
+              logoPosition={{ bottom: 8, left: 8 }}
+              attributionPosition={{ bottom: 8, left: 90 }}
               onDidFinishLoadingMap={() => setMapReady(true)}
               onMapIdle={(state) => {
                 const c = state?.properties?.center;
@@ -103,6 +104,7 @@ export default function StoreLocator() {
               }}
             >
               <Camera ref={camera} defaultSettings={{ centerCoordinate: [15, 45], zoomLevel: 2.5 }} />
+              <StyleImport id="basemap" existing config={{ ...MAP_SKINS.classic.basemap, showPlaceLabels: true }} />
               {matches.map((s) => (
                 <MarkerView key={s.id} coordinate={[s.lng, s.lat]} anchor={{ x: 0.5, y: 1 }}>
                   <Pressable onPress={() => focus(s)} hitSlop={8} accessibilityLabel={s.name}>

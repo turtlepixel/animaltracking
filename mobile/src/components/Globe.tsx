@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import Mapbox, { Atmosphere, Camera, MapView, MarkerView, ShapeSource, LineLayer } from '@rnmapbox/maps';
+import Mapbox, { Atmosphere, Camera, LineLayer, MapView, MarkerView, ShapeSource, StyleImport } from '@rnmapbox/maps';
+import type { BasemapConfig } from '@/mapSkins';
 import type { GlobePoint } from '@/api';
 import { colors, font } from '@/theme';
 
@@ -28,7 +29,9 @@ export type GlobeProjection = 'globe' | 'mercator';
 export function Globe({
   points,
   onSelect,
-  styleURL = 'mapbox://styles/mapbox/satellite-streets-v12',
+  styleURL = 'mapbox://styles/mapbox/standard-satellite',
+  basemap,
+  logoTop = 110,
   projection = 'globe',
   spin = true,
   focusAnimalId,
@@ -36,6 +39,10 @@ export function Globe({
   points: GlobePoint[];
   onSelect?: (animalId: string) => void;
   styleURL?: string;
+  /** Standard-style config (labels, colours); see mapSkins.ts. */
+  basemap?: BasemapConfig;
+  /** Mapbox requires its logo on the map; we tuck it under the header. */
+  logoTop?: number;
   projection?: GlobeProjection;
   spin?: boolean;
   /** Fly the camera to this animal's marker whenever it changes. */
@@ -136,7 +143,10 @@ export function Globe({
       }}
       onCameraChanged={onCameraChanged}
       onPress={() => setSelected(null)}
+      logoPosition={{ top: logoTop, left: 14 }}
+      attributionPosition={{ top: logoTop, left: 96 }}
     >
+      {basemap ? <StyleImport id="basemap" existing config={basemap} /> : null}
       <Camera
         ref={cameraRef}
         defaultSettings={{ centerCoordinate: center, zoomLevel: pts.length ? 2.2 : 1 }}
