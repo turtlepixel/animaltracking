@@ -87,8 +87,8 @@ switch `PAYMENT_PROVIDER=paysera`, and replace the three fabricated seed animals
 
 ## Backend pieces the app now expects
 
-Migrations `0008`–`0014` (tracking/profile, biomes, shop, accounts, referrals,
-stores, atomic reward claim) must be applied in order, and these Edge Functions
+Migrations `0008`–`0015` (tracking/profile, biomes, shop, accounts, referrals,
+stores, atomic reward claim, self-hosted product images) must be applied in order, and these Edge Functions
 deployed: `quote-cart`, `delete-account`, `claim-referral-reward`, plus a redeploy
 of `create-payment` (shared pricing changed: free shipping from €40, colours
 validated, reward-only products refused). **Deploy the functions before applying

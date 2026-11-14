@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getAllSpecies, getProducts } from '@/api';
 import { CartButton } from '@/components/CartButton';
 import { FadeImage } from '@/components/FadeImage';
+import { SCENES } from '@/components/art/assets';
+import type { BiomeId } from '@/biomes';
 import { Skeleton } from '@/components/Skeleton';
 import { colors, font, layout, radius } from '@/theme';
 import type { Product, Species } from '@/types';
@@ -49,6 +51,8 @@ export default function Shop() {
     () => [...products].sort((a, b) => Date.parse(b.created_at ?? '') - Date.parse(a.created_at ?? ''))[0] ?? null,
     [products],
   );
+  const biomeOf = (p: Product): BiomeId =>
+    species.find((s) => s.id === p.unlock_species_id)?.biome ?? (p.unlock_category === 'air' ? 'skies' : p.unlock_category === 'land' ? 'savanna' : 'ocean');
   const heroImage = (p: Product) =>
     p.banner_image ?? species.find((s) => s.id === p.unlock_species_id)?.hero_image ?? p.images?.[0] ?? null;
 
@@ -82,7 +86,7 @@ export default function Shop() {
 
         {newest ? (
           <Pressable style={styles.hero} onPress={() => router.push(`/product/${newest.id}`)}>
-            {heroImage(newest) ? <FadeImage source={{ uri: heroImage(newest)! }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
+            <BannerArt uri={heroImage(newest)} biome={biomeOf(newest)} />
             <LinearGradient colors={['rgba(10,25,41,0)', 'rgba(10,25,41,0.85)']} style={StyleSheet.absoluteFill} />
             <View style={styles.newTag}>
               <Text style={styles.newTagText}>New</Text>
@@ -102,7 +106,7 @@ export default function Shop() {
               <Text style={styles.h2}>{sec.title}</Text>
               <Text style={styles.blurb}>{sec.blurb}</Text>
               {items.map((p) => (
-                <BannerCard key={p.id} product={p} image={heroImage(p)} />
+                <BannerCard key={p.id} product={p} image={heroImage(p)} biome={biomeOf(p)} />
               ))}
             </View>
           );
@@ -114,11 +118,18 @@ export default function Shop() {
   );
 }
 
-function BannerCard({ product, image }: { product: Product; image: string | null }) {
+/** The banner photo, or the habitat painting when there is none or it fails to load. */
+function BannerArt({ uri, biome }: { uri: string | null; biome: BiomeId }) {
+  const [failed, setFailed] = useState(false);
+  if (!uri || failed) return <Image source={SCENES[biome]} style={StyleSheet.absoluteFillObject} resizeMode="cover" />;
+  return <FadeImage source={{ uri }} style={StyleSheet.absoluteFillObject} resizeMode="cover" onError={() => setFailed(true)} />;
+}
+
+function BannerCard({ product, image, biome }: { product: Product; image: string | null; biome: BiomeId }) {
   const colours = product.swatches?.length || product.variants?.length || 0;
   return (
     <Pressable style={styles.card} onPress={() => router.push(`/product/${product.id}`)}>
-      {image ? <FadeImage source={{ uri: image }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
+      <BannerArt uri={image} biome={biome} />
       <LinearGradient colors={['rgba(10,25,41,0.85)', 'rgba(10,25,41,0.15)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
       <View style={styles.cardBody}>
         <Text style={styles.cardTitle} numberOfLines={2}>
