@@ -3,7 +3,9 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Mapbox, { Atmosphere, Camera, LineLayer, MapView, MarkerView, ShapeSource, StyleImport } from '@rnmapbox/maps';
 import type { BasemapConfig } from '@/mapSkins';
 import type { GlobePoint } from '@/api';
+import { SpeciesGlyph } from '@/components/SpeciesGlyph';
 import { haptic } from '@/haptics';
+import type { GlyphKey } from '@/speciesGlyph';
 import { colors, font } from '@/theme';
 
 // pk.… public token — safe to embed; billing is by monthly active users.
@@ -40,6 +42,7 @@ export function Globe({
   projection = 'globe',
   spin = true,
   focusAnimalId,
+  glyphFor,
 }: {
   points: GlobePoint[];
   onSelect?: (animalId: string) => void;
@@ -52,6 +55,8 @@ export function Globe({
   spin?: boolean;
   /** Fly the camera to this animal's marker whenever it changes. */
   focusAnimalId?: string;
+  /** Species silhouette shown in each marker name pill. */
+  glyphFor?: (p: GlobePoint) => GlyphKey;
 }) {
   const pts = useMemo(
     () => points.filter((p) => p.lat != null && p.lng != null),
@@ -202,6 +207,7 @@ export function Globe({
                 {p.hero_image ? <Image source={{ uri: p.hero_image }} resizeMode="cover" style={styles.photo} /> : null}
               </View>
               <View style={styles.namePill}>
+                {glyphFor ? <SpeciesGlyph glyph={glyphFor(p)} size={14} color={colors.onDark} bg={colors.night} /> : null}
                 <Text style={styles.name} numberOfLines={1}>
                   {p.name}
                 </Text>
@@ -277,6 +283,6 @@ const styles = StyleSheet.create({
   },
   bubbleOn: { borderColor: colors.gold },
   photo: { width: '100%', height: '100%' },
-  namePill: { marginTop: 3, backgroundColor: 'rgba(10,25,41,0.8)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, maxWidth: 110 },
+  namePill: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 3, backgroundColor: 'rgba(10,25,41,0.8)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, maxWidth: 110 },
   name: { fontFamily: font.extrabold, fontSize: 11, color: colors.onDark },
 });

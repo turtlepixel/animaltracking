@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Pressable, StyleSheet, useWindowDimensions, View, type FlatList } from 'react-native';
-import { FadeImage } from '@/components/FadeImage';
+import { SpeciesGlyph } from '@/components/SpeciesGlyph';
+import { glyphKeyFor } from '@/speciesGlyph';
 import { haptic } from '@/haptics';
 import { colors } from '@/theme';
 import type { Species } from '@/types';
@@ -18,7 +19,7 @@ interface Props {
  * A selection wheel of species icons, like the competitor's: icons snap to the
  * centre and shrink and fade toward the edges, the selection follows the
  * centred icon live while you scroll (with a light haptic tick), and tapping
- * an icon glides it to the centre.
+ * an icon glides it to the centre. Icons are species silhouettes (speciesGlyph.ts).
  */
 export function SpeciesCarousel({ species, owned, selectedId, onSelect }: Props) {
   const { width } = useWindowDimensions();
@@ -82,7 +83,7 @@ export function SpeciesCarousel({ species, owned, selectedId, onSelect }: Props)
           >
             <Animated.View style={{ transform: [{ scale }], opacity }}>
               <View style={[styles.circle, mine ? styles.owned : styles.unowned, on && styles.selected]}>
-                {item.hero_image ? <FadeImage source={{ uri: item.hero_image }} style={[styles.photo, !mine && styles.photoDim]} resizeMode="cover" /> : null}
+                <SpeciesGlyph glyph={glyphKeyFor(item.common_name, item.category)} size={40} color={mine || on ? colors.onDark : colors.onDarkSoft} bg={colors.night3} />
               </View>
             </Animated.View>
           </Pressable>
@@ -94,10 +95,8 @@ export function SpeciesCarousel({ species, owned, selectedId, onSelect }: Props)
 
 const styles = StyleSheet.create({
   item: { width: ITEM, height: ITEM + 14, alignItems: 'center', justifyContent: 'center' },
-  circle: { width: 56, height: 56, borderRadius: 28, overflow: 'hidden', backgroundColor: colors.night3, borderWidth: 2 },
+  circle: { width: 56, height: 56, borderRadius: 28, overflow: 'hidden', backgroundColor: colors.night3, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   owned: { borderColor: colors.gold },
   unowned: { borderColor: 'rgba(255,246,234,0.45)', borderStyle: 'dashed' },
   selected: { borderWidth: 3, borderColor: colors.onDark, borderStyle: 'solid' },
-  photo: { width: '100%', height: '100%' },
-  photoDim: { opacity: 0.55 },
 });

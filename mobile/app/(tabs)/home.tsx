@@ -8,6 +8,8 @@ import { Globe } from '@/components/Globe';
 import { MapSettingsSheet } from '@/components/MapSettingsSheet';
 import { FadeInUp } from '@/components/FadeInUp';
 import { SpeciesCarousel } from '@/components/SpeciesCarousel';
+import { SpeciesGlyph } from '@/components/SpeciesGlyph';
+import { glyphKeyFor } from '@/speciesGlyph';
 import { unlockedSkins } from '@/impact';
 import { effectiveSkin, globeBasemap, MAP_SKINS } from '@/mapSkins';
 import { usePrefs } from '@/prefs';
@@ -107,6 +109,10 @@ export default function Home() {
       <View style={StyleSheet.absoluteFill}>
         <Globe
           points={visiblePoints}
+          glyphFor={(p) => {
+            const s = species.find((x) => x.id === p.species_id);
+            return glyphKeyFor(s?.common_name ?? '', p.category);
+          }}
           onSelect={(id) => {
             // Hand the fly-in position over so tracking opens where the globe zoomed to.
             const p = points.find((x) => x.animal_id === id);
@@ -161,6 +167,7 @@ export default function Home() {
                   <Text style={styles.ctaText} numberOfLines={1}>
                     Track your first {selected.common_name}
                   </Text>
+                  <SpeciesGlyph glyph={glyphKeyFor(selected.common_name, selected.category)} size={24} color={colors.onDark} bg={colors.primary} />
                 </Pressable>
               )}
             </FadeInUp>
@@ -216,6 +223,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 40,
   },
   cta: {
+    flexDirection: 'row',
+    gap: 8,
     height: 46,
     paddingHorizontal: 24,
     borderRadius: 999,
