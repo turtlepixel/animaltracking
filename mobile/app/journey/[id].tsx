@@ -44,7 +44,9 @@ interface Pin {
 }
 
 export default function JourneyMap() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, lat, lng } = useLocalSearchParams<{ id: string; lat?: string; lng?: string }>();
+  // Opened from the globe fly-in: start at the same zoomed-in spot, then fit the track.
+  const startAt = lat && lng && Number.isFinite(+lat) && Number.isFinite(+lng) ? ([+lng, +lat] as [number, number]) : null;
   const animalId = String(id);
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -214,7 +216,7 @@ export default function JourneyMap() {
         onDidFinishLoadingMap={() => setMapReady(true)}
         onPress={() => setOpenPin(null)}
       >
-        <Camera ref={camera} />
+        <Camera ref={camera} defaultSettings={startAt ? { centerCoordinate: startAt, zoomLevel: 4.6 } : undefined} />
         <StyleImport id="basemap" existing config={journeyBasemap(skin)} />
 
         {/* Real terrain relief — the ground rises under the animal when tilted. */}

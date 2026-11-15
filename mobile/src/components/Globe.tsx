@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Mapbox, { Atmosphere, Camera, LineLayer, MapView, MarkerView, ShapeSource, StyleImport } from '@rnmapbox/maps';
 import type { BasemapConfig } from '@/mapSkins';
 import type { GlobePoint } from '@/api';
+import { haptic } from '@/haptics';
 import { colors, font } from '@/theme';
 
 // pk.… public token — safe to embed; billing is by monthly active users.
@@ -14,14 +15,18 @@ const COLOR: Record<string, string> = { sea: '#39D5C8', land: '#F2C14E', air: '#
 // zooms past this level, spinning stops. Higher = keeps spinning when closer.
 const SPIN_MAX_ZOOM = 2.6;
 
+// How long the fly-in to a tapped animal takes before tracking opens.
+const FLY_MS = 1300;
+
 export type GlobeProjection = 'globe' | 'mercator';
 
 /**
  * Native Mapbox globe (no WebView). 3D globe projection with satellite tiles,
  * a photo-avatar marker per unlocked animal at its last-known position, and a
  * great-circle arc back to where it was tagged.
- * The first tap on a marker selects it ("Tap to track"); the second calls
- * `onSelect` with the animal id. Tapping the map clears the selection.
+ * Tapping a marker flies the camera in to the animal with a "Loading…" pill,
+ * then calls `onSelect` so the tracking screen opens already zoomed in; the
+ * globe quietly zooms back out behind it for when you return.
  *
  * `styleURL` / `projection` switch the visual view; `spin` auto-rotates the
  * globe (pausing while the user is interacting).
@@ -52,15 +57,23 @@ export function Globe({
     () => points.filter((p) => p.lat != null && p.lng != null),
     [points],
   );
-  const [selected, setSelected] = useState<string | null>(null);
+  const [flying, setFlying] = useState<string | null>(null);
 
   function onMarkerPress(id: string) {
-    if (selected === id) {
-      setSelected(null);
+    const p = pts.find((x) => x.animal_id === id);
+    if (flying || !p) return;
+    setFlying(id);
+    haptic('light');
+    camPos.current = { lng: p.lng!, lat: p.lat! };
+    cameraRef.current?.setCamera({ centerCoordinate: [p.lng!, p.lat!], zoomLevel: 4.6, animationDuration: FLY_MS, animationMode: 'flyTo' });
+    setTimeout(() => {
       onSelect?.(id);
-    } else {
-      setSelected(id);
-    }
+      // Behind the tracking screen, settle back to the whole-globe view.
+      setTimeout(() => {
+        setFlying(null);
+        cameraRef.current?.setCamera({ centerCoordinate: [p.lng!, p.lat!], zoomLevel: 2.2, animationDuration: 0 });
+      }, 700);
+    }, FLY_MS + 150);
   }
 
   // One great-circle LineString per animal (tagged → last known).
@@ -142,7 +155,6 @@ export function Globe({
         pinchPanEnabled: true, // allow panning during a pinch
       }}
       onCameraChanged={onCameraChanged}
-      onPress={() => setSelected(null)}
       logoPosition={{ top: logoTop, left: 14 }}
       attributionPosition={{ top: logoTop, left: 96 }}
     >
@@ -179,12 +191,12 @@ export function Globe({
       </ShapeSource>
 
       {pts.map((p) => {
-        const on = selected === p.animal_id;
+        const on = flying === p.animal_id;
         return (
           <MarkerView key={p.animal_id} coordinate={[p.lng!, p.lat!]} anchor={{ x: 0.5, y: 0.5 }} allowOverlap>
             <Pressable style={styles.pin} onPress={() => onMarkerPress(p.animal_id)} hitSlop={8} accessibilityLabel={on ? `Track ${p.name}` : p.name}>
               <View style={[styles.trackPill, !on && styles.hidden]}>
-                <Text style={styles.trackText}>Tap to track</Text>
+                <Text style={styles.trackText}>Loading…</Text>
               </View>
               <View style={[styles.bubble, on && styles.bubbleOn]}>
                 {p.hero_image ? <Image source={{ uri: p.hero_image }} resizeMode="cover" style={styles.photo} /> : null}
@@ -241,7 +253,7 @@ function greatCircle(
   return coords;
 }
 
-// Styles for the avatar marker: "Tap to track" pill, photo circle, name pill.
+// Styles for the avatar marker: "Loading…" pill, photo circle, name pill.
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   pin: { alignItems: 'center' },

@@ -1,10 +1,11 @@
 import React, { useEffect, useRef } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, useWindowDimensions, View, type FlatList } from 'react-native';
 import { FadeImage } from '@/components/FadeImage';
+import { haptic } from '@/haptics';
 import { colors } from '@/theme';
 import type { Species } from '@/types';
 
-const ITEM = 64;
+const ITEM = 66;
 
 interface Props {
   species: Species[];
@@ -13,21 +14,44 @@ interface Props {
   onSelect(id: string): void;
 }
 
-/** Round species icons that snap to the centre; the centred one is selected. */
+/**
+ * A selection wheel of species icons, like the competitor's: icons snap to the
+ * centre and shrink and fade toward the edges, the selection follows the
+ * centred icon live while you scroll (with a light haptic tick), and tapping
+ * an icon glides it to the centre.
+ */
 export function SpeciesCarousel({ species, owned, selectedId, onSelect }: Props) {
   const { width } = useWindowDimensions();
   const list = useRef<FlatList<Species>>(null);
+  const scrollX = useRef(new Animated.Value(0)).current;
   const side = (width - ITEM) / 2;
   const selectedIndex = species.findIndex((s) => s.id === selectedId);
+  // The last selection made by scrolling: don't scroll back to it (that fights the finger).
+  const fromScroll = useRef<string | null>(null);
+  const lastIndex = useRef(-1);
 
-  // Keep the selected species centred when it changes from outside (or on load).
   useEffect(() => {
-    if (selectedIndex < 0) return;
+    if (selectedIndex < 0 || fromScroll.current === selectedId) return;
     list.current?.scrollToOffset({ offset: selectedIndex * ITEM, animated: true });
-  }, [selectedIndex]);
+  }, [selectedIndex, selectedId]);
+
+  const onScroll = Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], {
+    useNativeDriver: true,
+    listener: (e: { nativeEvent: { contentOffset: { x: number } } }) => {
+      const i = Math.max(0, Math.min(species.length - 1, Math.round(e.nativeEvent.contentOffset.x / ITEM)));
+      if (i === lastIndex.current) return;
+      lastIndex.current = i;
+      const s = species[i];
+      if (s && s.id !== selectedId) {
+        fromScroll.current = s.id;
+        haptic('light');
+        onSelect(s.id);
+      }
+    },
+  });
 
   return (
-    <FlatList
+    <Animated.FlatList
       ref={list}
       data={species}
       keyExtractor={(s) => s.id}
@@ -37,19 +61,30 @@ export function SpeciesCarousel({ species, owned, selectedId, onSelect }: Props)
       decelerationRate="fast"
       contentContainerStyle={{ paddingHorizontal: side }}
       getItemLayout={(_, i) => ({ length: ITEM, offset: ITEM * i, index: i })}
-      onMomentumScrollEnd={(e) => {
-        const i = Math.round(e.nativeEvent.contentOffset.x / ITEM);
-        const s = species[Math.max(0, Math.min(species.length - 1, i))];
-        if (s && s.id !== selectedId) onSelect(s.id);
-      }}
-      renderItem={({ item }) => {
+      onScroll={onScroll}
+      scrollEventThrottle={16}
+      renderItem={({ item, index }) => {
         const on = item.id === selectedId;
         const mine = owned.has(item.id);
+        // Distance from the centre, in items: 0 at the centre, ±2.5 near the edges.
+        const range = [(index - 3) * ITEM, (index - 1) * ITEM, index * ITEM, (index + 1) * ITEM, (index + 3) * ITEM];
+        const scale = scrollX.interpolate({ inputRange: range, outputRange: [0.62, 0.8, 1.12, 0.8, 0.62], extrapolate: 'clamp' });
+        const opacity = scrollX.interpolate({ inputRange: range, outputRange: [0.35, 0.75, 1, 0.75, 0.35], extrapolate: 'clamp' });
         return (
-          <Pressable style={styles.item} onPress={() => onSelect(item.id)} accessibilityLabel={item.common_name} accessibilityState={{ selected: on }}>
-            <View style={[styles.circle, on && styles.circleOn, mine && styles.owned, !mine && !on && styles.unowned]}>
-              {item.hero_image ? <FadeImage source={{ uri: item.hero_image }} style={styles.photo} resizeMode="cover" /> : null}
-            </View>
+          <Pressable
+            style={styles.item}
+            onPress={() => {
+              fromScroll.current = null;
+              onSelect(item.id);
+            }}
+            accessibilityLabel={item.common_name}
+            accessibilityState={{ selected: on }}
+          >
+            <Animated.View style={{ transform: [{ scale }], opacity }}>
+              <View style={[styles.circle, mine ? styles.owned : styles.unowned, on && styles.selected]}>
+                {item.hero_image ? <FadeImage source={{ uri: item.hero_image }} style={[styles.photo, !mine && styles.photoDim]} resizeMode="cover" /> : null}
+              </View>
+            </Animated.View>
           </Pressable>
         );
       }}
@@ -58,18 +93,11 @@ export function SpeciesCarousel({ species, owned, selectedId, onSelect }: Props)
 }
 
 const styles = StyleSheet.create({
-  item: { width: ITEM, height: ITEM + 8, alignItems: 'center', justifyContent: 'center' },
-  circle: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    overflow: 'hidden',
-    backgroundColor: colors.night3,
-    borderWidth: 2,
-    borderColor: 'rgba(255,246,234,0.35)',
-  },
-  circleOn: { width: 64, height: 64, borderRadius: 32 },
-  owned: { borderWidth: 3, borderColor: colors.gold },
-  unowned: { opacity: 0.5 },
+  item: { width: ITEM, height: ITEM + 14, alignItems: 'center', justifyContent: 'center' },
+  circle: { width: 56, height: 56, borderRadius: 28, overflow: 'hidden', backgroundColor: colors.night3, borderWidth: 2 },
+  owned: { borderColor: colors.gold },
+  unowned: { borderColor: 'rgba(255,246,234,0.45)', borderStyle: 'dashed' },
+  selected: { borderWidth: 3, borderColor: colors.onDark, borderStyle: 'solid' },
   photo: { width: '100%', height: '100%' },
+  photoDim: { opacity: 0.55 },
 });

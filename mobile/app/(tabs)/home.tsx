@@ -6,6 +6,7 @@ import { getAllSpecies, getMyAnimals, getMyGlobePoints, getProductForSpecies } f
 import type { GlobePoint } from '@/api';
 import { Globe } from '@/components/Globe';
 import { MapSettingsSheet } from '@/components/MapSettingsSheet';
+import { FadeInUp } from '@/components/FadeInUp';
 import { SpeciesCarousel } from '@/components/SpeciesCarousel';
 import { unlockedSkins } from '@/impact';
 import { effectiveSkin, globeBasemap, MAP_SKINS } from '@/mapSkins';
@@ -106,7 +107,11 @@ export default function Home() {
       <View style={StyleSheet.absoluteFill}>
         <Globe
           points={visiblePoints}
-          onSelect={(id) => router.push(`/journey/${id}`)}
+          onSelect={(id) => {
+            // Hand the fly-in position over so tracking opens where the globe zoomed to.
+            const p = points.find((x) => x.animal_id === id);
+            router.push(p?.lat != null && p?.lng != null ? `/journey/${id}?lat=${p.lat}&lng=${p.lng}` : `/journey/${id}`);
+          }}
           styleURL={skin.styleURL}
           basemap={globeBasemap(skin)}
           logoTop={insets.top + 64}
@@ -142,18 +147,25 @@ export default function Home() {
 
       {/* Footer (overlay) */}
       <View style={[styles.footer, { paddingBottom: insets.bottom + layout.tabBarSpace }]} pointerEvents="box-none">
-        {selected && !owned.has(selected.id) ? (
-          <Pressable style={[styles.cta, opening && { opacity: 0.6 }]} disabled={opening} onPress={() => trackFirst(selected)}>
-            <Text style={styles.ctaText} numberOfLines={1}>
-              Track your first {selected.common_name}
-            </Text>
-          </Pressable>
-        ) : null}
-        {selected ? (
-          <Text style={styles.speciesLabel} numberOfLines={1}>
-            {selected.common_name}
-          </Text>
-        ) : null}
+        {/* One slot above the wheel: the species name if you follow it, else the
+            "Track your first" pill. It swaps in with a quick rise on every change. */}
+        <View style={styles.slot} pointerEvents="box-none">
+          {selected ? (
+            <FadeInUp key={selected.id} delay={0}>
+              {owned.has(selected.id) ? (
+                <Text style={styles.speciesLabel} numberOfLines={1}>
+                  {selected.common_name}
+                </Text>
+              ) : (
+                <Pressable style={[styles.cta, opening && { opacity: 0.6 }]} disabled={opening} onPress={() => trackFirst(selected)}>
+                  <Text style={styles.ctaText} numberOfLines={1}>
+                    Track your first {selected.common_name}
+                  </Text>
+                </Pressable>
+              )}
+            </FadeInUp>
+          ) : null}
+        </View>
         <SpeciesCarousel species={species} owned={owned} selectedId={selectedSpecies} onSelect={setSelectedSpecies} />
       </View>
 
@@ -193,6 +205,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
+  slot: { height: 58, justifyContent: 'flex-end', alignItems: 'center', alignSelf: 'stretch' },
   speciesLabel: {
     fontFamily: font.black,
     fontSize: 17,
