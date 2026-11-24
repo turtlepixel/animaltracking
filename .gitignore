@@ -53,3 +53,6 @@ Thumbs.db
 
 # Competitor reference screenshots: local only, never commit
 docs/reference/fahlo/
+
+# Raw Higgsfield downloads (the app uses the re-cut loops in mobile/assets/art)
+mobile/assets/clips/

@@ -10,6 +10,15 @@ export const SCENES: Record<BiomeId, ImageSourcePropType> = {
   skies: require('../../../assets/art/scene-skies.jpg'),
 };
 
+// The same scenes, gently animated (made in Higgsfield from the stills above and
+// re-cut to loop seamlessly). Each poster is its loop's own first frame.
+export const SCENE_LOOPS: Record<BiomeId, { poster: ImageSourcePropType; video: number }> = {
+  ocean: { poster: require('../../../assets/art/scene-ocean-poster.jpg'), video: require('../../../assets/art/scene-ocean-loop.mp4') },
+  savanna: { poster: require('../../../assets/art/scene-savanna-poster.jpg'), video: require('../../../assets/art/scene-savanna-loop.mp4') },
+  forest: { poster: require('../../../assets/art/scene-forest-poster.jpg'), video: require('../../../assets/art/scene-forest-loop.mp4') },
+  skies: { poster: require('../../../assets/art/scene-skies-poster.jpg'), video: require('../../../assets/art/scene-skies-loop.mp4') },
+};
+
 export const BADGES: Record<BiomeId, { earned: ImageSourcePropType; locked: ImageSourcePropType }> = {
   ocean: { earned: require('../../../assets/art/badge-ocean.png'), locked: require('../../../assets/art/badge-ocean-locked.png') },
   savanna: { earned: require('../../../assets/art/badge-savanna.png'), locked: require('../../../assets/art/badge-savanna-locked.png') },

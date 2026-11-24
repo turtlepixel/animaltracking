@@ -1,9 +1,10 @@
 import React from 'react';
-import { Image, StyleSheet } from 'react-native';
 import type { BiomeId } from '@/biomes';
-import { SCENES } from './assets';
+import { SCENE_LOOPS } from './assets';
+import { LoopingArt } from './LoopingArt';
 
-/** The habitat's painted scene, filling its parent like a cover photo. */
+/** The habitat's painted scene, gently animated, filling its parent like a cover photo. */
 export function BiomeScene({ biome }: { biome: BiomeId }) {
-  return <Image source={SCENES[biome]} style={StyleSheet.absoluteFill} resizeMode="cover" />;
+  const { poster, video } = SCENE_LOOPS[biome];
+  return <LoopingArt poster={poster} video={video} />;
 }
