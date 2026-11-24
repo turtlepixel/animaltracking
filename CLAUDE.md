@@ -84,6 +84,8 @@ checkout returns 503 / the callback returns 403. Never add a fallback default.
 Also before launch: `drop function if exists dev_reset_me();`, unset `ALLOW_MOCK`,
 switch `PAYMENT_PROVIDER=paysera`, and replace the three fabricated seed animals
 (Lola, Kai, Luna — invented data among otherwise real published studies).
+Also replace the AI concept bracelet photos (`tools/photos/assets/products/`) with
+real photos of the stock actually sold, and update the "woven cord" product copy.
 
 ## Backend pieces the app now expects
 
