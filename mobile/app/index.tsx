@@ -1,11 +1,10 @@
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
-import { FadeImage } from '@/components/FadeImage';
-import { WELCOME_HERO } from '@/components/art/assets';
+import { WelcomeBackdrop } from '@/components/art/WelcomeBackdrop';
 import { LogoMark } from '@/components/art/LogoMark';
 import { colors, font } from '@/theme';
 
@@ -14,7 +13,7 @@ export default function Welcome() {
   return (
     <LinearGradient colors={[colors.night2, colors.night3]} style={styles.fill}>
       <View style={styles.heroArt}>
-        <Image source={WELCOME_HERO} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+        <WelcomeBackdrop />
       </View>
       <LinearGradient
         colors={['rgba(10,25,41,0)', colors.night2]}

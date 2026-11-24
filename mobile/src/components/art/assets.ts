@@ -19,4 +19,8 @@ export const BADGES: Record<BiomeId, { earned: ImageSourcePropType; locked: Imag
 
 export const REVEAL_RING: ImageSourcePropType = require('../../../assets/art/reveal-medallion.png');
 export const CARD_BACK: ImageSourcePropType = require('../../../assets/art/reveal-card-back.jpg');
-export const WELCOME_HERO: ImageSourcePropType = require('../../../assets/art/welcome-hero.jpg');
+// The welcome loop was animated from welcome-hero.jpg (kept as its source art);
+// the poster is the loop's own first frame, so the fade from still to video
+// doesn't shift.
+export const WELCOME_POSTER: ImageSourcePropType = require('../../../assets/art/welcome-poster.jpg');
+export const WELCOME_LOOP: number = require('../../../assets/art/welcome-loop.mp4');
