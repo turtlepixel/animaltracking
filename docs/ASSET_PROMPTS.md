@@ -1,0 +1,73 @@
+# Wanderwild — image & video prompts (Higgsfield)
+
+The Higgsfield free trial only runs from **Claude chat (claude.ai) or Cowork with
+the Higgsfield connector on** — not from Claude Code. So: paste each batch below
+into Claude chat, download what you like, save it into **`Downloads/wanderwild/`**
+with the exact filename given, then tell Claude Code "assets are in" and it
+cuts them out, sizes them, checks them and wires them into the app.
+
+Tip: ask for 2 versions of each and keep the best one. Reject anything with
+warped beads, extra limbs on a charm, text, or logos.
+
+---
+
+## Batch A — shop bracelet photos (7 images)
+
+Concept images until a supplier is chosen (see CLAUDE.md before-launch list).
+Paste as one message:
+
+```text
+Using Higgsfield with my unlimited trial, generate 7 product concept images with GPT Image 2.6, square 1:1, 2k. Same setup for all of them so they look like one set:
+
+Setup: studio product photo of a stretch bracelet of 8 mm round natural stone beads lying flat in a relaxed oval, seen from slightly above (about 30 degrees), one small animal charm at the front centre. Plain warm cream background (#FDF1E1), soft diffused daylight from the upper left, gentle soft shadow under the bracelet, shallow depth of field, crisp bead texture, photorealistic e-commerce look. No logos, no text, no badges, no circles or shapes in the background, no hands, no props.
+
+1. wolf: polished grey labradorite and black onyx beads with subtle blue flash; charm is a small antique-silver howling wolf head.
+2. vip: warm golden tiger-eye beads with a few matte black onyx beads; charm is a small gold sun disc with rays.
+3. tortoise: warm brown picture-jasper beads; charm is a small antique-bronze tortoise seen from above with a domed patterned shell.
+4. elephant: matte black lava-stone beads with two small antique-silver spacer beads; charm is a small antique-silver elephant in side view with its trunk raised.
+5. humpback: deep blue sodalite beads with white veins; charm is a small antique-silver whale tail (fluke).
+6. osprey: white howlite beads with grey veining; charm is a small antique-silver bird of prey with outstretched wings.
+7. vulture: dark red-brown jasper beads; charm is a small antique-bronze feather.
+```
+
+Save as: `wolf-bracelet.png`, `vip-bracelet.png`, `tortoise-bracelet.png`,
+`elephant-bracelet.png`, `humpback-bracelet.png`, `osprey-bracelet.png`,
+`vulture-bracelet.png` (jpg/webp is fine too — Claude converts).
+
+---
+
+## Batch B — moving habitat scenes (4 videos)
+
+Brings the painted habitat art (Impact → habitat pages) to life, like the
+welcome screen. One message **per scene**, attaching that scene's image from
+`mobile/assets/art/`:
+
+```text
+Using Higgsfield with my unlimited trial: image-to-video with Seedance 2.5 in omni_reference mode. Use the attached image as BOTH the start_image and end_image (seamless loop). 16:9, 8 seconds, 1080p, generate_audio off.
+
+Prompt: Gently animate this flat painted storybook illustration as a calm, seamless looping background. Locked-off static camera: no zoom, no pan, no camera movement. Keep the exact art style, colours, composition and framing; nothing new appears and nothing disappears. Subtle ambient motion only: <MOTION>. Slow, peaceful, dreamy motion. No text, no people, no added animals.
+```
+
+Replace `<MOTION>` with:
+
+| Attach | Save video as | `<MOTION>` |
+|---|---|---|
+| `scene-ocean.jpg` | `scene-ocean.mp4` | the water surface ripples, light rays shimmer underwater, the sea animals glide slowly, small bubbles rise, clouds drift |
+| `scene-savanna.jpg` | `scene-savanna.mp4` | the tall grass sways in a warm breeze, heat haze shimmers, acacia leaves stir, the animals move slowly, clouds drift |
+| `scene-forest.jpg` | `scene-forest.mp4` | leaves and branches sway gently, soft sunbeams flicker through the canopy, mist drifts, a few leaves fall slowly |
+| `scene-skies.jpg` | `scene-skies.mp4` | clouds drift slowly, birds glide and circle on the wind, the sun glows softly, distant water sparkles |
+
+---
+
+## Batch C — promo video (later)
+
+An app-store / social promo needs real screen recordings of the finished app
+(globe, reveal, tracking), so do it after the next dev build. Claude Code will
+write that brief then.
+
+---
+
+## Already done
+
+- Welcome screen loop — `mobile/assets/art/welcome-loop.mp4`
+- Turtle bracelet — `tools/photos/assets/products/turtle-bracelet.png`
