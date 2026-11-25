@@ -59,6 +59,44 @@ Replace `<MOTION>` with:
 
 ---
 
+## Batch D — shop banners, one per animal (7 images)
+
+The wide artwork behind each animal's card in the Shop tab (and the big "New"
+banner at the top). Today those cards use the species photo, which crops badly
+in a short wide card and doesn't match the painted look of the rest of the app.
+Painted banners also need no photo credit.
+
+Paste as **one** message, attaching the four habitat paintings
+`scene-ocean.jpg`, `scene-savanna.jpg`, `scene-forest.jpg`, `scene-skies.jpg`
+from `mobile/assets/art/` as the style reference:
+
+```text
+Using Higgsfield with my unlimited trial, generate 7 wide illustrations with GPT Image 2.6, 16:9, 2k, using the 4 attached paintings as the style reference for all of them, so the set looks like one family with those paintings.
+
+Style (all 7): flat layered storybook painting exactly like the attached images: soft paper grain, smooth layered bands of colour, gentle light rays, warm palette (cream, sand, coral, gold) with deep navy for silhouettes and shadows. No outlines, no photorealism, no text, no logos, no frames, no people.
+
+Composition (all 7, important): the animal is the clear hero, large, fully visible, placed just right of centre, facing left. Keep the whole animal inside the middle half of the image height (the picture is cropped into a thin wide strip). The left third is calm, simple background with no detail, for a title to sit on. Nothing important near the top or bottom edges.
+
+1. turtle: a loggerhead sea turtle swimming underwater, sun rays from the surface, a few small fish, soft teal and blue water fading into the warm surface light.
+2. wolf: a grey wolf standing on a snowy ridge in a pine forest at dawn, soft pink and gold sky, navy pine silhouettes.
+3. tortoise: a Galápagos giant tortoise walking on a volcanic island with cactus trees and low scrub, golden evening light, the sea in the distance.
+4. elephant: an African elephant walking across the savanna at sunset, acacia trees, warm coral and gold bands of sky.
+5. humpback: a humpback whale breaching out of the ocean, big splash, wide sunset sky, a few seabirds.
+6. osprey: an osprey in flight with wings spread over a calm lake, a fish in its talons, morning mist and soft hills.
+7. vulture: a turkey vulture soaring with wings spread above red canyon cliffs, warm afternoon sky with long clouds.
+```
+
+Save as: `turtle-banner`, `wolf-banner`, `tortoise-banner`, `elephant-banner`,
+`humpback-banner`, `osprey-banner`, `vulture-banner` (png, jpg or webp) into
+`Downloads/wanderwild/`. Claude Code then sizes and compresses them, checks the
+crop in both card shapes, and loads them with
+`tools/photos/set-banners.mjs` (needs `supabase/.env`).
+
+Reject any where the animal has extra legs, a warped face, or is cut off by
+the edge, or where text appears.
+
+---
+
 ## Batch C — promo video (later)
 
 An app-store / social promo needs real screen recordings of the finished app
