@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { colors, font, radius } from '@/theme';
 
 /** Dark settings header with a back button and a wave edge into the cream page. */
@@ -31,14 +31,16 @@ export function SettingsSection({ title, children }: { title: string; children: 
   );
 }
 
-/** One row: label (+ optional detail) and either a chevron or a trailing control. */
+/** One row: optional icon, label (+ optional detail), then a chevron or a trailing control. */
 export function SettingsRow({
+  icon,
   label,
   detail,
   onPress,
   right,
   last,
 }: {
+  icon?: IconName;
   label: string;
   detail?: string;
   onPress?: () => void;
@@ -46,7 +48,16 @@ export function SettingsRow({
   last?: boolean;
 }) {
   return (
-    <Pressable style={[styles.row, !last && styles.divider]} onPress={onPress} disabled={!onPress}>
+    <Pressable
+      style={({ pressed }) => [styles.row, !last && styles.divider, pressed && onPress && styles.pressed]}
+      onPress={onPress}
+      disabled={!onPress}
+    >
+      {icon ? (
+        <View style={styles.iconWrap}>
+          <Icon name={icon} size={18} color={colors.forest} />
+        </View>
+      ) : null}
       <View style={{ flex: 1 }}>
         <Text style={styles.label}>{label}</Text>
         {detail ? <Text style={styles.detail}>{detail}</Text> : null}
@@ -67,6 +78,8 @@ const styles = StyleSheet.create({
   card: { borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: 'rgba(27,42,65,0.08)', overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 17, paddingVertical: 15, minHeight: 54 },
   divider: { borderBottomWidth: 1, borderBottomColor: 'rgba(27,42,65,0.08)' },
+  pressed: { backgroundColor: 'rgba(27,42,65,0.05)' },
+  iconWrap: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(31,78,121,0.09)', alignItems: 'center', justifyContent: 'center' },
   label: { fontFamily: font.extrabold, fontSize: 14.5, color: colors.ink },
   detail: { fontFamily: font.bold, fontSize: 12, color: colors.muted, marginTop: 2 },
   chev: { fontFamily: font.bold, fontSize: 22, color: colors.faint },

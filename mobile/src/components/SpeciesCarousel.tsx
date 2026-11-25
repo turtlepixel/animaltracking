@@ -29,17 +29,47 @@ export function SpeciesCarousel({ species, owned, selectedId, onSelect }: Props)
   const selectedIndex = species.findIndex((s) => s.id === selectedId);
   // The last selection made by scrolling: don't scroll back to it (that fights the finger).
   const fromScroll = useRef<string | null>(null);
+  // While we glide to a selection, ignore the species the wheel passes on the
+  // way; otherwise each one briefly becomes the selection (label, haptic and
+  // globe all flicker) before the target lands.
+  const gliding = useRef<number | null>(null);
   const lastIndex = useRef(-1);
+  // A scroll asked for before the list's content is laid out is clamped to 0,
+  // which left the wheel centred on the first species while another was
+  // selected. So the first placement waits until the content is wide enough,
+  // and jumps there without animation.
+  const placed = useRef(false);
+  const contentW = useRef(0);
+
+  function place() {
+    if (placed.current || selectedIndex < 0) return;
+    if (contentW.current < 2 * side + (selectedIndex + 1) * ITEM) return;
+    placed.current = true;
+    scrollTo(selectedIndex, false);
+  }
+
+  function scrollTo(index: number, animated: boolean) {
+    gliding.current = index;
+    lastIndex.current = index;
+    list.current?.scrollToOffset({ offset: index * ITEM, animated });
+    if (!animated) gliding.current = null;
+  }
 
   useEffect(() => {
-    if (selectedIndex < 0 || fromScroll.current === selectedId) return;
-    list.current?.scrollToOffset({ offset: selectedIndex * ITEM, animated: true });
+    if (selectedIndex < 0) return;
+    if (!placed.current) return place();
+    if (fromScroll.current === selectedId) return;
+    scrollTo(selectedIndex, true);
   }, [selectedIndex, selectedId]);
 
   const onScroll = Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], {
     useNativeDriver: true,
     listener: (e: { nativeEvent: { contentOffset: { x: number } } }) => {
       const i = Math.max(0, Math.min(species.length - 1, Math.round(e.nativeEvent.contentOffset.x / ITEM)));
+      if (gliding.current != null) {
+        if (i === gliding.current) gliding.current = null;
+        return;
+      }
       if (i === lastIndex.current) return;
       lastIndex.current = i;
       const s = species[i];
@@ -50,6 +80,11 @@ export function SpeciesCarousel({ species, owned, selectedId, onSelect }: Props)
       }
     },
   });
+
+  // A finger on the wheel always wins over a glide still in progress.
+  const onScrollBeginDrag = () => {
+    gliding.current = null;
+  };
 
   return (
     <Animated.FlatList
@@ -63,6 +98,11 @@ export function SpeciesCarousel({ species, owned, selectedId, onSelect }: Props)
       contentContainerStyle={{ paddingHorizontal: side }}
       getItemLayout={(_, i) => ({ length: ITEM, offset: ITEM * i, index: i })}
       onScroll={onScroll}
+      onScrollBeginDrag={onScrollBeginDrag}
+      onContentSizeChange={(w) => {
+        contentW.current = w;
+        place();
+      }}
       scrollEventThrottle={16}
       renderItem={({ item, index }) => {
         const on = item.id === selectedId;

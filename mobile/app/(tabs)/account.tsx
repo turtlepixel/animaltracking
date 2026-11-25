@@ -65,17 +65,19 @@ export default function Profile() {
   return (
     <View style={styles.fill}>
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+        {/* Name sits between the two buttons, never over them: it used to
+            overlap them and swallow most taps on Settings. */}
         <View style={styles.headerRow}>
-          <Pressable style={styles.iconBtn} onPress={() => router.push('/scan')} accessibilityLabel="Scan a code">
-<Icon name="scan" size={20} color={colors.onDark} />
+          <Pressable style={styles.iconBtn} hitSlop={8} onPress={() => router.push('/scan')} accessibilityLabel="Scan a code">
+            <Icon name="scan" size={20} color={colors.onDark} />
           </Pressable>
-          <Pressable style={styles.iconBtn} onPress={() => router.push('/settings')} accessibilityLabel="Settings">
+          <Text style={styles.name} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+            {profile?.display_name?.trim() || 'Explorer'}
+          </Text>
+          <Pressable style={styles.iconBtn} hitSlop={8} onPress={() => router.push('/settings')} accessibilityLabel="Settings">
             <Icon name="settings" size={22} color={colors.onDark} />
           </Pressable>
         </View>
-        <Text style={styles.name} numberOfLines={1}>
-          {profile?.display_name?.trim() || 'Explorer'}
-        </Text>
         {profile?.created_at ? <Text style={styles.meta}>{joinedLabel(profile.created_at)}</Text> : null}
         <Text style={styles.tracking}>{adoptions.length} Tracking</Text>
       </View>
@@ -156,9 +158,9 @@ function MenuItem({ label, sub, last, onPress }: { label: string; sub?: string; 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
   header: { backgroundColor: colors.night, paddingHorizontal: 22, paddingBottom: 24, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
-  headerRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 14 },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,246,234,0.12)', alignItems: 'center', justifyContent: 'center' },
-  name: { fontFamily: font.display, fontSize: 34, color: colors.onDark, textAlign: 'center', marginTop: -36, paddingHorizontal: 44 },
+  name: { flex: 1, fontFamily: font.display, fontSize: 32, color: colors.onDark, textAlign: 'center' },
   meta: { fontFamily: font.bold, fontSize: 13.5, color: colors.onDarkSoft, marginTop: 4, textAlign: 'center' },
   tracking: { fontFamily: font.black, fontSize: 15, color: colors.onDark, marginTop: 2, textAlign: 'center' },
   impact: { borderRadius: radius.lg, backgroundColor: colors.forest, padding: 20 },

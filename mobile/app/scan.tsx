@@ -70,7 +70,9 @@ export default function Scan() {
         </Text>
         {__DEV__ ? (
           // Testing shortcut — REMOVE BEFORE LAUNCH with the rest of the dev tools.
-          <Text style={styles.sim} onPress={() => handleCode('WNDR8K4T')}>
+          // Tries every test code in turn (like Profile → Reveal), not one fixed
+          // code that stays used up once any account has claimed it.
+          <Text style={styles.sim} onPress={() => router.replace('/reveal?dev=1')}>
             Simulate a scan
           </Text>
         ) : null}

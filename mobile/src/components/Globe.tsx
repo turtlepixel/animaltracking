@@ -69,14 +69,13 @@ export function Globe({
     if (flying || !p) return;
     setFlying(id);
     haptic('light');
-    camPos.current = { lng: p.lng!, lat: p.lat! };
-    cameraRef.current?.setCamera({ centerCoordinate: [p.lng!, p.lat!], zoomLevel: 4.6, animationDuration: FLY_MS, animationMode: 'flyTo' });
+    moveCamera({ centerCoordinate: [p.lng!, p.lat!], zoomLevel: 4.6, animationDuration: FLY_MS, animationMode: 'flyTo' });
     setTimeout(() => {
       onSelect?.(id);
       // Behind the tracking screen, settle back to the whole-globe view.
       setTimeout(() => {
         setFlying(null);
-        cameraRef.current?.setCamera({ centerCoordinate: [p.lng!, p.lat!], zoomLevel: 2.2, animationDuration: 0 });
+        moveCamera({ centerCoordinate: [p.lng!, p.lat!], zoomLevel: 2.2, animationDuration: 0 });
       }, 700);
     }, FLY_MS + 150);
   }
@@ -108,12 +107,26 @@ export function Globe({
   const interacting = useRef(false);
   const zoom = useRef(pts.length ? 2.2 : 1);
   const camPos = useRef({ lng: center[0], lat: center[1] });
+  // While a camera move we started is still animating, the spin must not touch
+  // the camera: each spin step replaces the move, which stops it a fraction of
+  // a second in (the globe would barely turn toward the animal).
+  const holdUntil = useRef(0);
+  const [mapReady, setMapReady] = useState(false);
+
+  function moveCamera(settings: { centerCoordinate: [number, number]; zoomLevel: number; animationDuration: number; animationMode?: string }) {
+    if (!cameraRef.current) return;
+    holdUntil.current = Date.now() + settings.animationDuration + 250;
+    camPos.current = { lng: settings.centerCoordinate[0], lat: settings.centerCoordinate[1] };
+    zoom.current = settings.zoomLevel;
+    cameraRef.current.setCamera(settings);
+  }
 
   useEffect(() => {
     if (!spin) return;
     const id = setInterval(() => {
-      // Pause while the user drags OR once they've zoomed in past the threshold.
-      if (interacting.current || zoom.current > SPIN_MAX_ZOOM || !cameraRef.current) return;
+      // Pause while the user drags, while one of our camera moves runs, and
+      // once zoomed in past the threshold.
+      if (interacting.current || Date.now() < holdUntil.current || zoom.current > SPIN_MAX_ZOOM || !cameraRef.current) return;
       let lng = camPos.current.lng + 0.25;
       if (lng > 180) lng -= 360;
       camPos.current.lng = lng;
@@ -126,13 +139,15 @@ export function Globe({
     return () => clearInterval(id);
   }, [spin]);
 
-  // Zooming in past SPIN_MAX_ZOOM also parks the auto-spin on the animal.
+  // Turn the globe to the focused animal. Zooming in past SPIN_MAX_ZOOM also
+  // parks the auto-spin on it. Waits for the map, since a camera set before
+  // the map has loaded is dropped.
   useEffect(() => {
+    if (!mapReady) return;
     const p = pts.find((x) => x.animal_id === focusAnimalId);
-    if (!p || !cameraRef.current) return;
-    camPos.current = { lng: p.lng!, lat: p.lat! };
-    cameraRef.current.setCamera({ centerCoordinate: [p.lng!, p.lat!], zoomLevel: 3, animationDuration: 1200 });
-  }, [focusAnimalId, pts]);
+    if (!p) return;
+    moveCamera({ centerCoordinate: [p.lng!, p.lat!], zoomLevel: 3, animationDuration: 1400, animationMode: 'flyTo' });
+  }, [focusAnimalId, pts, mapReady]);
 
   const onCameraChanged = (state: any) => {
     interacting.current = !!state?.gestures?.isGestureActive;
@@ -160,6 +175,7 @@ export function Globe({
         pinchPanEnabled: true, // allow panning during a pinch
       }}
       onCameraChanged={onCameraChanged}
+      onDidFinishLoadingMap={() => setMapReady(true)}
       logoPosition={{ top: logoTop, left: 14 }}
       attributionPosition={{ top: logoTop, left: 96 }}
     >

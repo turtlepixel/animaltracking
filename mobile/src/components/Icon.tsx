@@ -22,7 +22,19 @@ export type IconName =
   | 'cart'
   | 'plus'
   | 'minus'
-  | 'help';
+  | 'help'
+  | 'user'
+  | 'mail'
+  | 'ruler'
+  | 'eye'
+  | 'info'
+  | 'pin'
+  | 'gift'
+  | 'star'
+  | 'bug'
+  | 'doc'
+  | 'shield'
+  | 'logout';
 
 export function Icon({ name, size = 22, color = colors.ink }: { name: IconName; size?: number; color?: string }) {
   const stroke = { fill: 'none', stroke: color, strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -76,6 +88,54 @@ export function Icon({ name, size = 22, color = colors.ink }: { name: IconName; 
           <Circle cx={12} cy={18} r={1.2} fill={color} />
         </>
       ) : null}
+      {name === 'user' ? (
+        <>
+          <Circle cx={12} cy={8} r={4} {...stroke} />
+          <Path d="M4 21a8 8 0 0116 0" {...stroke} />
+        </>
+      ) : null}
+      {name === 'mail' ? (
+        <>
+          <Rect x={3} y={5} width={18} height={14} rx={2.5} {...stroke} />
+          <Path d="M4 7l8 6 8-6" {...stroke} />
+        </>
+      ) : null}
+      {name === 'ruler' ? <Path d="M3 16.5L16.5 3 21 7.5 7.5 21zM7 12.5l2 2M10 9.5l2 2M13 6.5l2 2" {...stroke} /> : null}
+      {name === 'eye' ? (
+        <>
+          <Path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" {...stroke} />
+          <Circle cx={12} cy={12} r={3} {...stroke} />
+        </>
+      ) : null}
+      {name === 'info' ? (
+        <>
+          <Circle cx={12} cy={12} r={9} {...stroke} />
+          <Path d="M12 11v6" {...stroke} />
+          <Circle cx={12} cy={7.5} r={1.2} fill={color} />
+        </>
+      ) : null}
+      {name === 'pin' ? (
+        <>
+          <Path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z" {...stroke} />
+          <Circle cx={12} cy={9.5} r={2.5} {...stroke} />
+        </>
+      ) : null}
+      {name === 'gift' ? (
+        <>
+          <Rect x={3.5} y={8} width={17} height={4} rx={1} {...stroke} />
+          <Path d="M5 12v8h14v-8M12 8v12M12 8c-1-3-5-4-5-1.5S12 8 12 8zM12 8c1-3 5-4 5-1.5S12 8 12 8z" {...stroke} />
+        </>
+      ) : null}
+      {name === 'star' ? <Path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" {...stroke} /> : null}
+      {name === 'bug' ? (
+        <>
+          <Rect x={7} y={8} width={10} height={12} rx={5} {...stroke} />
+          <Path d="M9 8a3 3 0 016 0M12 12v8M3 13h4M17 13h4M4 7l3 2.5M20 7l-3 2.5M4 19l3-2M20 19l-3-2" {...stroke} />
+        </>
+      ) : null}
+      {name === 'doc' ? <Path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" {...stroke} /> : null}
+      {name === 'shield' ? <Path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5" {...stroke} /> : null}
+      {name === 'logout' ? <Path d="M14 4H6a2 2 0 00-2 2v12a2 2 0 002 2h8M10 12h11M17 8l4 4-4 4" {...stroke} /> : null}
     </Svg>
   );
 }
