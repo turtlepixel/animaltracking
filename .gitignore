@@ -56,3 +56,6 @@ docs/reference/fahlo/
 
 # Raw Higgsfield downloads (the app uses the re-cut loops in mobile/assets/art)
 mobile/assets/clips/
+
+# Raw Higgsfield shop banner exports (prepared copies live in tools/photos/assets/banners)
+mobile/assets/shop-photos/

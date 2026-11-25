@@ -125,8 +125,14 @@ function BannerArt({ uri, biome }: { uri: string | null; biome: BiomeId }) {
   return <FadeImage source={{ uri }} style={StyleSheet.absoluteFillObject} resizeMode="cover" onError={() => setFailed(true)} />;
 }
 
+// Only real product shots (cut-outs uploaded under products/ by
+// tools/photos/set-product-image.mjs) sit on the banner. Until those exist a
+// product's first image is a wildlife photo, which would cover the animal.
+const isProductShot = (url: string | undefined) => !!url && url.includes('/animal-photos/products/');
+
 function BannerCard({ product, image, biome }: { product: Product; image: string | null; biome: BiomeId }) {
   const colours = product.swatches?.length || product.variants?.length || 0;
+  const shot = product.images?.[0];
   return (
     <Pressable style={styles.card} onPress={() => router.push(`/product/${product.id}`)}>
       <BannerArt uri={image} biome={biome} />
@@ -137,8 +143,8 @@ function BannerCard({ product, image, biome }: { product: Product; image: string
         </Text>
         {colours > 0 ? <Text style={styles.cardSub}>{colours} colour{colours === 1 ? '' : 's'}</Text> : null}
       </View>
-      {product.images?.[0] && product.images[0] !== image ? (
-        <FadeImage source={{ uri: product.images[0] }} style={styles.cardProduct} resizeMode="contain" />
+      {shot && shot !== image && isProductShot(shot) ? (
+        <FadeImage source={{ uri: shot }} style={styles.cardProduct} resizeMode="contain" />
       ) : null}
       {product.collection === 'off_season' ? (
         <View style={styles.ribbon}>
