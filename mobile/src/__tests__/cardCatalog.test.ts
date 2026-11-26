@@ -1,0 +1,90 @@
+import { buildCatalog, cardLine, formatCardNo, liveStatus } from '@/cardCatalog';
+import type { Adoption, Animal, Species } from '@/types';
+
+const sp = (id: string, name: string, biome: Species['biome'], extra: Partial<Species> = {}) =>
+  ({ id, common_name: name, biome, fun_facts: [], ...extra } as Species);
+const turtle = sp('s-turtle', 'Loggerhead sea turtle', 'ocean');
+const whale = sp('s-whale', 'Humpback whale', 'ocean');
+const wolf = sp('s-wolf', 'Gray wolf', 'forest');
+const gull = sp('s-gull', 'Herring gull', 'skies');
+const odd = sp('s-odd', 'Mystery newt', null);
+
+const an = (id: string, name: string, species: Species, extra: Partial<Animal> = {}) =>
+  ({ id, name, species_id: species.id, species, rarity: 'common', status: 'active', is_assignable: true, total_km: 0, total_days: 0, ...extra } as Animal);
+
+const animals = [
+  an('a-wolf', 'Ash', wolf),
+  an('a-kai', 'Kai', turtle, { rarity: 'legendary' }),
+  an('a-luna', 'Luna', turtle, { rarity: 'rare' }),
+  an('a-bea', 'Bea', turtle),
+  an('a-hump', 'Ola', whale),
+  an('a-gull', 'Gil', gull),
+  an('a-gone', 'Gone', gull, { is_assignable: false }),
+];
+const own = (animal: Animal, id = `ad-${animal.id}`) => ({ id, animal_id: animal.id, animal } as Adoption);
+
+test('orders by habitat, species, rarity, then name and numbers 1..N', () => {
+  const c = buildCatalog(animals, [], new Map());
+  expect(c.sets.map((s) => s.id)).toEqual(['ocean', 'forest', 'skies']);
+  const ocean = c.sets[0].cards.map((e) => e.animal.name);
+  // Humpback before Loggerhead (species name), then common → rare → legendary.
+  expect(ocean).toEqual(['Ola', 'Bea', 'Luna', 'Kai']);
+  expect(c.sets.flatMap((s) => s.cards.map((e) => e.no))).toEqual([1, 2, 3, 4, 5, 6]);
+  expect(c.total).toBe(6);
+});
+
+test('unassignable animals are left out unless you own them', () => {
+  expect(buildCatalog(animals, [], new Map()).byId.has('a-gone')).toBe(false);
+  const c = buildCatalog(animals, [own(animals[6])], new Map());
+  expect(c.byId.get('a-gone')?.owned).toBe(true);
+  expect(c.total).toBe(7);
+});
+
+test('owned animals missing from the catalog still appear', () => {
+  const stray = an('a-stray', 'Stray', wolf);
+  const c = buildCatalog(animals, [own(stray)], new Map());
+  expect(c.byId.get('a-stray')).toMatchObject({ owned: true, adoptionId: 'ad-a-stray' });
+});
+
+test('set counts and completion', () => {
+  const c = buildCatalog(animals, [own(animals[0])], new Map());
+  const forest = c.sets.find((s) => s.id === 'forest')!;
+  expect(forest).toMatchObject({ owned: 1, total: 1, complete: true });
+  expect(c.sets.find((s) => s.id === 'ocean')).toMatchObject({ owned: 0, total: 4, complete: false });
+  expect(c.owned).toBe(1);
+});
+
+test('a species without a habitat goes into "other", shown only when it has cards', () => {
+  expect(buildCatalog(animals, [], new Map()).sets.some((s) => s.id === 'other')).toBe(false);
+  const c = buildCatalog([...animals, an('a-newt', 'Newt', odd)], [], new Map());
+  expect(c.sets.at(-1)?.id).toBe('other');
+});
+
+test('art prefers the species painting, then the product banner', () => {
+  const painted = sp('s-p', 'Painted', 'skies', { card_painting: 'https://x/card.jpg' });
+  const c = buildCatalog([an('a-p', 'P', painted), an('a-kai', 'Kai', turtle)], [], new Map([
+    ['s-p', 'https://x/banner-p.jpg'],
+    ['s-turtle', 'https://x/banner-turtle.jpg'],
+  ]));
+  expect(c.byId.get('a-p')?.art).toBe('https://x/card.jpg');
+  expect(c.byId.get('a-kai')?.art).toBe('https://x/banner-turtle.jpg');
+  expect(buildCatalog([an('a-gil', 'Gil', gull)], [], new Map()).byId.get('a-gil')?.art).toBeNull();
+});
+
+test('card number padding', () => {
+  expect(formatCardNo(7, 32)).toBe('007/32');
+  expect(formatCardNo(12, 1200)).toBe('0012/1200');
+});
+
+test('status is active only when the tag says so', () => {
+  expect(liveStatus({ status: 'active' })).toBe('active');
+  expect(liveStatus({ status: 'ended' })).toBe('quiet');
+});
+
+test('card line: first sentence of the story, else a fun fact', () => {
+  expect(cardLine({ story: 'Kai swam to Mexico. Then back again.', species: turtle } as Animal)).toBe('Kai swam to Mexico.');
+  expect(cardLine({ story: null, species: { ...turtle, fun_facts: ['They nest where they hatched.'] } } as Animal)).toBe(
+    'They nest where they hatched.',
+  );
+  expect(cardLine({ story: '  ', species: turtle } as Animal)).toBeNull();
+});

@@ -81,3 +81,18 @@ export const biomeDeep = {
   forest: '#123B32',
   skies: '#1F4E79',
 } as const;
+
+// Trading cards. The outer border takes the habitat's deep colour (biomeDeep);
+// the inner metallic frame shows rarity; plates and boxes sit on the frame.
+export const card = {
+  frame: { common: '#B8A07E', rare: '#FFC857', legendary: '#FFC857' },
+  /** Text and symbols drawn directly on the frame. */
+  frameInk: { common: '#5E4B2E', rare: '#6B4A0E', legendary: '#6B4A0E' },
+  plate: '#FFF9F0',
+  textBox: '#F6EBD9',
+  routeBg: '#E6F1F8',
+  otherBorder: '#3F4E66',
+  lockedBg: '#F3E6D3',
+  lockedLine: '#B9C1CF',
+  holo: 'rgba(255,255,255,0.32)',
+} as const;

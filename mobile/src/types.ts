@@ -19,6 +19,8 @@ export interface Species {
   conservation_notes: string | null;
   /** Impact biome (migration 0009); null = not counted in Impact. */
   biome: BiomeId | null;
+  /** Painted card art (migration 0016); until then cards use the shop banner. */
+  card_painting?: string | null;
 }
 
 export interface Animal {
@@ -26,6 +28,8 @@ export interface Animal {
   species_id: string;
   name: string;
   rarity: Rarity;
+  /** False for animals retired from new claims (still shown to their owners). */
+  is_assignable?: boolean;
   tagged_place: string | null;
   tagged_on: string | null;
   tracker_type: string | null;

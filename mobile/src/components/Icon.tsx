@@ -34,7 +34,17 @@ export type IconName =
   | 'bug'
   | 'doc'
   | 'shield'
-  | 'logout';
+  | 'logout'
+  | 'cards'
+  | 'globe'
+  | 'bag'
+  | 'gem'
+  | 'compass'
+  | 'wave'
+  | 'sun'
+  | 'tree'
+  | 'feather'
+  | 'dot';
 
 export function Icon({ name, size = 22, color = colors.ink }: { name: IconName; size?: number; color?: string }) {
   const stroke = { fill: 'none', stroke: color, strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -136,6 +146,36 @@ export function Icon({ name, size = 22, color = colors.ink }: { name: IconName; 
       {name === 'doc' ? <Path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" {...stroke} /> : null}
       {name === 'shield' ? <Path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5" {...stroke} /> : null}
       {name === 'logout' ? <Path d="M14 4H6a2 2 0 00-2 2v12a2 2 0 002 2h8M10 12h11M17 8l4 4-4 4" {...stroke} /> : null}
+      {name === 'cards' ? (
+        <>
+          <Rect x={8} y={3} width={12} height={16} rx={2} {...stroke} />
+          <Path d="M5.5 6.5L4 7a1.6 1.6 0 00-1 2l3.4 10.4a1.6 1.6 0 002 1l2.6-.9" {...stroke} />
+        </>
+      ) : null}
+      {name === 'globe' ? (
+        <>
+          <Circle cx={12} cy={12} r={9} {...stroke} />
+          <Path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" {...stroke} />
+        </>
+      ) : null}
+      {name === 'bag' ? <Path d="M5 8h14l-1.3 12H6.3zM9 10V7a3 3 0 016 0v3" {...stroke} /> : null}
+      {name === 'gem' ? <Path d="M7 4h10l4 5-9 11L3 9zM3 9h18M10 4l-2 5 4 11 4-11-2-5" {...stroke} /> : null}
+      {name === 'compass' ? (
+        <>
+          <Circle cx={12} cy={12} r={9} {...stroke} />
+          <Path d="M15.5 8.5l-2 5-5 2 2-5z" {...stroke} fill={color} />
+        </>
+      ) : null}
+      {name === 'wave' ? <Path d="M2 9c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0M2 15c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0" {...stroke} /> : null}
+      {name === 'sun' ? (
+        <>
+          <Circle cx={12} cy={12} r={4} {...stroke} />
+          <Path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" {...stroke} />
+        </>
+      ) : null}
+      {name === 'tree' ? <Path d="M12 2.5l6 8h-3.5l4.5 6H5l4.5-6H6zM12 16.5v5" {...stroke} /> : null}
+      {name === 'dot' ? <Circle cx={12} cy={12} r={5} {...stroke} fill={color} /> : null}
+      {name === 'feather' ? <Path d="M20 4c-6 0-12 4-13 11l-3 6M7 15h7c3-2 5-6 6-11M9.5 11h6" {...stroke} /> : null}
     </Svg>
   );
 }

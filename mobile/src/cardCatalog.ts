@@ -1,0 +1,109 @@
+import { BIOMES, type BiomeId } from './biomes';
+import type { Rarity } from './rarity';
+import type { Adoption, Animal } from './types';
+
+// The card collection: every animal you can collect is one numbered card,
+// grouped into habitat sets. Owned cards show the animal; the rest are locked
+// slots to collect.
+
+export type CardSetId = BiomeId | 'other';
+
+export interface CardEntry {
+  animal: Animal;
+  /** 1..total, in catalog order. */
+  no: number;
+  total: number;
+  set: CardSetId;
+  owned: boolean;
+  adoptionId: string | null;
+  /** Painted art for the card front, or null for the habitat-scene fallback. */
+  art: string | null;
+}
+
+export interface CardSet {
+  id: CardSetId;
+  cards: CardEntry[];
+  owned: number;
+  total: number;
+  complete: boolean;
+}
+
+export interface Catalog {
+  sets: CardSet[];
+  byId: Map<string, CardEntry>;
+  owned: number;
+  total: number;
+}
+
+const RARITY_ORDER: Record<Rarity, number> = { common: 0, rare: 1, legendary: 2 };
+const SET_ORDER: CardSetId[] = [...BIOMES.map((b) => b.id), 'other'];
+
+/**
+ * Builds the numbered catalog. `paintings` maps species id → painted banner
+ * (from the shop products), used when the species has no card painting yet.
+ * Animals retired from new claims are left out, except ones you own.
+ */
+export function buildCatalog(animals: Animal[], adoptions: Adoption[], paintings: Map<string, string>): Catalog {
+  const ownedBy = new Map<string, string>();
+  const pool = new Map<string, Animal>();
+  for (const a of animals) if (a.is_assignable !== false) pool.set(a.id, a);
+  for (const ad of adoptions) {
+    ownedBy.set(ad.animal_id, ad.id);
+    if (!pool.has(ad.animal_id)) {
+      const a = ad.animal ?? animals.find((x) => x.id === ad.animal_id);
+      if (a) pool.set(a.id, a);
+    }
+  }
+
+  const setOf = (a: Animal): CardSetId => a.species?.biome ?? 'other';
+  const sorted = [...pool.values()].sort(
+    (a, b) =>
+      SET_ORDER.indexOf(setOf(a)) - SET_ORDER.indexOf(setOf(b)) ||
+      (a.species?.common_name ?? '').localeCompare(b.species?.common_name ?? '') ||
+      RARITY_ORDER[a.rarity ?? 'common'] - RARITY_ORDER[b.rarity ?? 'common'] ||
+      a.name.localeCompare(b.name) ||
+      a.id.localeCompare(b.id),
+  );
+
+  const total = sorted.length;
+  const byId = new Map<string, CardEntry>();
+  const entries = sorted.map((animal, i) => {
+    const entry: CardEntry = {
+      animal,
+      no: i + 1,
+      total,
+      set: setOf(animal),
+      owned: ownedBy.has(animal.id),
+      adoptionId: ownedBy.get(animal.id) ?? null,
+      art: animal.species?.card_painting ?? paintings.get(animal.species_id) ?? null,
+    };
+    byId.set(animal.id, entry);
+    return entry;
+  });
+
+  const sets = SET_ORDER.map((id) => {
+    const cards = entries.filter((e) => e.set === id);
+    const owned = cards.filter((e) => e.owned).length;
+    return { id, cards, owned, total: cards.length, complete: cards.length > 0 && owned === cards.length };
+  }).filter((s) => s.total > 0);
+
+  return { sets, byId, owned: entries.filter((e) => e.owned).length, total };
+}
+
+/** "012/32": zero-padded to at least three digits, like a collector number. */
+export function formatCardNo(no: number, total: number): string {
+  const width = Math.max(3, String(total).length);
+  return `${String(no).padStart(width, '0')}/${total}`;
+}
+
+/** Many tracks are historical, so only an explicitly active tag counts as live. */
+export function liveStatus(a: Pick<Animal, 'status'>): 'active' | 'quiet' {
+  return a.status === 'active' ? 'active' : 'quiet';
+}
+
+/** The card's text-box line: the story's first sentence, else a species fun fact. */
+export function cardLine(a: Pick<Animal, 'story' | 'species'>): string | null {
+  const story = a.story?.trim();
+  if (story) return story.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? story;
+  return a.species?.fun_facts?.[0]?.trim() || null;
+}

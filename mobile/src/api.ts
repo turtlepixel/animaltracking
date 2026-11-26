@@ -99,6 +99,21 @@ export async function getAnimal(id: string): Promise<Animal | null> {
   return (data as unknown as Animal) ?? null;
 }
 
+/** Every animal, for the card collection (owned and still-to-collect). */
+export async function getCatalogAnimals(): Promise<Animal[]> {
+  const { data, error } = await supabase.from('animals').select('*, species:species(*)');
+  if (error) throw new Error(error.message);
+  return (data ?? []) as unknown as Animal[];
+}
+
+/** Species id → painted shop banner, used as card art until species have their own painting. */
+export async function getSpeciesPaintings(): Promise<Map<string, string>> {
+  const products = await getProducts();
+  const m = new Map<string, string>();
+  for (const p of products) if (p.unlock_species_id && p.banner_image && !m.has(p.unlock_species_id)) m.set(p.unlock_species_id, p.banner_image);
+  return m;
+}
+
 export async function getSpecies(id: string): Promise<Species | null> {
   const { data, error } = await supabase.from('species').select('*').eq('id', id).maybeSingle();
   if (error) throw new Error(error.message);
