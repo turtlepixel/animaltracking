@@ -81,6 +81,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     paddingVertical: 10,
     paddingHorizontal: 8,
+    // The Scan button rises above the bar; Android clips overflow unless told not to.
+    overflow: 'visible',
     backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: 'rgba(27,42,65,0.08)',
@@ -90,7 +92,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 6 },
     elevation: 10,
   },
-  item: { alignItems: 'center', gap: 3, flex: 1 },
+  item: { alignItems: 'center', gap: 3, flex: 1, overflow: 'visible' },
   label: { fontSize: 10.5, fontFamily: font.extrabold },
   scan: {
     width: 60,
