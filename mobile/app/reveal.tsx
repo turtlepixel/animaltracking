@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { ActivityIndicator, Animated, BackHandler, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { claimAnimal, devSimulateScan } from '@/api';
@@ -12,6 +12,7 @@ import { FadeImage } from '@/components/FadeImage';
 import { CARD_BACK, REVEAL_RING } from '@/components/art/assets';
 import { LogoMark } from '@/components/art/LogoMark';
 import { haptic } from '@/haptics';
+import { markOnboarded } from '@/onboarding';
 import { colors, font } from '@/theme';
 import type { RevealResult } from '@/types';
 
@@ -63,13 +64,35 @@ export default function Reveal() {
   useEffect(() => {
     let cancelled = false;
     (isDev ? devSimulateScan() : claimAnimal(String(code)))
-      .then((r) => !cancelled && setResult(r))
+      .then((r) => {
+        // Collecting a card counts as being past the welcome screen.
+        markOnboarded();
+        if (!cancelled) setResult(r);
+      })
       .catch((e) => !cancelled && setError(e instanceof Error ? e.message : 'Something went wrong.'));
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code]);
+
+  // Leaving the reveal always lands in the collection: the history becomes
+  // exactly [Cards tab] or [Cards tab, the new card], so Back never falls
+  // through to the welcome screen or the scanner underneath.
+  const navigation = useNavigation();
+  function toCollection(cardId: string | null) {
+    const routes: object[] = [{ name: '(tabs)', state: { index: 0, routes: [{ name: 'cards' }] } }];
+    if (cardId) routes.push({ name: 'card/[id]', params: { id: cardId, fresh: '1' } });
+    navigation.reset({ index: routes.length - 1, routes } as never);
+  }
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      toCollection(null);
+      return true;
+    });
+    return () => sub.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Idle loops: the card floats, the ring turns, the prompt breathes.
   useEffect(() => {
@@ -230,7 +253,7 @@ export default function Reveal() {
       </View>
 
       <Animated.View style={[styles.cta, { opacity: ctaIn }]} pointerEvents={stage === 'revealed' ? 'auto' : 'none'}>
-        {result ? <Button label={`Start tracking ${result.animal.name}`} onPress={() => router.replace(`/journey/${result.animal.id}`)} /> : null}
+        {result ? <Button label="Add to your collection" onPress={() => toCollection(result.animal.id)} /> : null}
       </Animated.View>
 
       {/* Flash of light that hides the face swap mid-flip. */}

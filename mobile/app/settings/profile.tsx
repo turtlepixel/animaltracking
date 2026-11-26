@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { deleteAccount, getMyProfile, updateDisplayName } from '@/api';
 import { useAuth } from '@/auth';
+import { clearOnboarded } from '@/onboarding';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
 import { SettingsHeader } from '@/components/SettingsList';
@@ -42,6 +43,7 @@ export default function EditProfile() {
             setDeleting(true);
             try {
               await deleteAccount();
+              await clearOnboarded();
               router.replace('/');
             } catch (e) {
               setDeleting(false);

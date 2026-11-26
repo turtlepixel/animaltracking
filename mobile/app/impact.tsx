@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router, useFocusEffect, useNavigation } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BiomeCard } from '@/components/BiomeCard';
 import { FadeInUp } from '@/components/FadeInUp';
@@ -8,32 +8,21 @@ import { ImpactRing } from '@/components/ImpactRing';
 import { usePrefs } from '@/prefs';
 import { Icon } from '@/components/Icon';
 import { Dialog } from '@/dialog';
-import { colors, font, layout } from '@/theme';
+import { colors, font } from '@/theme';
 import { formatDistance } from '@/units';
 import { useImpactProgress } from '@/useImpactProgress';
 
-export default function Impact() {
+export default function RangerProgress() {
   const insets = useSafeAreaInsets();
   const scroll = useRef<ScrollView>(null);
   const listY = useRef(0);
   const { progress } = useImpactProgress();
   const { units } = usePrefs();
 
-  // Replay the intro animation each time the tab opens, and when its tab button
-  // is tapped again while already here.
+  // Replay the intro animation each time the screen opens. (Stage 3 turns
+  // this into the Ranger rank in Me; until then it's a page off Me.)
   const [play, setPlay] = useState(0);
   useFocusEffect(useCallback(() => setPlay((n) => n + 1), []));
-  const navigation = useNavigation();
-  useEffect(
-    () =>
-      navigation.addListener('tabPress' as never, () => {
-        if (navigation.isFocused()) {
-          scroll.current?.scrollTo({ y: 0, animated: true });
-          setPlay((n) => n + 1);
-        }
-      }),
-    [navigation],
-  );
 
   function explain() {
     Dialog.alert(
@@ -49,10 +38,13 @@ export default function Impact() {
     <ScrollView
       ref={scroll}
       style={styles.fill}
-      contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + layout.tabBarSpace + 16 }}
+      contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 32 }}
     >
+      <Pressable style={styles.back} onPress={() => router.back()} accessibilityLabel="Back">
+        <Icon name="back" size={22} color={colors.onDark} />
+      </Pressable>
       <FadeInUp play={play}>
-        <Text style={styles.h1}>Your Impact</Text>
+        <Text style={styles.h1}>Ranger progress</Text>
       </FadeInUp>
       <ImpactRing play={play} progress={progress} onPressCenter={() => scroll.current?.scrollTo({ y: listY.current, animated: true })} />
 
@@ -75,6 +67,7 @@ export default function Impact() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.night },
+  back: { width: 40, height: 40, borderRadius: 20, marginLeft: 16, marginBottom: 8, backgroundColor: 'rgba(255,246,234,0.12)', alignItems: 'center', justifyContent: 'center' },
   h1: { fontFamily: font.display, fontSize: 32, color: colors.gold, paddingHorizontal: 22, marginBottom: 10 },
   list: { paddingHorizontal: 22, gap: 12, marginTop: 18 },
   listHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

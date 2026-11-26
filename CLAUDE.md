@@ -28,10 +28,14 @@ Supabase project ref: **`ylieimszldbvcqvggwoy`** (hosted; there is no local DB).
   tokens from `mobile/src/theme.ts` (never hardcode colors/fonts), shared
   `Button`/`Input` in `mobile/src/components`. Data access goes through
   `mobile/src/api.ts` — don't call supabase directly from screens.
-- **App structure** (matches the competitor Fahlo's flow; see
-  `docs/superpowers/specs/2026-10-27-fahlo-parity-design.md`): tabs Shop · Animals
-  (globe, the home tab) · Impact · Profile. Tracking screen = `app/journey/[id].tsx`
-  with a bottom sheet (Updates / About); `/animal/:id` just redirects there.
+- **App structure** (our own design, not Fahlo's; see
+  `docs/superpowers/specs/2026-11-26-cards-redesign-design.md`): tabs Cards (home,
+  the trading-card binder) · Atlas (globe) · Scan (raised centre button, opens
+  `/scan`) · Shop · Me. One card = one real animal (`src/cardCatalog.ts`,
+  `src/components/card/`); `app/card/[id].tsx` flips to the documentary back.
+  The welcome screen is first-run only (`src/onboarding.ts`). Tracking screen =
+  `app/journey/[id].tsx` with a bottom sheet (Updates / About); `/animal/:id` and
+  `/my-animals` just redirect. Ranger progress (`app/impact.tsx`) opens from Me.
 - **State:** `src/prefs.tsx` (units, hide-inactive, map skin) and `src/cart.tsx`
   (cart lines, no prices) persist to AsyncStorage. Every distance/speed shown goes
   through `formatDistance`/`formatSpeed` in `src/units.ts`.

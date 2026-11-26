@@ -97,6 +97,41 @@ the edge, or where text appears.
 
 ---
 
+## Batch E — card paintings for the Skies birds (7 images)
+
+The front of every trading card has a landscape art window. The seven animals
+with a shop banner (Batch D) already use it there. These seven bird species
+have no painting yet, so their cards show the habitat scene with a silhouette
+until these arrive.
+
+Paste as **one** message, attaching the seven Batch D banners
+(`tools/photos/assets/banners/*.jpg`) as the style reference:
+
+```text
+Using Higgsfield with my unlimited trial, generate 7 wide illustrations with GPT Image 2.6, 16:9, 2k, matching the style of the 7 attached paintings exactly, so they look like one set.
+
+Style (all 7): flat layered storybook painting: soft paper grain, smooth layered bands of colour, gentle light rays, warm palette (cream, sand, coral, gold) with deep navy for silhouettes and shadows. No outlines, no photorealism, no text, no logos, no frames, no people.
+
+Composition (all 7, important): the bird is the clear hero, large and fully visible, centred, with a little space around it on every side (these are cropped into a card window, so nothing important may touch the edges). Its real colours and markings must be accurate so a birdwatcher would recognise the species.
+
+1. Eurasian curlew: wading at the edge of a misty mudflat at dawn, its long down-curved bill clearly visible.
+2. Eurasian oystercatcher: standing on a rocky shore, black and white with a bright orange bill and pink legs, waves behind.
+3. Eurasian spoonbill: wading in a shallow lagoon, all white with its flat spoon-shaped bill, reeds behind.
+4. European herring gull: gliding over a harbour with fishing boats, grey back, white body, yellow bill with a red spot.
+5. Lesser black-backed gull: in flight over the open sea, dark slate-grey back and wings, yellow legs.
+6. Mediterranean gull: on a sunny coast, white wings and a jet-black hood, red bill.
+7. Western marsh harrier: hunting low over a golden reed bed, wings raised in a shallow V.
+```
+
+Save as: `curlew-card`, `oystercatcher-card`, `spoonbill-card`,
+`herring-gull-card`, `lesser-black-backed-gull-card`, `mediterranean-gull-card`
+and `marsh-harrier-card` (png, jpg or webp). Claude Code then sizes them and
+loads them with `tools/photos/set-card-paintings.mjs`. That needs migration
+`0016_card_paintings.sql` applied first:
+`npx supabase db query --linked -f supabase/migrations/0016_card_paintings.sql`.
+
+---
+
 ## Batch C — promo video (later)
 
 An app-store / social promo needs real screen recordings of the finished app

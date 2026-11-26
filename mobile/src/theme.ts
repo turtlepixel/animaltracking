@@ -50,7 +50,7 @@ export const font = {
 
 // The floating tab bar overlays content; tab screens pad their bottom by
 // insets.bottom + tabBarSpace so nothing hides behind it.
-export const layout = { tabBarSpace: 96 } as const;
+export const layout = { tabBarSpace: 108 } as const;
 
 // IUCN Red List category colours (the scale's standard palette).
 export const iucn = {

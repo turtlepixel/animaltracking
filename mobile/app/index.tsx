@@ -1,15 +1,49 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { WelcomeBackdrop } from '@/components/art/WelcomeBackdrop';
 import { LogoMark } from '@/components/art/LogoMark';
+import { getMyAnimals } from '@/api';
+import { useAuth } from '@/auth';
+import { markOnboarded, readOnboarded, startRoute } from '@/onboarding';
 import { colors, font } from '@/theme';
 
-export default function Welcome() {
+/**
+ * First launch shows the welcome; after that the app opens on the Cards tab.
+ * Installs from before the flag existed skip it once they own animals.
+ */
+export default function Start() {
+  const { loading } = useAuth();
+  const [route, setRoute] = useState<'checking' | 'welcome' | 'cards'>('checking');
+
+  useEffect(() => {
+    if (loading) return;
+    let active = true;
+    (async () => {
+      const onboarded = await readOnboarded();
+      const hasAnimals = onboarded ? false : (await getMyAnimals().catch(() => [])).length > 0;
+      if (active) setRoute(startRoute({ onboarded, hasAnimals }));
+    })();
+    return () => {
+      active = false;
+    };
+  }, [loading]);
+
+  if (route === 'cards') return <Redirect href="/cards" />;
+  if (route === 'checking') return <View style={[styles.fill, { backgroundColor: colors.night2 }]} />;
+  return <Welcome />;
+}
+
+function Welcome() {
   const insets = useSafeAreaInsets();
+  // Any way out of the welcome counts as having seen it.
+  const go = (fn: () => void) => () => {
+    markOnboarded();
+    fn();
+  };
   return (
     <LinearGradient colors={[colors.night2, colors.night3]} style={styles.fill}>
       <View style={styles.heroArt}>
@@ -30,12 +64,12 @@ export default function Welcome() {
           journey, collect its card, and fund its protection.
         </Text>
         <View style={{ gap: 10, marginTop: 26 }}>
-          <Button label="Scan your code" variant="sand" onPress={() => router.push('/scan')} />
-          <Button label="Enter code" variant="outline" onPress={() => router.push('/claim')} />
-          <Text style={styles.skip} onPress={() => router.replace('/home')}>
+          <Button label="Scan your code" variant="sand" onPress={go(() => router.push('/scan'))} />
+          <Button label="Enter code" variant="outline" onPress={go(() => router.push('/claim'))} />
+          <Text style={styles.skip} onPress={go(() => router.replace('/cards'))}>
             Skip for now
           </Text>
-          <Text style={styles.skip} onPress={() => router.push('/sign-in?mode=sign-in')}>
+          <Text style={styles.skip} onPress={go(() => router.push('/sign-in?mode=sign-in'))}>
             I already have an account
           </Text>
         </View>

@@ -56,6 +56,8 @@ export default function RootLayout() {
                 <Stack.Screen name="order/[id]" />
                 <Stack.Screen name="orders" />
                 <Stack.Screen name="my-animals" />
+                <Stack.Screen name="card/[id]" />
+                <Stack.Screen name="impact" />
                 <Stack.Screen name="relic" options={{ presentation: 'modal' }} />
                 <Stack.Screen name="cart" options={{ presentation: 'modal' }} />
                 <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />

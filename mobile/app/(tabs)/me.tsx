@@ -13,7 +13,7 @@ import { colors, font, layout, radius } from '@/theme';
 import type { Adoption, ReferralStatus } from '@/types';
 import { formatDistance } from '@/units';
 
-export default function Profile() {
+export default function Me() {
   const insets = useSafeAreaInsets();
   const { units } = usePrefs();
   const { session } = useAuth();
@@ -68,9 +68,8 @@ export default function Profile() {
         {/* Name sits between the two buttons, never over them: it used to
             overlap them and swallow most taps on Settings. */}
         <View style={styles.headerRow}>
-          <Pressable style={styles.iconBtn} hitSlop={8} onPress={() => router.push('/scan')} accessibilityLabel="Scan a code">
-            <Icon name="scan" size={20} color={colors.onDark} />
-          </Pressable>
+          {/* Balances the settings button so the name stays centred. */}
+          <View style={styles.iconSpacer} />
           <Text style={styles.name} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
             {profile?.display_name?.trim() || 'Explorer'}
           </Text>
@@ -113,7 +112,7 @@ export default function Profile() {
         </Pressable>
 
         <View style={styles.menu}>
-          <MenuItem label="My animals" sub={adoptions.length > 0 ? `${adoptions.length} following` : 'None yet — scan a code'} onPress={() => router.push('/my-animals')} />
+          <MenuItem label="Ranger progress" sub="Habitat levels and relics" onPress={() => router.push('/impact')} />
           <MenuItem label="My orders" onPress={() => router.push('/orders')} last />
         </View>
 
@@ -159,6 +158,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
   header: { backgroundColor: colors.night, paddingHorizontal: 22, paddingBottom: 24, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  iconSpacer: { width: 40, height: 40 },
   iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,246,234,0.12)', alignItems: 'center', justifyContent: 'center' },
   name: { flex: 1, fontFamily: font.display, fontSize: 32, color: colors.onDark, textAlign: 'center' },
   meta: { fontFamily: font.bold, fontSize: 13.5, color: colors.onDarkSoft, marginTop: 4, textAlign: 'center' },

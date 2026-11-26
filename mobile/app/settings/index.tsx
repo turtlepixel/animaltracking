@@ -5,6 +5,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getMyAnimals, getMyProfile, signOut } from '@/api';
 import { useAuth } from '@/auth';
+import { clearOnboarded } from '@/onboarding';
 import { Icon } from '@/components/Icon';
 import { SettingsHeader, SettingsRow, SettingsSection } from '@/components/SettingsList';
 import { Toggle } from '@/components/Toggle';
@@ -46,6 +47,7 @@ export default function Settings() {
     setSigningOut(true);
     try {
       await signOut();
+      await clearOnboarded();
       if (router.canDismiss()) router.dismissAll();
       router.replace('/');
     } catch (e) {

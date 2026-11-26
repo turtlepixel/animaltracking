@@ -19,7 +19,7 @@ import { colors, font, layout } from '@/theme';
 import type { Adoption, Species } from '@/types';
 import { useImpactProgress } from '@/useImpactProgress';
 
-export default function Home() {
+export default function Atlas() {
   const insets = useSafeAreaInsets();
   const [adoptions, setAdoptions] = useState<Adoption[]>([]);
   const [points, setPoints] = useState<GlobePoint[]>([]);
@@ -127,18 +127,12 @@ export default function Home() {
         />
       </View>
 
-      {/* Header (overlay): scan · brand · my animals */}
+      {/* Header (overlay): brand. Scan lives in the tab bar; your cards are the Cards tab. */}
       <View style={[styles.header, { paddingTop: insets.top + 8 }]} pointerEvents="box-none">
-        <Pressable style={styles.iconBtn} onPress={() => router.push('/scan')} accessibilityLabel="Scan a code">
-          <Icon name="scan" size={20} color={colors.onDark} />
-        </Pressable>
         <View style={styles.brand}>
           <LogoMark size={26} />
-          <Text style={styles.title}>Wanderwild</Text>
+          <Text style={styles.title}>Atlas</Text>
         </View>
-        <Pressable style={styles.iconBtn} onPress={() => router.push('/my-animals')} accessibilityLabel="My animals">
-          <Icon name="list" size={20} color={colors.onDark} />
-        </Pressable>
       </View>
 
       {/* Right-edge buttons: map settings + share */}
@@ -192,7 +186,7 @@ const styles = StyleSheet.create({
     right: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     paddingHorizontal: 20,
     zIndex: 2,
   },

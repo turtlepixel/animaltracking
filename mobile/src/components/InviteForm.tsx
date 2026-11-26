@@ -46,7 +46,7 @@ export function InviteForm({ initialCode = '' }: { initialCode?: string }) {
       style={styles.fill}
       contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: insets.bottom + 30 + kb.pad, paddingHorizontal: 24 }}
     >
-      <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/home'))} style={styles.close} accessibilityLabel="Close">
+      <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/cards'))} style={styles.close} accessibilityLabel="Close">
         <Icon name="close" size={18} color={colors.onDark} />
       </Pressable>
 
@@ -54,7 +54,7 @@ export function InviteForm({ initialCode = '' }: { initialCode?: string }) {
         <>
           <Text style={styles.h1}>You joined {joined}'s pack</Text>
           <Text style={styles.sub}>Scan the card from your first keepsake to meet your animal. It also counts toward your friend's reward.</Text>
-          <Button label="Start exploring" variant="sand" onPress={() => router.replace('/home')} style={{ marginTop: 26 }} />
+          <Button label="Start exploring" variant="sand" onPress={() => router.replace('/cards')} style={{ marginTop: 26 }} />
         </>
       ) : (
         <>

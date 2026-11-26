@@ -104,7 +104,7 @@ export default function SignIn() {
       await verifyEmailCode(normalizeEmail(email), code, mode);
       // Linking keeps you where you were; signing in lands on your animals.
       if (mode === 'link' && router.canGoBack()) router.back();
-      else router.replace('/home');
+      else router.replace('/cards');
     } catch (e) {
       setError(authErrorMessage(e));
     } finally {

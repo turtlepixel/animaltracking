@@ -52,7 +52,7 @@ export function AboutTab({ animal, species, journey, partner, adoptionId }: Prop
           onPress: async () => {
             try {
               await unfollowAnimal(adoptionId);
-              router.replace('/home');
+              router.replace('/cards');
             } catch (e) {
               Dialog.alert('Could not unfollow', e instanceof Error ? e.message : 'Unknown error');
             }

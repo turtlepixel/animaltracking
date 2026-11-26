@@ -134,7 +134,7 @@ export default function OrderDetail() {
         <View style={{ gap: 10 }}>
           {pending ? <Button label="Refresh" variant="outline" onPress={() => { setLoading(true); load(); }} /> : null}
           <Button label="Back to shop" variant="outline" onPress={() => router.replace('/(tabs)/shop')} />
-          <Button label="Done" onPress={() => router.replace('/(tabs)/home')} />
+          <Button label="Done" onPress={() => router.replace('/(tabs)/cards')} />
         </View>
       </ScrollView>
     </View>
