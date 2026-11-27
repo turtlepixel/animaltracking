@@ -13,7 +13,8 @@ import {
   Nunito_800ExtraBold,
   Nunito_900Black,
 } from '@expo-google-fonts/nunito';
-import { Fraunces_900Black } from '@expo-google-fonts/fraunces';
+import { Fredoka_600SemiBold, Fredoka_700Bold } from '@expo-google-fonts/fredoka';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { AuthProvider } from '@/auth';
 import { CartProvider } from '@/cart';
 import { DialogHost } from '@/dialog';
@@ -27,7 +28,8 @@ export default function RootLayout() {
     Nunito_700Bold,
     Nunito_800ExtraBold,
     Nunito_900Black,
-    Fraunces_900Black,
+    Fredoka_600SemiBold,
+    Fredoka_700Bold,
   });
 
   if (!fontsLoaded) {
@@ -38,6 +40,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <PrefsProvider>
         <SafeAreaProvider>
+          <BottomSheetModalProvider>
           <AuthProvider>
             <CartProvider>
               <StatusBar style="auto" />
@@ -57,6 +60,7 @@ export default function RootLayout() {
                 <Stack.Screen name="orders" />
                 <Stack.Screen name="my-animals" />
                 <Stack.Screen name="card/[id]" />
+                <Stack.Screen name="set/[id]" />
                 <Stack.Screen name="impact" />
                 <Stack.Screen name="relic" options={{ presentation: 'modal' }} />
                 <Stack.Screen name="cart" options={{ presentation: 'modal' }} />
@@ -65,6 +69,7 @@ export default function RootLayout() {
               <DialogHost />
             </CartProvider>
           </AuthProvider>
+          </BottomSheetModalProvider>
         </SafeAreaProvider>
       </PrefsProvider>
     </GestureHandlerRootView>

@@ -44,7 +44,18 @@ export type IconName =
   | 'sun'
   | 'tree'
   | 'feather'
-  | 'dot';
+  | 'dot'
+  | 'acacia'
+  | 'pine'
+  | 'bird'
+  | 'starFill'
+  | 'book'
+  | 'route'
+  | 'satellite'
+  | 'calendar'
+  | 'bulb'
+  | 'signal'
+  | 'crown';
 
 export function Icon({ name, size = 22, color = colors.ink }: { name: IconName; size?: number; color?: string }) {
   const stroke = { fill: 'none', stroke: color, strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -176,6 +187,32 @@ export function Icon({ name, size = 22, color = colors.ink }: { name: IconName; 
       {name === 'tree' ? <Path d="M12 2.5l6 8h-3.5l4.5 6H5l4.5-6H6zM12 16.5v5" {...stroke} /> : null}
       {name === 'dot' ? <Circle cx={12} cy={12} r={5} {...stroke} fill={color} /> : null}
       {name === 'feather' ? <Path d="M20 4c-6 0-12 4-13 11l-3 6M7 15h7c3-2 5-6 6-11M9.5 11h6" {...stroke} /> : null}
+      {name === 'acacia' ? <Path d="M3.5 9.5c2-2.5 5.5-3.5 8.5-3.5s6.5 1 8.5 3.5c-2.6.9-5.5 1.2-8.5 1.2S6.1 10.4 3.5 9.5zM12 10.7V20M12 15l-3.5-4.3M12 14l3.5-3.3M8 20h8" {...stroke} /> : null}
+      {name === 'pine' ? <Path d="M12 2.5l5 6.5h-3l4 5.5h-3.5L19 19H5l4.5-4.5H6L10 9H7zM12 19v2.5" {...stroke} /> : null}
+      {name === 'bird' ? <Path d="M2.5 8.5c3 0 5.5 1.5 7 4 .9-3.5 3.6-6.5 7.5-7.5-.6 1.6-.8 3-.5 4.5 1.6.2 3 .9 4.5 2-2.4.4-4.4 1.6-6 3.5-1.6 2-4 3-6.5 2.5L9.5 13c-1.8-1.6-4-3.2-7-4.5z" {...stroke} /> : null}
+      {name === 'starFill' ? <Path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" {...stroke} fill={color} /> : null}
+      {name === 'book' ? <Path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5c-3.5-.5-6.5 0-8.5 1.5zM12 6.5v13" {...stroke} /> : null}
+      {name === 'route' ? (
+        <>
+          <Path d="M6 20s-3.5-3.1-3.5-5.8a3.5 3.5 0 017 0C9.5 16.9 6 20 6 20zM18 11s-3.5-3.1-3.5-5.8a3.5 3.5 0 017 0C21.5 7.9 18 11 18 11z" {...stroke} />
+          <Path d="M9.5 19.5c3 0 4.5-1 4.5-3s-2-3-2-5 1.5-2.5 2.5-3" {...stroke} strokeDasharray="1.5 2.5" />
+        </>
+      ) : null}
+      {name === 'satellite' ? <Path d="M9 4.5l3.5 3.5-4.5 4.5L4.5 9zM14.5 10l3.5 3.5-4.5 4.5-3.5-3.5zM9.5 11.5l3 3M17 3.5a4 4 0 013.5 3.5M15.5 6.5a1.6 1.6 0 012 2M7 15.5l-2 2M5 21h4" {...stroke} /> : null}
+      {name === 'calendar' ? (
+        <>
+          <Rect x={3.5} y={5} width={17} height={15.5} rx={3} {...stroke} />
+          <Path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2" {...stroke} />
+        </>
+      ) : null}
+      {name === 'bulb' ? <Path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0012 3z" {...stroke} /> : null}
+      {name === 'signal' ? (
+        <>
+          <Circle cx={12} cy={12} r={2} fill={color} />
+          <Path d="M8.5 15.5a5 5 0 010-7M15.5 8.5a5 5 0 010 7M5.6 18.4a9 9 0 010-12.8M18.4 5.6a9 9 0 010 12.8" {...stroke} />
+        </>
+      ) : null}
+      {name === 'crown' ? <Path d="M3.5 8l4 3.5L12 5l4.5 6.5 4-3.5-1.8 10H5.3zM5.5 21h13" {...stroke} /> : null}
     </Svg>
   );
 }

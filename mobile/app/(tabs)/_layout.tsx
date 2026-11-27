@@ -5,7 +5,7 @@ import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { haptic } from '@/haptics';
 import { Icon, type IconName } from '@/components/Icon';
-import { colors, font, radius } from '@/theme';
+import { colors, font, line } from '@/theme';
 
 const TABS: Record<string, { label: string; icon: IconName }> = {
   cards: { label: 'Cards', icon: 'cards' },
@@ -31,8 +31,9 @@ function TabBar({ state, navigation }: BottomTabBarProps) {
     };
     return (
       <Pressable key={route.key} style={styles.item} onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: focused }}>
-        <Icon name={meta?.icon ?? 'dot'} size={22} color={color} />
-        <Text style={[styles.label, { color, fontFamily: focused ? font.black : font.extrabold }]}>{meta?.label ?? route.name}</Text>
+        <Icon name={meta?.icon ?? 'dot'} size={24} color={color} />
+        <Text style={[styles.label, { color }]}>{meta?.label ?? route.name}</Text>
+        <View style={[styles.underline, focused && { backgroundColor: colors.primary }]} />
       </Pressable>
     );
   };
@@ -43,7 +44,6 @@ function TabBar({ state, navigation }: BottomTabBarProps) {
       {state.routes.slice(0, half).map((r, i) => tab(r, i))}
       <View style={styles.item}>
         <Pressable
-          style={({ pressed }) => [styles.scan, pressed && { transform: [{ scale: 0.94 }] }]}
           onPress={() => {
             haptic('light');
             router.push('/scan');
@@ -51,7 +51,16 @@ function TabBar({ state, navigation }: BottomTabBarProps) {
           accessibilityRole="button"
           accessibilityLabel="Scan a code"
         >
-          <Icon name="scan" size={26} color={colors.onDark} />
+          {({ pressed }) => (
+            <View style={[styles.scanRing, pressed && { transform: [{ scale: 0.95 }] }]}>
+              <View style={styles.scanEdge}>
+                <View style={styles.scan}>
+                  <Icon name="scan" size={26} color={colors.onDark} />
+                  <Text style={styles.scanLabel}>Scan</Text>
+                </View>
+              </View>
+            </View>
+          )}
         </Pressable>
       </View>
       {state.routes.slice(half).map((r, i) => tab(r, i + half))}
@@ -70,44 +79,44 @@ export default function TabsLayout() {
   );
 }
 
+const SCAN = 68;
+
 const styles = StyleSheet.create({
   bar: {
     position: 'absolute',
-    left: 16,
-    right: 16,
+    left: 14,
+    right: 14,
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
-    borderRadius: radius.pill,
-    paddingVertical: 10,
-    paddingHorizontal: 8,
+    borderRadius: 30,
+    paddingTop: 10,
+    paddingBottom: 6,
+    paddingHorizontal: 6,
     // The Scan button rises above the bar; Android clips overflow unless told not to.
     overflow: 'visible',
     backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: 'rgba(27,42,65,0.08)',
-    shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowRadius: 14,
+    borderWidth: 1.5,
+    borderColor: line,
+    shadowColor: '#5E3A22',
+    shadowOpacity: 0.14,
+    shadowRadius: 16,
     shadowOffset: { width: 0, height: 6 },
     elevation: 10,
   },
-  item: { alignItems: 'center', gap: 3, flex: 1, overflow: 'visible' },
-  label: { fontSize: 10.5, fontFamily: font.extrabold },
+  item: { alignItems: 'center', gap: 2, flex: 1, overflow: 'visible' },
+  label: { fontSize: 12, fontFamily: font.extrabold },
+  underline: { width: 26, height: 3, borderRadius: 2, marginTop: 3, backgroundColor: 'transparent' },
+  // A cream ring separates the raised button from the bar beneath it.
+  scanRing: { marginTop: -40, padding: 5, borderRadius: (SCAN + 10) / 2, backgroundColor: colors.cream },
+  scanEdge: { width: SCAN, height: SCAN + 4, borderRadius: SCAN / 2, backgroundColor: colors.primaryDark },
   scan: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    marginTop: -34,
+    width: SCAN,
+    height: SCAN,
+    borderRadius: SCAN / 2,
     backgroundColor: colors.primary,
-    borderWidth: 4,
-    borderColor: colors.cream,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: colors.primaryDark,
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 8,
   },
+  scanLabel: { fontFamily: font.display, fontSize: 13, color: colors.onDark, marginTop: -1 },
 });
