@@ -22,26 +22,17 @@ import { unlockedSkins } from '@/impact';
 import { effectiveSkin, journeyBasemap, MAP_SKINS } from '@/mapSkins';
 import { usePrefs } from '@/prefs';
 import { useImpactProgress } from '@/useImpactProgress';
-import { Icon } from '@/components/Icon';
+import { MapPin } from '@/components/MapPin';
+import { RoundButton } from '@/components/RoundButton';
+import { buildStops, type Stop } from '@/stops';
 import { Dialog } from '@/dialog';
 import { colors, font } from '@/theme';
-import type { Adoption, Animal, Journey, JourneyPoint, Partner } from '@/types';
+import type { Adoption, Animal, Journey, Partner } from '@/types';
 
 // Ensure the token is set even if the journey screen is opened directly.
 Mapbox.setAccessToken(process.env.EXPO_PUBLIC_MAPBOX_TOKEN ?? null);
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-
-/** A tappable milestone along the route. */
-interface Pin {
-  key: string;
-  lng: number;
-  lat: number;
-  title: string;
-  place: string | null;
-  t: number;
-  day: number;
-}
 
 export default function JourneyMap() {
   const { id, lat, lng } = useLocalSearchParams<{ id: string; lat?: string; lng?: string }>();
@@ -55,12 +46,12 @@ export default function JourneyMap() {
   const [adoption, setAdoption] = useState<Adoption | null>(null);
   const [rank, setRank] = useState<{ rank: number | null; total: number } | null>(null);
   const [partner, setPartner] = useState<Partner | null>(null);
-  const [tab, setTab] = useState<TrackingTab>('about');
+  const [tab, setTab] = useState<TrackingTab>('updates');
   const [progress, setProgress] = useState(1); // 0..1 along the track
   const [playing, setPlaying] = useState(false);
   const [mapReady, setMapReady] = useState(false);
   const [tilted, setTilted] = useState(false);
-  const [openPin, setOpenPin] = useState<string | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const camera = useRef<Camera>(null);
   const { mapSkin } = usePrefs();
@@ -109,19 +100,13 @@ export default function JourneyMap() {
     return lineFeature(coords);
   }, [pts, idx, cur, n]);
 
-  // Milestones carry a timestamp but no coordinate, so anchor each to the
-  // track point nearest in time — that's where it actually happened.
-  const pins = useMemo<Pin[]>(() => {
-    if (n === 0) return [];
-    const out: Pin[] = [];
-    for (const m of journey?.milestones ?? []) {
-      const p = nearestByTime(pts, m.t);
-      if (!p) continue;
-      out.push({ key: `m${m.day}`, lng: p.lng, lat: p.lat, title: m.title, place: m.place, t: m.t, day: m.day });
-    }
-    return out;
+  // Milestones become numbered stops, each placed where it happened on the
+  // track. The same numbers label the map pins and the Updates timeline.
+  const stops = useMemo<Stop[]>(
+    () => buildStops(pts, journey?.milestones ?? []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [journey]);
+    [journey],
+  );
 
   // Bounding box of the whole track (memoized so it doesn't recompute each frame).
   const bounds = useMemo(() => {
@@ -175,11 +160,13 @@ export default function JourneyMap() {
     camera.current?.setCamera({ pitch: next ? 62 : 0, animationDuration: 700 });
   }
 
-  /** Fly to a milestone and open its bubble. */
-  function focusPin(p: Pin) {
+  /** Select a stop (from its pin or its timeline row) and fly the map to it. */
+  function focusStop(stop: Stop) {
     setPlaying(false);
-    setOpenPin((k) => (k === p.key ? null : p.key));
-    camera.current?.setCamera({ centerCoordinate: [p.lng, p.lat], zoomLevel: 6.5, animationDuration: 650 });
+    setSelected((k) => (k === stop.n ? null : stop.n));
+    if (stop.lng != null && stop.lat != null) {
+      camera.current?.setCamera({ centerCoordinate: [stop.lng, stop.lat], zoomLevel: 6.5, animationDuration: 650 });
+    }
   }
 
   const notify = adoption ? adoption.notify !== false : false;
@@ -214,7 +201,7 @@ export default function JourneyMap() {
         logoPosition={{ top: insets.top + 58, left: 16 }}
         attributionPosition={{ top: insets.top + 58, left: 98 }}
         onDidFinishLoadingMap={() => setMapReady(true)}
-        onPress={() => setOpenPin(null)}
+        onPress={() => setSelected(null)}
       >
         <Camera ref={camera} defaultSettings={startAt ? { centerCoordinate: startAt, zoomLevel: 4.6 } : undefined} />
         <StyleImport id="basemap" existing config={journeyBasemap(skin)} />
@@ -246,26 +233,15 @@ export default function JourneyMap() {
           </MarkerView>
         ) : null}
 
-        {pins.map((p) => (
-          <MarkerView key={p.key} coordinate={[p.lng, p.lat]} anchor={{ x: 0.5, y: openPin === p.key ? 1 : 0.5 }}>
-            <Pressable onPress={() => focusPin(p)} hitSlop={10}>
-              {openPin === p.key ? (
-                <View style={styles.bubble}>
-                  <Text style={styles.bubbleTitle}>{p.title}</Text>
-                  <Text style={styles.bubbleMeta}>
-                    {fullDate(p.t)} · Day {p.day}
-                  </Text>
-                  {p.place ? <Text style={styles.bubbleMeta}>{p.place}</Text> : null}
-                  <View style={styles.bubbleTail} />
-                </View>
-              ) : (
-                <View style={styles.pin}>
-                  <Text style={styles.pinText}>{String(p.day)}</Text>
-                </View>
-              )}
-            </Pressable>
-          </MarkerView>
-        ))}
+        {stops.map((stop) =>
+          stop.lng != null && stop.lat != null ? (
+            <MarkerView key={stop.n} coordinate={[stop.lng, stop.lat]} anchor={{ x: 0.5, y: 1 }} allowOverlap>
+              <Pressable onPress={() => focusStop(stop)} hitSlop={10} accessibilityLabel={`Stop ${stop.n}: ${stop.title}`}>
+                <MapPin n={stop.n} selected={selected === stop.n} />
+              </Pressable>
+            </MarkerView>
+          ) : null,
+        )}
 
         {/* The animal: at its last fix, or riding the cursor during replay. */}
         {cur ? (
@@ -278,51 +254,49 @@ export default function JourneyMap() {
                   <View style={[styles.avatar, { backgroundColor: colors.sandDim }]} />
                 )}
               </View>
-              <View style={[styles.pill, styles.datePill]}>
-                <Text style={styles.pillText}>{shortDate(cur.t)}</Text>
+              <View style={styles.dateTag}>
+                <Text style={styles.dateTagText}>{shortDate(cur.t)}</Text>
               </View>
             </View>
           </MarkerView>
         ) : null}
       </MapView>
 
-      <View style={[styles.header, { paddingTop: insets.top + 6 }]} pointerEvents="box-none">
-        <Pressable style={styles.hBtn} onPress={() => router.back()} accessibilityLabel="Back">
-          <Icon name="back" size={22} color={colors.onDark} />
-        </Pressable>
-        <Text style={styles.title} numberOfLines={1}>
-          {animal ? `Tracking ${animal.name}` : ''}
-        </Text>
-        {adoption ? (
-          <Pressable style={styles.hBtn} onPress={toggleBell} accessibilityLabel={notify ? 'Turn off alerts' : 'Turn on alerts'}>
-            <Icon name={notify ? 'bell' : 'bellOff'} size={20} color={colors.onDark} />
-          </Pressable>
-        ) : (
-          <View style={styles.hBtnSpacer} />
-        )}
+      <View style={[styles.header, { paddingTop: insets.top + 8 }]} pointerEvents="box-none">
+        <RoundButton icon="back" accessibilityLabel="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/cards'))} />
+        <View style={styles.headerRight} pointerEvents="box-none">
+          {n > 0 ? (
+            <>
+              <RoundButton icon={playing ? 'pause' : 'play'} accessibilityLabel={playing ? 'Pause replay' : 'Replay journey'} onPress={togglePlay} />
+              <RoundButton label="3D" accessibilityLabel="Toggle 3D" active={tilted} onPress={toggle3D} />
+            </>
+          ) : null}
+          {adoption ? (
+            <RoundButton icon={notify ? 'bell' : 'bellOff'} accessibilityLabel={notify ? 'Turn off alerts' : 'Turn on alerts'} onPress={toggleBell} />
+          ) : null}
+        </View>
       </View>
 
-      {n > 0 ? (
-        <View style={[styles.controls, { top: insets.top + 64 }]}>
-          <Pressable style={styles.ctrl} onPress={togglePlay} accessibilityLabel={playing ? 'Pause replay' : 'Replay journey'}>
-            <Icon name={playing ? 'pause' : 'play'} size={18} color={colors.onDark} />
-          </Pressable>
-          <Pressable style={[styles.ctrl, tilted && styles.ctrlOn]} onPress={toggle3D} accessibilityLabel="Toggle 3D">
-            <Text style={[styles.ctrlLabel, tilted && styles.ctrlLabelOn]}>3D</Text>
-          </Pressable>
-        </View>
-      ) : null}
-
       {animal ? (
-        <TrackingSheet animal={animal} rank={rank} tab={tab} onTabChange={setTab} onShare={onShare}>
+        <TrackingSheet animal={animal} rank={rank} tab={tab} onTabChange={setTab}>
           {tab === 'about' ? (
-            <AboutTab animal={animal} species={animal.species ?? null} journey={journey} partner={partner} adoptionId={adoption?.id ?? null} />
+            <AboutTab
+              animal={animal}
+              species={animal.species ?? null}
+              journey={journey}
+              partner={partner}
+              adoptionId={adoption?.id ?? null}
+              onShare={onShare}
+            />
           ) : (
             <UpdatesTab
               animalName={animal.name}
               adoptedAt={adoption?.adopted_at ?? null}
-              milestones={journey?.milestones ?? []}
+              stops={stops}
+              selected={selected}
+              onSelect={focusStop}
               funFacts={animal.species?.fun_facts ?? []}
+              tone={animal.species?.biome ?? 'other'}
             />
           )}
         </TrackingSheet>
@@ -331,27 +305,8 @@ export default function JourneyMap() {
   );
 }
 
-/** Track point closest in time to `t` — milestones store a timestamp, not a position. */
-function nearestByTime(pts: JourneyPoint[], t: number): JourneyPoint | null {
-  if (!pts.length) return null;
-  let best = pts[0];
-  let bestDiff = Math.abs(pts[0].t - t);
-  for (const p of pts) {
-    const d = Math.abs(p.t - t);
-    if (d < bestDiff) {
-      best = p;
-      bestDiff = d;
-    }
-  }
-  return best;
-}
-
 function shortDate(t: number) {
   return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-}
-
-function fullDate(t: number) {
-  return new Date(t).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function lineFeature(coords: [number, number][]) {
@@ -365,69 +320,35 @@ function lineFeature(coords: [number, number][]) {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.ocean },
 
-  pill: { backgroundColor: 'rgba(10,25,41,0.85)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  pillText: { fontFamily: font.extrabold, fontSize: 11.5, color: colors.onDark },
-  datePill: { marginTop: 4 },
+  pill: { backgroundColor: colors.card, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  pillText: { fontFamily: font.extrabold, fontSize: 11.5, color: colors.ink },
   avatarWrap: { alignItems: 'center' },
-  avatarRing: { width: 50, height: 50, borderRadius: 25, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  avatar: { width: 44, height: 44, borderRadius: 22 },
-
-  // Milestone pins
-  pin: {
-    minWidth: 24,
-    height: 24,
-    paddingHorizontal: 5,
-    borderRadius: 12,
-    backgroundColor: colors.primary,
-    borderWidth: 2,
-    borderColor: colors.onDark,
+  avatarRing: {
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    backgroundColor: colors.card,
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: colors.night,
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 6,
   },
-  pinText: { fontFamily: font.black, fontSize: 10.5, color: colors.onDark },
-  bubble: {
-    minWidth: 168,
-    maxWidth: 240,
-    backgroundColor: 'rgba(10,25,41,0.94)',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,233,210,0.25)',
-    paddingHorizontal: 13,
-    paddingVertical: 10,
-    marginBottom: 8,
-  },
-  bubbleTitle: { fontFamily: font.black, fontSize: 13, color: colors.onDark },
-  bubbleMeta: { fontFamily: font.semibold, fontSize: 11, color: 'rgba(255,246,234,0.65)', marginTop: 2 },
-  bubbleTail: {
+  avatar: { width: 54, height: 54, borderRadius: 27 },
+  dateTag: { backgroundColor: colors.card, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, marginTop: -8 },
+  dateTagText: { fontFamily: font.display, fontSize: 13, color: colors.ink },
+
+  header: {
     position: 'absolute',
-    bottom: -6,
-    left: '50%',
-    marginLeft: -6,
-    width: 12,
-    height: 12,
-    backgroundColor: 'rgba(10,25,41,0.94)',
-    transform: [{ rotate: '45deg' }],
+    top: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
   },
-
-  header: { position: 'absolute', top: 0, left: 0, right: 0, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 },
-  title: {
-    flex: 1,
-    textAlign: 'center',
-    fontFamily: font.black,
-    fontSize: 19,
-    color: colors.onDark,
-    textShadowColor: 'rgba(0,0,0,0.5)',
-    textShadowRadius: 6,
-  },
-  hBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(10,25,41,0.55)', alignItems: 'center', justifyContent: 'center' },
-  hBtnSpacer: { width: 40 },
-  hBtnText: { color: colors.onDark, fontSize: 26, fontFamily: font.bold, marginTop: -4 },
-
-  controls: { position: 'absolute', right: 16, gap: 10 },
-  ctrl: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(10,25,41,0.62)', alignItems: 'center', justifyContent: 'center' },
-  ctrlOn: { backgroundColor: colors.gold },
-  ctrlIcon: { color: colors.onDark, fontSize: 13, fontFamily: font.black },
-  ctrlLabel: { color: colors.onDark, fontSize: 13, fontFamily: font.black },
-  ctrlLabelOn: { color: '#4A3708' },
-
+  headerRight: { flexDirection: 'row', gap: 10 },
 });

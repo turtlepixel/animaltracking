@@ -1,31 +1,32 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { Icon } from '@/components/Icon';
+import { Chip } from '@/components/Chip';
 import { FadeImage } from '@/components/FadeImage';
-import { colors, font } from '@/theme';
+import { colors, edge, font } from '@/theme';
 import type { Animal } from '@/types';
 
 export type TrackingTab = 'updates' | 'about';
 
-const SNAP_POINTS = ['30%', '92%'];
+// Peek shows the header and the newest two or three stops over the map.
+const SNAP_POINTS = ['38%', '92%'];
 
 interface Props {
   animal: Animal;
   rank: { rank: number | null; total: number } | null;
   tab: TrackingTab;
   onTabChange(t: TrackingTab): void;
-  onShare(): void;
   children: React.ReactNode;
 }
 
 /**
- * The draggable card over the tracking map: who you're following, your
- * follower rank, and the Updates / About tabs. Tab content is passed in.
+ * The draggable sheet over the tracking map: who you're following, your
+ * follower rank, and the Updates / About switch. Tab content is passed in.
  */
-export function TrackingSheet({ animal, rank, tab, onTabChange, onShare, children }: Props) {
+export function TrackingSheet({ animal, rank, tab, onTabChange, children }: Props) {
   const insets = useSafeAreaInsets();
+  const thumb = animal.hero_image ?? animal.species?.hero_image ?? null;
   return (
     <BottomSheet
       index={0}
@@ -35,39 +36,39 @@ export function TrackingSheet({ animal, rank, tab, onTabChange, onShare, childre
       enableDynamicSizing={false}
     >
       <View style={styles.header}>
-        <View style={styles.ring}>
-          {animal.hero_image ? (
-            <FadeImage source={{ uri: animal.hero_image }} style={styles.avatar} resizeMode="cover" />
-          ) : (
-            <View style={[styles.avatar, styles.avatarEmpty]} />
-          )}
-        </View>
+        <View style={styles.thumb}>{thumb ? <FadeImage source={{ uri: thumb }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}</View>
         <View style={styles.titleCol}>
-          <Text style={styles.name} numberOfLines={1}>
-            {animal.name}
-          </Text>
-          {rank?.rank != null ? (
-            <Text style={styles.rank}>
-              You're follower <Text style={styles.rankNum}>#{rank.rank.toLocaleString('en-US')}</Text> of{' '}
-              {rank.total.toLocaleString('en-US')}
+          <View style={styles.nameRow}>
+            <Text style={styles.name} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+              {animal.name}
             </Text>
-          ) : null}
+            {rank?.rank != null ? (
+              <Chip
+                icon="crown"
+                tone="gold"
+                size="sm"
+                label={`Follower #${rank.rank.toLocaleString('en-US')} of ${rank.total.toLocaleString('en-US')}`}
+                style={{ flexShrink: 1 }}
+              />
+            ) : null}
+          </View>
+          <View style={styles.segment} accessibilityRole="tablist">
+            {(['updates', 'about'] as const).map((t) => {
+              const on = tab === t;
+              return (
+                <Pressable
+                  key={t}
+                  style={[styles.segItem, on && styles.segOn]}
+                  onPress={() => onTabChange(t)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: on }}
+                >
+                  <Text style={[styles.segText, on && styles.segTextOn]}>{t === 'updates' ? 'Updates' : 'About'}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
-        <Pressable onPress={onShare} hitSlop={10} accessibilityLabel={`Share ${animal.name}`}>
-          <Icon name="share" size={24} color={colors.ink} />
-        </Pressable>
-      </View>
-
-      <View style={styles.tabs}>
-        {(['updates', 'about'] as const).map((t) => {
-          const on = tab === t;
-          return (
-            <Pressable key={t} style={styles.tab} onPress={() => onTabChange(t)} accessibilityRole="tab" accessibilityState={{ selected: on }}>
-              <Text style={[styles.tabText, on && styles.tabTextOn]}>{t === 'updates' ? 'Updates' : 'About'}</Text>
-              <View style={[styles.underline, on && styles.underlineOn]} />
-            </Pressable>
-          );
-        })}
       </View>
 
       <BottomSheetScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>{children}</BottomSheetScrollView>
@@ -76,29 +77,16 @@ export function TrackingSheet({ animal, rank, tab, onTabChange, onShare, childre
 }
 
 const styles = StyleSheet.create({
-  bg: { backgroundColor: colors.card, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
-  handle: { backgroundColor: 'rgba(27,42,65,0.18)', width: 40 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 2 },
-  ring: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    borderWidth: 3,
-    borderStyle: 'dashed',
-    borderColor: colors.goldDeep,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatar: { width: 56, height: 56, borderRadius: 28 },
-  avatarEmpty: { backgroundColor: colors.sandDim },
-  titleCol: { flex: 1 },
-  name: { fontFamily: font.black, fontSize: 22, color: colors.primary },
-  rank: { fontFamily: font.semibold, fontSize: 12.5, color: colors.muted, marginTop: 2 },
-  rankNum: { fontFamily: font.black, color: colors.ink },
-  tabs: { flexDirection: 'row', marginTop: 14, borderBottomWidth: 1, borderBottomColor: 'rgba(27,42,65,0.08)' },
-  tab: { flex: 1, alignItems: 'center', paddingTop: 6 },
-  tabText: { fontFamily: font.bold, fontSize: 15, color: colors.muted, paddingBottom: 9 },
-  tabTextOn: { fontFamily: font.black, color: colors.ink },
-  underline: { height: 3, alignSelf: 'stretch', marginHorizontal: 24, borderRadius: 2, backgroundColor: 'transparent' },
-  underlineOn: { backgroundColor: colors.primary },
+  bg: { backgroundColor: colors.cream, borderTopLeftRadius: 30, borderTopRightRadius: 30 },
+  handle: { backgroundColor: colors.handle, width: 46, height: 5 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18, paddingBottom: 6 },
+  thumb: { width: 76, height: 76, borderRadius: 20, overflow: 'hidden', backgroundColor: colors.sandDim },
+  titleCol: { flex: 1, gap: 8 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  name: { fontFamily: font.display, fontSize: 32, color: colors.ink, flexShrink: 1 },
+  segment: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: 999, borderWidth: 1.5, borderColor: colors.tan, padding: 3 },
+  segItem: { flex: 1, height: 38, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  segOn: { backgroundColor: colors.primary, borderBottomWidth: edge.pressed + 1, borderBottomColor: colors.primaryDark },
+  segText: { fontFamily: font.display, fontSize: 17, color: colors.ink },
+  segTextOn: { color: colors.onDark },
 });
