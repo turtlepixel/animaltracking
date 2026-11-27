@@ -15,6 +15,9 @@ export const colors = {
   forest: '#1F4E79', // mid-navy panel (name kept from the old green palette)
 
   sand: '#FFE9D2',
+  sandEdge: '#EBCFAE',
+  tan: '#F6E8D3', // neutral chip fill
+  handle: '#D9C6AA', // sheet drag handle
   sandDim: '#E3E9F2',
 
   // dark scene backgrounds
@@ -114,10 +117,4 @@ export const card = {
   frameInk: { common: '#5E3A22', rare: '#6B4A0E', legendary: '#6B4A0E' },
   plate: '#FFFDF8',
   holo: 'rgba(255,255,255,0.32)',
-  // Old card parts, removed once the new card components land.
-  textBox: '#F6EBD9',
-  routeBg: '#E6F1F8',
-  otherBorder: '#3F4E66',
-  lockedBg: '#F3E6D3',
-  lockedLine: '#B9C1CF',
 } as const;

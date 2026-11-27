@@ -1,37 +1,55 @@
 import type { CardSetId } from '@/cardCatalog';
+import type { ChipTone } from '@/components/Chip';
 import type { IconName } from '@/components/Icon';
 import type { Rarity } from '@/rarity';
-import { biome, biomeDeep, card } from '@/theme';
+import { card, habitat } from '@/theme';
 
 export interface SetStyle {
   label: string;
-  /** Outer card border. */
-  border: string;
-  /** Habitat emblem circle on the name plate. */
-  emblem: string;
+  /** Card border, habitat chip and progress fill. */
+  main: string;
+  /** The darker bottom edge under the border. */
+  deep: string;
+  /** Soft fills: locked slots, progress tracks. */
+  tint: string;
   icon: IconName;
+  tone: ChipTone;
 }
 
+const style = (id: keyof typeof habitat, label: string, icon: IconName): SetStyle => ({
+  label,
+  main: habitat[id].main,
+  deep: habitat[id].deep,
+  tint: habitat[id].tint,
+  icon,
+  tone: id,
+});
+
 export const SET_STYLE: Record<CardSetId, SetStyle> = {
-  ocean: { label: 'Ocean', border: biomeDeep.ocean, emblem: biome.ocean, icon: 'wave' },
-  savanna: { label: 'Savanna', border: biomeDeep.savanna, emblem: biome.savanna, icon: 'sun' },
-  forest: { label: 'Forest', border: biomeDeep.forest, emblem: biome.forest, icon: 'tree' },
-  skies: { label: 'Skies', border: biomeDeep.skies, emblem: biome.skies, icon: 'feather' },
-  other: { label: 'Wild', border: card.otherBorder, emblem: card.otherBorder, icon: 'compass' },
+  ocean: style('ocean', 'Ocean', 'wave'),
+  savanna: style('savanna', 'Savanna', 'acacia'),
+  forest: style('forest', 'Forest', 'pine'),
+  skies: style('skies', 'Skies', 'bird'),
+  other: style('other', 'Wild', 'compass'),
 };
 
 export interface RarityStyle {
   label: string;
+  /** The metallic inner frame and the corner medallion. */
   frame: string;
+  shine: string;
   ink: string;
-  icon: IconName;
+  /** Rare and legendary cards get a star next to the name. */
+  starred: boolean;
 }
 
 export const RARITY_STYLE: Record<Rarity, RarityStyle> = {
-  common: { label: 'Common', frame: card.frame.common, ink: card.frameInk.common, icon: 'dot' },
-  rare: { label: 'Rare', frame: card.frame.rare, ink: card.frameInk.rare, icon: 'gem' },
-  legendary: { label: 'Legendary', frame: card.frame.legendary, ink: card.frameInk.legendary, icon: 'star' },
+  common: { label: 'Common', frame: card.frame.common, shine: card.frameShine.common, ink: card.frameInk.common, starred: false },
+  rare: { label: 'Rare', frame: card.frame.rare, shine: card.frameShine.rare, ink: card.frameInk.rare, starred: true },
+  legendary: { label: 'Legendary', frame: card.frame.legendary, shine: card.frameShine.legendary, ink: card.frameInk.legendary, starred: true },
 };
 
-/** Cards are 5:7, like a real trading card. */
+/** The big card is 5:7, like a real trading card. */
 export const CARD_RATIO = 7 / 5;
+/** Grid cards are squarer so two fit side by side with room for their plate. */
+export const MINI_RATIO = 1.18;

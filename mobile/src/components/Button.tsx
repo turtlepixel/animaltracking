@@ -22,7 +22,7 @@ const fg: Record<Variant, string> = {
 const shade: Partial<Record<Variant, string>> = {
   primary: colors.primaryDark,
   secondary: line,
-  sand: '#EBCFAE',
+  sand: colors.sandEdge,
 };
 
 const HEIGHT = 56;

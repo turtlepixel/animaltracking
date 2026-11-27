@@ -1,8 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import type { CardEntry } from '@/cardCatalog';
-import { CardBack, type CardBackData } from './CardBack';
-import { CardFront, type CardSize } from './CardFront';
+import { CardBack, type BackSection } from './CardBack';
+import { CardFront, type CardSize, type MiniDetail } from './CardFront';
 import { LockedCard } from './LockedCard';
 import { CARD_RATIO } from './cardStyle';
 
@@ -10,9 +10,13 @@ interface Props {
   entry: CardEntry;
   size: CardSize;
   width: number;
+  /** Mini only: travel stats (home) or the species name (set page) under the name. */
+  detail?: MiniDetail;
   /** Full size only: show the back. Controlled by the parent. */
   flipped?: boolean;
-  back?: CardBackData | null;
+  /** Full size only: a row on the back was tapped. */
+  onOpen?: (section: BackSection) => void;
+  onRoute?: () => void;
   onPress?: () => void;
 }
 
@@ -21,7 +25,7 @@ interface Props {
  * the front, and at full size flip in 3D to the back. The faces swap at 90°
  * by opacity, as in the reveal, because Android ignores backfaceVisibility.
  */
-export function AnimalCard({ entry, size, width, flipped = false, back = null, onPress }: Props) {
+export function AnimalCard({ entry, size, width, detail, flipped = false, onOpen, onRoute, onPress }: Props) {
   const flip = useRef(new Animated.Value(flipped ? 1 : 0)).current;
   useEffect(() => {
     Animated.timing(flip, { toValue: flipped ? 1 : 0, duration: 520, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start();
@@ -30,7 +34,7 @@ export function AnimalCard({ entry, size, width, flipped = false, back = null, o
   const body = !entry.owned ? (
     <LockedCard entry={entry} width={width} size={size} />
   ) : size === 'mini' ? (
-    <CardFront entry={entry} width={width} size="mini" />
+    <CardFront entry={entry} width={width} size="mini" detail={detail} />
   ) : (
     <View style={{ width, height: width * CARD_RATIO }}>
       <Animated.View
@@ -45,6 +49,7 @@ export function AnimalCard({ entry, size, width, flipped = false, back = null, o
         <CardFront entry={entry} width={width} size="full" />
       </Animated.View>
       <Animated.View
+        pointerEvents={flipped ? 'box-none' : 'none'}
         style={[
           StyleSheet.absoluteFill,
           {
@@ -53,7 +58,7 @@ export function AnimalCard({ entry, size, width, flipped = false, back = null, o
           },
         ]}
       >
-        <CardBack entry={entry} width={width} data={back} />
+        <CardBack entry={entry} width={width} onOpen={onOpen} onRoute={onRoute} />
       </Animated.View>
     </View>
   );
@@ -62,7 +67,7 @@ export function AnimalCard({ entry, size, width, flipped = false, back = null, o
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => pressed && { transform: [{ scale: 0.97 }] }}
+      style={({ pressed }) => pressed && { transform: [{ scale: 0.98 }] }}
       accessibilityRole="button"
       accessibilityLabel={entry.owned ? `${entry.animal.name}, ${entry.animal.species?.common_name ?? ''}` : 'Locked card'}
     >

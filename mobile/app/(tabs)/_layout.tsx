@@ -5,7 +5,7 @@ import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { haptic } from '@/haptics';
 import { Icon, type IconName } from '@/components/Icon';
-import { colors, font, line } from '@/theme';
+import { card, colors, font, line } from '@/theme';
 
 const TABS: Record<string, { label: string; icon: IconName }> = {
   cards: { label: 'Cards', icon: 'cards' },
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: line,
-    shadowColor: '#5E3A22',
+    shadowColor: card.frameInk.common,
     shadowOpacity: 0.14,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 6 },

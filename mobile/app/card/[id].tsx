@@ -1,45 +1,53 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Image, Pressable, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getAnimal, getJourney, getPartnerForSpecies, getProductForSpecies } from '@/api';
+import type { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { getAnimal, getPartnerForSpecies, getProductForSpecies } from '@/api';
+import { formatCardNo } from '@/cardCatalog';
 import { Button } from '@/components/Button';
+import { SCENES } from '@/components/art/assets';
 import { AnimalCard } from '@/components/card/AnimalCard';
-import type { CardBackData } from '@/components/card/CardBack';
+import { SpeciesNotes, TrackedBy } from '@/components/card/BackDrawers';
+import type { BackSection } from '@/components/card/CardBack';
 import { CARD_RATIO, SET_STYLE } from '@/components/card/cardStyle';
-import { Icon } from '@/components/Icon';
+import { Drawer } from '@/components/Drawer';
+import { FadeImage } from '@/components/FadeImage';
+import { RoundButton } from '@/components/RoundButton';
 import { Skeleton } from '@/components/Skeleton';
 import { haptic } from '@/haptics';
 import { colors, font } from '@/theme';
+import type { Animal, Partner } from '@/types';
 import { useCatalog } from '@/useCatalog';
 
-/** One card, big. Owned cards flip to their documentary back; locked ones point to the keepsake. */
+/**
+ * One card, big, over its habitat painting. Owned cards flip to a documentary
+ * back whose rows open drawers (species notes, who tracks it, the photo) or the
+ * journey. Locked cards point to the keepsake that unlocks the species.
+ */
 export default function CardScreen() {
   const { id, fresh } = useLocalSearchParams<{ id: string; fresh?: string }>();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const { catalog, loaded } = useCatalog();
   const entry = catalog.byId.get(String(id)) ?? null;
-  // Fit the card between the header and the buttons on short phones too.
-  const cardW = Math.min(width - 56, 340, (height - insets.top - insets.bottom - 230) / CARD_RATIO);
+  // Fit the card between the top bar and the button on short phones too.
+  const cardW = Math.min(width - 48, 360, (height - insets.top - insets.bottom - 220) / CARD_RATIO);
 
   const [flipped, setFlipped] = useState(false);
-  const [back, setBack] = useState<CardBackData | null>(null);
-  const backRequested = useRef(false);
   const [opening, setOpening] = useState(false);
+  const [section, setSection] = useState<BackSection | null>(null);
+  const drawer = useRef<BottomSheetModal>(null);
 
-  // Load the back the first time it's turned over.
+  // The full record (data source) and partner, loaded the first time a drawer needs them.
+  const [full, setFull] = useState<Animal | null>(null);
+  const [partner, setPartner] = useState<Partner | null>(null);
+  const extraRequested = useRef(false);
   useEffect(() => {
-    if (!flipped || !entry || backRequested.current) return;
-    backRequested.current = true;
-    const a = entry.animal;
-    Promise.all([
-      getAnimal(a.id).catch(() => null),
-      getPartnerForSpecies(a.species_id).catch(() => null),
-      getJourney(a.id, 120).catch(() => null),
-    ]).then(([full, partner, journey]) =>
-      setBack({ partner, trackedBy: full?.data_source?.attribution_text ?? null, route: journey?.points ?? [] }),
-    );
+    if (!flipped || !entry || extraRequested.current) return;
+    extraRequested.current = true;
+    getAnimal(entry.animal.id).then(setFull).catch(() => {});
+    getPartnerForSpecies(entry.animal.species_id).then(setPartner).catch(() => {});
   }, [flipped, entry]);
 
   // A freshly revealed card arrives with a little flourish.
@@ -49,6 +57,13 @@ export default function CardScreen() {
     haptic('success');
     Animated.spring(enter, { toValue: 1, friction: 6, tension: 60, useNativeDriver: true }).start();
   }, [fresh, entry, enter]);
+
+  function open(s: BackSection) {
+    haptic('light');
+    setSection(s);
+    // Present after the content for this section has rendered, so it sizes to fit.
+    requestAnimationFrame(() => drawer.current?.present());
+  }
 
   async function getIt() {
     if (!entry) return;
@@ -65,30 +80,40 @@ export default function CardScreen() {
 
   const a = entry?.animal;
   const speciesName = a?.species?.common_name ?? 'animal';
+  const set = entry ? SET_STYLE[entry.set] : null;
+  const scene = entry && entry.set !== 'other' ? SCENES[entry.set] : null;
+  const photo = a?.hero_image ?? a?.species?.hero_image ?? null;
 
   return (
-    <View style={[styles.fill, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 20 }]}>
-      <View style={styles.top}>
-        <Pressable style={styles.iconBtn} onPress={() => (router.canGoBack() ? router.back() : router.replace('/cards'))} accessibilityLabel="Back">
-          <Icon name="back" size={22} color={colors.onDark} />
-        </Pressable>
-        {entry ? <Text style={styles.setLabel}>{SET_STYLE[entry.set].label} set</Text> : <View />}
-        {entry?.owned ? (
-          <Pressable
-            style={styles.iconBtn}
-            onPress={() => Share.share({ message: `I'm following ${a?.name}, a real ${speciesName.toLowerCase()}, on Wanderwild.` }).catch(() => {})}
-            accessibilityLabel="Share this card"
-          >
-            <Icon name="share" size={20} color={colors.onDark} />
-          </Pressable>
+    <View style={styles.fill}>
+      {scene ? <Image source={scene} style={StyleSheet.absoluteFill} resizeMode="cover" blurRadius={1} /> : null}
+      <View style={[StyleSheet.absoluteFill, styles.shade]} />
+
+      <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
+        <RoundButton icon="back" accessibilityLabel="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/cards'))} />
+        {entry && set ? (
+          <View style={styles.pill}>
+            <Text style={styles.pillText}>
+              {set.label} set · {formatCardNo(entry.no, entry.total).split('/')[0]}
+            </Text>
+          </View>
         ) : (
-          <View style={styles.iconBtn} />
+          <View />
+        )}
+        {entry?.owned ? (
+          <RoundButton
+            icon="share"
+            accessibilityLabel="Share this card"
+            onPress={() => Share.share({ message: `I'm following ${a?.name}, a real ${speciesName.toLowerCase()}, on Wanderwild.` }).catch(() => {})}
+          />
+        ) : (
+          <View style={{ width: 46 }} />
         )}
       </View>
 
       <View style={styles.center}>
         {!loaded ? (
-          <Skeleton dark width={cardW} height={cardW * CARD_RATIO} round={18} />
+          <Skeleton dark width={cardW} height={cardW * CARD_RATIO} round={22} />
         ) : !entry ? (
           <Text style={styles.missing}>This card isn't in the collection any more.</Text>
         ) : (
@@ -98,23 +123,46 @@ export default function CardScreen() {
               size="full"
               width={cardW}
               flipped={flipped}
-              back={back}
               onPress={entry.owned ? () => setFlipped((f) => !f) : undefined}
+              onOpen={open}
+              onRoute={() => router.push(`/journey/${entry.animal.id}`)}
             />
           </Animated.View>
         )}
-        {entry?.owned ? <Text style={styles.hint}>{flipped ? 'Tap to see the front' : 'Tap the card to turn it over'}</Text> : null}
+        {entry?.owned ? (
+          <Pressable onPress={() => setFlipped((f) => !f)} hitSlop={10}>
+            <Text style={styles.hint}>{flipped ? 'Tap here to see the front' : 'Tap the card to turn it over'}</Text>
+          </Pressable>
+        ) : null}
       </View>
 
-      {entry?.owned ? (
-        <Button label="Follow the journey" onPress={() => router.push(`/journey/${entry.animal.id}`)} style={styles.cta} />
-      ) : entry ? (
-        <View style={styles.lockedFoot}>
-          <Text style={styles.lockedText}>
-            Get a {speciesName} keepsake and you might meet {a?.name}.
-          </Text>
-          <Button label={`See the ${speciesName} keepsake`} variant="sand" loading={opening} onPress={getIt} style={styles.cta} />
-        </View>
+      <View style={{ paddingBottom: insets.bottom + 18, paddingHorizontal: 22 }}>
+        {entry?.owned ? (
+          <Button label="Follow the journey" onPress={() => router.push(`/journey/${entry.animal.id}`)} />
+        ) : entry ? (
+          <View style={styles.lockedFoot}>
+            <Text style={styles.lockedText}>
+              Get a {speciesName} keepsake and you might meet {a?.name}.
+            </Text>
+            <Button label={`See the ${speciesName} keepsake`} loading={opening} onPress={getIt} />
+          </View>
+        ) : null}
+      </View>
+
+      {a ? (
+        <Drawer
+          ref={drawer}
+          title={section === 'tracked' ? 'Tracked by' : section === 'photo' ? a.name : 'Species notes'}
+          onDismiss={() => setSection(null)}
+        >
+          {section === 'notes' ? <SpeciesNotes animal={a} /> : null}
+          {section === 'tracked' ? <TrackedBy animal={a} source={full?.data_source ?? null} partner={partner} /> : null}
+          {section === 'photo' && photo ? (
+            <View style={[styles.photoBox, { height: Math.min(width - 44, 420) }]}>
+              <FadeImage source={{ uri: photo }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+            </View>
+          ) : null}
+        </Drawer>
       ) : null}
     </View>
   );
@@ -122,13 +170,29 @@ export default function CardScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.night },
+  shade: { backgroundColor: 'rgba(10,31,51,0.28)' },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
-  iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,246,234,0.12)', alignItems: 'center', justifyContent: 'center' },
-  setLabel: { fontFamily: font.extrabold, fontSize: 14, color: colors.onDarkSoft },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
-  hint: { fontFamily: font.bold, fontSize: 12.5, color: colors.onDarkFaint },
-  missing: { fontFamily: font.bold, fontSize: 15, color: colors.onDarkSoft, textAlign: 'center', paddingHorizontal: 40 },
-  cta: { marginHorizontal: 20 },
+  pill: { backgroundColor: colors.card, borderRadius: 999, paddingHorizontal: 18, height: 40, justifyContent: 'center' },
+  pillText: { fontFamily: font.display, fontSize: 17, color: colors.ink },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14 },
+  hint: {
+    fontFamily: font.title,
+    fontSize: 15,
+    color: colors.onDark,
+    textShadowColor: 'rgba(0,0,0,0.45)',
+    textShadowRadius: 6,
+  },
+  missing: { fontFamily: font.bold, fontSize: 15, color: colors.onDark, textAlign: 'center', paddingHorizontal: 40 },
   lockedFoot: { gap: 12 },
-  lockedText: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20, color: colors.onDarkSoft, textAlign: 'center', paddingHorizontal: 32 },
+  lockedText: {
+    fontFamily: font.bold,
+    fontSize: 15,
+    lineHeight: 21,
+    color: colors.onDark,
+    textAlign: 'center',
+    paddingHorizontal: 12,
+    textShadowColor: 'rgba(0,0,0,0.45)',
+    textShadowRadius: 6,
+  },
+  photoBox: { borderRadius: 22, overflow: 'hidden', backgroundColor: colors.night3 },
 });

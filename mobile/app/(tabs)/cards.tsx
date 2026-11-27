@@ -4,41 +4,45 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { AnimalCard } from '@/components/card/AnimalCard';
-import { SET_STYLE, CARD_RATIO } from '@/components/card/cardStyle';
+import { MINI_RATIO } from '@/components/card/cardStyle';
 import { Icon } from '@/components/Icon';
+import { SetRow } from '@/components/SetRow';
 import { Skeleton } from '@/components/Skeleton';
-import { colors, font, layout, radius } from '@/theme';
+import { colors, font, layout, line } from '@/theme';
 import { useCatalog } from '@/useCatalog';
 
-const PAD = 20;
-const GAP = 12;
+const PAD = 18;
+const GAP = 14;
 
-/** Home: your card binder. Every collectable animal has a numbered slot, grouped into habitat sets. */
+/**
+ * Home: the habitat sets first (how close you are to finishing each), then the
+ * cards you've collected. Tapping a set opens its page with the locked slots.
+ */
 export default function Cards() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const cardW = Math.floor((width - PAD * 2 - GAP) / 2);
   const { catalog, loaded, failed } = useCatalog();
-  const pct = catalog.total ? catalog.owned / catalog.total : 0;
+  const owned = catalog.sets.flatMap((s) => s.cards.filter((c) => c.owned));
 
   return (
-    <ScrollView style={styles.fill} contentContainerStyle={{ paddingTop: insets.top + 14, paddingBottom: insets.bottom + layout.tabBarSpace + 20 }}>
+    <ScrollView style={styles.fill} contentContainerStyle={{ paddingTop: insets.top + 14, paddingBottom: insets.bottom + layout.tabBarSpace + 24 }}>
       <View style={styles.head}>
         <Text style={styles.h1}>Your cards</Text>
         {loaded && catalog.total > 0 ? (
-          <Text style={styles.count}>
-            {catalog.owned} of {catalog.total} collected
-          </Text>
+          <View style={styles.countPill}>
+            <Text style={styles.countText}>
+              {catalog.owned} / {catalog.total}
+            </Text>
+          </View>
         ) : null}
       </View>
-      <View style={styles.bar}>
-        <View style={[styles.barFill, { width: `${Math.round(pct * 100)}%` }]} />
-      </View>
+      <Text style={styles.sub}>Finish a habitat to complete its set.</Text>
 
       {!loaded ? (
-        <View style={[styles.grid, { marginTop: 22 }]}>
+        <View style={styles.sets}>
           {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} width={cardW} height={cardW * CARD_RATIO} round={12} />
+            <Skeleton key={i} width={width - PAD * 2} height={86} round={22} />
           ))}
         </View>
       ) : null}
@@ -47,69 +51,70 @@ export default function Cards() {
         <Text style={styles.note}>Your cards couldn't load. Check your connection and come back to this tab.</Text>
       ) : null}
 
-      {loaded && !failed && catalog.owned === 0 && catalog.total > 0 ? (
-        <View style={styles.start}>
-          <Icon name="scan" size={26} color={colors.primary} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.startTitle}>Find your first animal</Text>
-            <Text style={styles.startSub}>Scan the code that came with your keepsake to collect its card.</Text>
-          </View>
-          <Button label="Scan" onPress={() => router.push('/scan')} style={{ paddingHorizontal: 18 }} />
+      {loaded ? (
+        <View style={styles.sets}>
+          {catalog.sets.map((set) => (
+            <SetRow key={set.id} set={set} onPress={() => router.push(`/set/${set.id}`)} />
+          ))}
         </View>
       ) : null}
 
-      {catalog.sets.map((set) => {
-        const st = SET_STYLE[set.id];
-        return (
-          <View key={set.id} style={styles.section}>
-            <View style={styles.setHead}>
-              <View style={[styles.setDot, { backgroundColor: st.emblem }]}>
-                <Icon name={st.icon} size={13} color={colors.onDark} />
-              </View>
-              <Text style={styles.setTitle}>{st.label} set</Text>
-              <Text style={[styles.setCount, set.complete && { color: colors.goldInk }]}>
-                {set.complete ? 'Complete · ' : ''}
-                {set.owned} / {set.total}
-              </Text>
-            </View>
-            <View style={styles.grid}>
-              {set.cards.map((entry) => (
-                <AnimalCard key={entry.animal.id} entry={entry} size="mini" width={cardW} onPress={() => router.push(`/card/${entry.animal.id}`)} />
-              ))}
-            </View>
+      {loaded && !failed && catalog.total > 0 && owned.length === 0 ? (
+        <View style={styles.start}>
+          <View style={styles.startIcon}>
+            <Icon name="scan" size={28} color={colors.primary} />
           </View>
-        );
-      })}
+          <Text style={styles.startTitle}>Find your first animal</Text>
+          <Text style={styles.startSub}>Scan the code that came with your keepsake to collect its card.</Text>
+          <Button label="Scan a code" onPress={() => router.push('/scan')} style={{ alignSelf: 'stretch' }} />
+        </View>
+      ) : null}
+
+      {owned.length > 0 ? (
+        <>
+          <Text style={styles.h2}>Collected</Text>
+          <View style={styles.grid}>
+            {owned.map((entry) => (
+              <AnimalCard key={entry.animal.id} entry={entry} size="mini" detail="stats" width={cardW} onPress={() => router.push(`/card/${entry.animal.id}`)} />
+            ))}
+          </View>
+        </>
+      ) : null}
+
+      {!loaded ? (
+        <View style={[styles.grid, { marginTop: 28 }]}>
+          {[0, 1].map((i) => (
+            <Skeleton key={i} width={cardW} height={cardW * MINI_RATIO} round={22} />
+          ))}
+        </View>
+      ) : null}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
-  head: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: PAD },
-  h1: { fontFamily: font.display, fontSize: 32, color: colors.ink },
-  count: { fontFamily: font.extrabold, fontSize: 13, color: colors.muted },
-  bar: { height: 7, borderRadius: 4, backgroundColor: 'rgba(27,42,65,0.1)', marginHorizontal: PAD, marginTop: 10, overflow: 'hidden' },
-  barFill: { height: '100%', borderRadius: 4, backgroundColor: colors.primary },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: PAD },
+  h1: { fontFamily: font.display, fontSize: 38, color: colors.ink },
+  countPill: { backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 14, height: 34, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: colors.primaryDark },
+  countText: { fontFamily: font.display, fontSize: 17, color: colors.onDark },
+  sub: { fontFamily: font.semibold, fontSize: 15.5, color: colors.inkSoft, paddingHorizontal: PAD, marginTop: 2 },
+  sets: { paddingHorizontal: PAD, gap: 10, marginTop: 18 },
   note: { fontFamily: font.bold, fontSize: 14, color: colors.muted, textAlign: 'center', marginTop: 40, paddingHorizontal: 40, lineHeight: 20 },
   start: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 8,
     marginHorizontal: PAD,
-    marginTop: 18,
-    padding: 16,
-    borderRadius: radius.lg,
+    marginTop: 22,
+    padding: 22,
+    borderRadius: 26,
     backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: 'rgba(27,42,65,0.08)',
+    borderWidth: 1.5,
+    borderColor: line,
   },
-  startTitle: { fontFamily: font.black, fontSize: 15, color: colors.ink },
-  startSub: { fontFamily: font.semibold, fontSize: 12.5, color: colors.muted, marginTop: 2, lineHeight: 17 },
-  section: { marginTop: 24 },
-  setHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: PAD, marginBottom: 10 },
-  setDot: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  setTitle: { flex: 1, fontFamily: font.black, fontSize: 17, color: colors.ink },
-  setCount: { fontFamily: font.extrabold, fontSize: 13, color: colors.muted },
+  startIcon: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center' },
+  startTitle: { fontFamily: font.display, fontSize: 24, color: colors.ink },
+  startSub: { fontFamily: font.semibold, fontSize: 15, color: colors.inkSoft, textAlign: 'center', lineHeight: 21, marginBottom: 8 },
+  h2: { fontFamily: font.display, fontSize: 30, color: colors.ink, paddingHorizontal: PAD, marginTop: 28, marginBottom: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP, paddingHorizontal: PAD },
 });

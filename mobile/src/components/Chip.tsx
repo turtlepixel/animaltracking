@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { Icon, type IconName } from '@/components/Icon';
-import { colors, font, habitat } from '@/theme';
+import { card, colors, font, habitat } from '@/theme';
 
 export type ChipTone = keyof typeof habitat | 'coral' | 'gold' | 'danger' | 'neutral';
 
@@ -12,9 +12,9 @@ const TONES: Record<ChipTone, { bg: string; fg: string }> = {
   skies: { bg: habitat.skies.tint, fg: habitat.skies.ink },
   other: { bg: habitat.other.tint, fg: habitat.other.ink },
   coral: { bg: colors.primary, fg: colors.onDark },
-  gold: { bg: colors.goldTint, fg: '#6B4A0E' },
+  gold: { bg: colors.goldTint, fg: card.frameInk.rare },
   danger: { bg: colors.primaryTint, fg: colors.terracotta },
-  neutral: { bg: '#F6E8D3', fg: colors.inkSoft },
+  neutral: { bg: colors.tan, fg: colors.inkSoft },
 };
 
 /** A small rounded label with an optional icon: habitat, diet, status, counts. */
