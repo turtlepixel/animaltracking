@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getProductForSpecies } from '@/api';
 import { Button } from '@/components/Button';
+import { speciesInSet } from '@/cardCatalog';
 import { fillArt, SCENES } from '@/components/art/assets';
 import { AnimalCard } from '@/components/card/AnimalCard';
 import { MINI_RATIO, SET_STYLE } from '@/components/card/cardStyle';
@@ -11,13 +12,14 @@ import { Chip } from '@/components/Chip';
 import { ProgressBar } from '@/components/ProgressBar';
 import { RoundButton } from '@/components/RoundButton';
 import { Skeleton } from '@/components/Skeleton';
+import { SpeciesTile } from '@/components/SpeciesTile';
 import { colors, font } from '@/theme';
 import { useCatalog } from '@/useCatalog';
 
 const PAD = 18;
 const GAP = 14;
 
-/** One habitat set: every card in it, collected or still locked, in number order. */
+/** One habitat set: the cards you've collected, then every species with animals still to meet. */
 export default function SetScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
@@ -26,6 +28,8 @@ export default function SetScreen() {
   const { catalog, loaded } = useCatalog();
   const set = catalog.sets.find((s) => s.id === id) ?? null;
   const st = set ? SET_STYLE[set.id] : null;
+  const collected = set?.cards.filter((c) => c.owned) ?? [];
+  const toFind = set ? speciesInSet(set).filter((s) => s.firstMissingId) : [];
   const [opening, setOpening] = useState(false);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/cards'));
 
@@ -75,13 +79,35 @@ export default function SetScreen() {
           ) : null}
         </View>
 
-        <View style={styles.grid}>
-          {!loaded
-            ? [0, 1, 2, 3].map((i) => <Skeleton key={i} width={cardW} height={cardW * MINI_RATIO} round={22} />)
-            : set?.cards.map((entry) => (
+        {!loaded ? (
+          <View style={[styles.grid, { marginTop: 22 }]}>
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} width={cardW} height={cardW * MINI_RATIO} round={22} />
+            ))}
+          </View>
+        ) : null}
+
+        {collected.length > 0 ? (
+          <>
+            <Text style={styles.h2}>Collected</Text>
+            <View style={styles.grid}>
+              {collected.map((entry) => (
                 <AnimalCard key={entry.animal.id} entry={entry} size="mini" detail="species" width={cardW} onPress={() => router.push(`/card/${entry.animal.id}`)} />
               ))}
-        </View>
+            </View>
+          </>
+        ) : null}
+
+        {st && toFind.length > 0 ? (
+          <>
+            <Text style={styles.h2}>Still to find</Text>
+            <View style={styles.grid}>
+              {toFind.map((s) => (
+                <SpeciesTile key={s.speciesId} species={s} set={st} width={cardW} onPress={() => router.push(`/card/${s.firstMissingId}`)} />
+              ))}
+            </View>
+          </>
+        ) : null}
 
         {set && !set.complete ? (
           <View style={styles.foot}>
@@ -113,7 +139,8 @@ const styles = StyleSheet.create({
   countPill: { backgroundColor: colors.card, borderRadius: 999, paddingHorizontal: 18, height: 36, justifyContent: 'center' },
   countText: { fontFamily: font.display, fontSize: 17, color: colors.ink },
   barWrap: { width: '62%', padding: 3, borderRadius: 999, backgroundColor: colors.card },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP, paddingHorizontal: PAD, marginTop: 20 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP, paddingHorizontal: PAD },
+  h2: { fontFamily: font.display, fontSize: 26, color: colors.ink, paddingHorizontal: PAD, marginTop: 22, marginBottom: 12 },
   foot: { paddingHorizontal: PAD, marginTop: 24 },
   empty: { alignItems: 'center', gap: 16, paddingHorizontal: 32 },
   emptyText: { fontFamily: font.display, fontSize: 22, color: colors.ink },

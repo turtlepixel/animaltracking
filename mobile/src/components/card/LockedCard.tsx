@@ -5,60 +5,52 @@ import { Icon } from '@/components/Icon';
 import { SpeciesGlyph } from '@/components/SpeciesGlyph';
 import { glyphKeyFor } from '@/speciesGlyph';
 import { colors, font } from '@/theme';
-import type { CardSize } from './CardFront';
-import { CARD_RATIO, MINI_RATIO, SET_STYLE } from './cardStyle';
+import { CARD_RATIO, SET_STYLE } from './cardStyle';
 
 /**
- * A card you haven't collected yet: a dashed slot in the habitat's pale tint
- * with the species silhouette, a lock, "???" and its number. The full size
- * (card screen) also names the species, so you know what to look for.
+ * A card you haven't collected yet, on the card screen: a dashed slot in the
+ * habitat's pale tint with the species silhouette, a lock, the species and the
+ * card number. Which animal it is stays a surprise.
  */
-export function LockedCard({ entry, width, size }: { entry: CardEntry; width: number; size: CardSize }) {
-  const full = size === 'full';
-  const s = width / (full ? 300 : 160);
+export function LockedCard({ entry, width }: { entry: CardEntry; width: number }) {
+  const s = width / 300;
   const species = entry.animal.species;
   const set = SET_STYLE[entry.set];
-  const lockSize = (full ? 46 : 30) * s;
   return (
     <View
       style={[
         styles.slot,
         {
           width,
-          height: width * (full ? CARD_RATIO : MINI_RATIO),
+          height: width * CARD_RATIO,
           borderRadius: 22 * s,
-          borderWidth: full ? 3 : 2,
           borderColor: `${set.main}88`,
           backgroundColor: set.tint,
-          paddingBottom: (full ? 22 : 10) * s,
+          paddingBottom: 24 * s,
+          paddingHorizontal: 16 * s,
         },
       ]}
     >
       <View style={styles.glyph}>
-        <SpeciesGlyph
-          glyph={glyphKeyFor(species?.common_name ?? '', species?.category ?? 'land')}
-          size={(full ? 190 : 92) * s}
-          color={colors.card}
-          bg={set.tint}
-        />
+        <SpeciesGlyph glyph={glyphKeyFor(species?.common_name ?? '', species?.category ?? 'land')} size={190 * s} color={colors.card} bg={set.tint} />
       </View>
-      <View style={[styles.lock, { width: lockSize, height: lockSize, borderRadius: lockSize / 2 }]}>
-        <Icon name="lock" size={lockSize * 0.52} color={colors.ink} />
+      <View style={[styles.lock, { width: 46 * s, height: 46 * s, borderRadius: 23 * s, marginBottom: 8 * s }]}>
+        <Icon name="lock" size={24 * s} color={colors.ink} />
       </View>
-      <Text style={[styles.q, { fontSize: (full ? 34 : 20) * s }]}>???</Text>
-      {full ? <Text style={[styles.species, { fontSize: 17 * s }]}>{species?.common_name ?? 'A wild animal'}</Text> : null}
-      <Text style={[styles.no, { fontSize: (full ? 14 : 12) * s }]}>
-        {full ? `${set.label} · ${formatCardNo(entry.no, entry.total)}` : formatCardNo(entry.no, entry.total)}
+      <Text style={[styles.species, { fontSize: 24 * s }]} numberOfLines={2}>
+        {species?.common_name ?? 'A wild animal'}
+      </Text>
+      <Text style={[styles.no, { fontSize: 14 * s }]}>
+        {set.label} · {formatCardNo(entry.no, entry.total)}
       </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  slot: { borderStyle: 'dashed', alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' },
+  slot: { borderStyle: 'dashed', borderWidth: 3, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' },
   glyph: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', paddingBottom: '22%' },
-  lock: { backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
-  q: { fontFamily: font.display, color: colors.ink },
-  species: { fontFamily: font.display, color: colors.inkSoft, marginTop: 2 },
-  no: { fontFamily: font.extrabold, color: colors.inkSoft },
+  lock: { backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  species: { fontFamily: font.display, color: colors.ink, textAlign: 'center' },
+  no: { fontFamily: font.extrabold, color: colors.inkSoft, marginTop: 4 },
 });

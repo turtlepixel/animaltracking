@@ -32,7 +32,7 @@ export function AnimalCard({ entry, size, width, detail, flipped = false, onOpen
   }, [flipped, flip]);
 
   const body = !entry.owned ? (
-    <LockedCard entry={entry} width={width} size={size} />
+    <LockedCard entry={entry} width={width} />
   ) : size === 'mini' ? (
     <CardFront entry={entry} width={width} size="mini" detail={detail} />
   ) : (

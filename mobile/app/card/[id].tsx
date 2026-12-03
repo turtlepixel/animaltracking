@@ -80,6 +80,8 @@ export default function CardScreen() {
 
   const a = entry?.animal;
   const speciesName = a?.species?.common_name ?? 'animal';
+  // Which animal a keepsake unlocks is a surprise, so promise the species, not this one.
+  const inSpecies = [...catalog.byId.values()].filter((e) => e.animal.species_id === a?.species_id && e.animal.is_assignable !== false).length;
   const set = entry ? SET_STYLE[entry.set] : null;
   const scene = entry && entry.set !== 'other' ? SCENES[entry.set] : null;
   const photo = a?.hero_image ?? a?.species?.hero_image ?? null;
@@ -142,7 +144,7 @@ export default function CardScreen() {
         ) : entry ? (
           <View style={styles.lockedFoot}>
             <Text style={styles.lockedText}>
-              Get a {speciesName} keepsake and you might meet {a?.name}.
+              {inSpecies > 1 ? `Each ${speciesName} keepsake introduces you to one of ${inSpecies} real animals.` : `A keepsake introduces you to a real ${speciesName}.`}
             </Text>
             <Button label={`See the ${speciesName} keepsake`} loading={opening} onPress={getIt} />
           </View>

@@ -1,6 +1,6 @@
 import { BIOMES, type BiomeId } from './biomes';
 import type { Rarity } from './rarity';
-import type { Adoption, Animal } from './types';
+import type { Adoption, Animal, SpeciesCategory } from './types';
 
 // The card collection: every animal you can collect is one numbered card,
 // grouped into habitat sets. Owned cards show the animal; the rest are locked
@@ -106,4 +106,41 @@ export function cardLine(a: Pick<Animal, 'story' | 'species'>): string | null {
   const story = a.story?.trim();
   if (story) return story.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? story;
   return a.species?.fun_facts?.[0]?.trim() || null;
+}
+
+/** One species within a habitat set: what it looks like and how many you've met. */
+export interface SetSpecies {
+  speciesId: string;
+  name: string;
+  category: SpeciesCategory;
+  /** Card painting or species photo; null falls back to the silhouette. */
+  art: string | null;
+  owned: number;
+  total: number;
+  /** The first animal of this species still to collect, or null when you have them all. */
+  firstMissingId: string | null;
+}
+
+/** The species in a set, the ones you've collected from first, then by name. */
+export function speciesInSet(set: CardSet): SetSpecies[] {
+  const bySpecies = new Map<string, SetSpecies>();
+  for (const { animal, art, owned } of set.cards) {
+    let s = bySpecies.get(animal.species_id);
+    if (!s) {
+      s = {
+        speciesId: animal.species_id,
+        name: animal.species?.common_name ?? 'Wild animal',
+        category: animal.species?.category ?? 'land',
+        art: art ?? animal.species?.hero_image ?? null,
+        owned: 0,
+        total: 0,
+        firstMissingId: null,
+      };
+      bySpecies.set(animal.species_id, s);
+    }
+    s.total += 1;
+    if (owned) s.owned += 1;
+    else s.firstMissingId ??= animal.id;
+  }
+  return [...bySpecies.values()].sort((a, b) => Number(b.owned > 0) - Number(a.owned > 0) || a.name.localeCompare(b.name));
 }

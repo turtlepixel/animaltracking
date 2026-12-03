@@ -1,4 +1,4 @@
-import { buildCatalog, cardLine, formatCardNo, liveStatus } from '@/cardCatalog';
+import { buildCatalog, cardLine, formatCardNo, liveStatus, speciesInSet } from '@/cardCatalog';
 import type { Adoption, Animal, Species } from '@/types';
 
 const sp = (id: string, name: string, biome: Species['biome'], extra: Partial<Species> = {}) =>
@@ -87,4 +87,41 @@ test('card line: first sentence of the story, else a fun fact', () => {
     'They nest where they hatched.',
   );
   expect(cardLine({ story: '  ', species: turtle } as Animal)).toBeNull();
+});
+
+describe('speciesInSet', () => {
+  const ocean = (owned: Animal[]) => buildCatalog(animals, owned.map((a) => own(a)), new Map([['s-whale', 'whale.jpg']])).sets[0];
+  const [, kai, luna, bea, ola] = animals;
+
+  test('one entry per species, by name when nothing is collected', () => {
+    const list = speciesInSet(ocean([]));
+    expect(list.map((s) => [s.name, s.owned, s.total])).toEqual([
+      ['Humpback whale', 0, 1],
+      ['Loggerhead sea turtle', 0, 3],
+    ]);
+    expect(list[0].art).toBe('whale.jpg');
+  });
+
+  test('species you have collected from come first', () => {
+    expect(speciesInSet(ocean([luna])).map((s) => [s.name, s.owned])).toEqual([
+      ['Loggerhead sea turtle', 1],
+      ['Humpback whale', 0],
+    ]);
+  });
+
+  test('firstMissingId skips collected animals and is null once the species is complete', () => {
+    expect(speciesInSet(ocean([bea]))[0].firstMissingId).toBe('a-luna');
+    expect(speciesInSet(ocean([bea, luna, kai]))[0].firstMissingId).toBeNull();
+    expect(speciesInSet(ocean([ola]))[0].firstMissingId).toBeNull();
+  });
+
+  test('falls back to the species photo, then to no picture', () => {
+    const withPhoto = sp('s-p', 'Puffin', 'skies', { hero_image: 'puffin.jpg' });
+    const set = buildCatalog([an('p', 'Pip', withPhoto), an('g', 'Gil', gull)], [], new Map()).sets[0];
+    expect(speciesInSet(set).map((s) => s.art)).toEqual([null, 'puffin.jpg']);
+  });
+
+  test('an empty set has no species', () => {
+    expect(speciesInSet({ id: 'ocean', cards: [], owned: 0, total: 0, complete: false })).toEqual([]);
+  });
 });

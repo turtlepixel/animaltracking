@@ -56,7 +56,8 @@ export type IconName =
   | 'bulb'
   | 'signal'
   | 'crown'
-  | 'leaf';
+  | 'leaf'
+  | 'check';
 
 export function Icon({ name, size = 22, color = colors.ink }: { name: IconName; size?: number; color?: string }) {
   const stroke = { fill: 'none', stroke: color, strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -213,6 +214,7 @@ export function Icon({ name, size = 22, color = colors.ink }: { name: IconName; 
           <Path d="M8.5 15.5a5 5 0 010-7M15.5 8.5a5 5 0 010 7M5.6 18.4a9 9 0 010-12.8M18.4 5.6a9 9 0 010 12.8" {...stroke} />
         </>
       ) : null}
+      {name === 'check' ? <Path d="M5 12.5l4.5 4.5L19 7.5" {...stroke} strokeWidth={3.5} /> : null}
       {name === 'leaf' ? <Path d="M5 19c0-8 5-14 15-15 0 10-6 15-14 15zM5 19c3-4 6-7 10-9" {...stroke} /> : null}
       {name === 'crown' ? <Path d="M3.5 8l4 3.5L12 5l4.5 6.5 4-3.5-1.8 10H5.3zM5.5 21h13" {...stroke} /> : null}
     </Svg>
