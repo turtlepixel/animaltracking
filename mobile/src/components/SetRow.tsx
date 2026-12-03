@@ -1,7 +1,7 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { CardSet } from '@/cardCatalog';
-import { SCENES } from '@/components/art/assets';
+import { fillArt, SCENES } from '@/components/art/assets';
 import { SET_STYLE } from '@/components/card/cardStyle';
 import { Icon } from '@/components/Icon';
 import { ProgressBar } from '@/components/ProgressBar';
@@ -17,7 +17,7 @@ export function SetRow({ set, onPress }: { set: CardSet; onPress: () => void }) 
           <View style={[styles.row, { marginBottom: pressed ? 1 : 3 }]}>
             <View style={[styles.thumb, { backgroundColor: st.tint }]}>
               {set.id !== 'other' ? (
-                <Image source={SCENES[set.id]} style={StyleSheet.absoluteFill} resizeMode="cover" />
+                <Image source={SCENES[set.id]} style={fillArt} resizeMode="cover" resizeMethod="resize" />
               ) : (
                 <Icon name={st.icon} size={28} color={st.main} />
               )}

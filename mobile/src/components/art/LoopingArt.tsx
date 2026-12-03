@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
+import { fillArt } from './assets';
 
 // expo-video is native: on a dev build made before it was added the require
 // fails, and the art simply stays still.
@@ -38,7 +39,7 @@ export function LoopingArt({ poster, video }: Props) {
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Image source={poster} style={StyleSheet.absoluteFill} resizeMode="cover" />
+      <Image source={poster} style={fillArt} resizeMode="cover" />
       {V && reduceMotion === false ? <LoopVideo lib={V} source={video} /> : null}
     </View>
   );

@@ -1,5 +1,13 @@
-import type { ImageSourcePropType } from 'react-native';
+import type { ImageSourcePropType, ImageStyle } from 'react-native';
 import type { BiomeId } from '@/biomes';
+
+/**
+ * Fills the parent with a bundled picture. Use this, not StyleSheet.absoluteFill:
+ * React Native gives a require()d image its file's own pixel size, and
+ * absoluteFill sets no width or height to override it, so only the picture's
+ * top-left corner would show.
+ */
+export const fillArt: ImageStyle = { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' };
 
 // Painted artwork bundled with the app (assets/art). Habitat scenes, relic
 // badges (earned + greyed "locked" versions), and the reveal and welcome art.

@@ -54,6 +54,9 @@ Supabase project ref: **`ylieimszldbvcqvggwoy`** (hosted; there is no local DB).
 - **Assets: self-host, never hotlink.** Animal photos live in the Supabase Storage
   bucket `animal-photos`. Hotlinked Wikimedia/Unsplash URLs broke in-app. Add new
   images via `tools/photos/fetch-variants.mjs` → `assign-photos.mjs`.
+- **Bundled pictures: never `StyleSheet.absoluteFill`.** A `require()`d image gets its
+  file's own pixel size, and absoluteFill doesn't override it, so only the top-left
+  corner shows. Use `fillArt` from `mobile/src/components/art/assets.ts`.
 - **Data licensing is a legal risk, not a formality.** "It's on Movebank so it's CC0"
   is **false** — licence is per study, some are CC-BY-NC (unusable commercially), and
   Movebank's anonymous API *hides* the licence field. Verify via GBIF's machine-readable

@@ -9,7 +9,7 @@ import { Confetti } from '@/components/Confetti';
 import { FullScreenError } from '@/components/FullScreenError';
 import { RarityBadge } from '@/components/RarityBadge';
 import { FadeImage } from '@/components/FadeImage';
-import { CARD_BACK, REVEAL_RING } from '@/components/art/assets';
+import { CARD_BACK, fillArt, REVEAL_RING } from '@/components/art/assets';
 import { LogoMark } from '@/components/art/LogoMark';
 import { haptic } from '@/haptics';
 import { markOnboarded } from '@/onboarding';
@@ -212,7 +212,7 @@ export default function Reveal() {
         <Pressable onPress={startCharge} disabled={stage !== 'idle'} accessibilityRole="button" accessibilityLabel="Tap to reveal">
           <Animated.View style={[styles.card, cardMotion]}>
             <Animated.View style={[styles.face, styles.back, backStyle]}>
-              <Image source={CARD_BACK} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+              <Image source={CARD_BACK} style={fillArt} resizeMode="cover" />
               <LogoMark size={70} />
               {stage === 'charging' && charged && !result ? <ActivityIndicator color={colors.gold} style={styles.spinner} /> : null}
             </Animated.View>

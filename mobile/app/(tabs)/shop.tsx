@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getAllSpecies, getProducts } from '@/api';
 import { CartButton } from '@/components/CartButton';
 import { FadeImage } from '@/components/FadeImage';
-import { SCENES } from '@/components/art/assets';
+import { fillArt, SCENES } from '@/components/art/assets';
 import type { BiomeId } from '@/biomes';
 import { Skeleton } from '@/components/Skeleton';
 import { colors, font, layout, radius } from '@/theme';
@@ -121,7 +121,7 @@ export default function Shop() {
 /** The banner photo, or the habitat painting when there is none or it fails to load. */
 function BannerArt({ uri, biome }: { uri: string | null; biome: BiomeId }) {
   const [failed, setFailed] = useState(false);
-  if (!uri || failed) return <Image source={SCENES[biome]} style={StyleSheet.absoluteFillObject} resizeMode="cover" />;
+  if (!uri || failed) return <Image source={SCENES[biome]} style={fillArt} resizeMode="cover" />;
   return <FadeImage source={{ uri }} style={StyleSheet.absoluteFillObject} resizeMode="cover" onError={() => setFailed(true)} />;
 }
 

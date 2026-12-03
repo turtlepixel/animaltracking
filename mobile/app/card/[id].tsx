@@ -6,7 +6,7 @@ import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { getAnimal, getPartnerForSpecies, getProductForSpecies } from '@/api';
 import { formatCardNo } from '@/cardCatalog';
 import { Button } from '@/components/Button';
-import { SCENES } from '@/components/art/assets';
+import { fillArt, SCENES } from '@/components/art/assets';
 import { AnimalCard } from '@/components/card/AnimalCard';
 import { SpeciesNotes, TrackedBy } from '@/components/card/BackDrawers';
 import type { BackSection } from '@/components/card/CardBack';
@@ -86,7 +86,7 @@ export default function CardScreen() {
 
   return (
     <View style={styles.fill}>
-      {scene ? <Image source={scene} style={StyleSheet.absoluteFill} resizeMode="cover" blurRadius={1} /> : null}
+      {scene ? <Image source={scene} style={fillArt} resizeMode="cover" blurRadius={1} /> : null}
       <View style={[StyleSheet.absoluteFill, styles.shade]} />
 
       <View style={[styles.top, { paddingTop: insets.top + 8 }]}>

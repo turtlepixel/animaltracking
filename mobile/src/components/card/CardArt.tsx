@@ -3,7 +3,7 @@ import { Image, StyleSheet, View } from 'react-native';
 import type { CardEntry } from '@/cardCatalog';
 import { FadeImage } from '@/components/FadeImage';
 import { SpeciesGlyph } from '@/components/SpeciesGlyph';
-import { SCENES } from '@/components/art/assets';
+import { fillArt, SCENES } from '@/components/art/assets';
 import { glyphKeyFor } from '@/speciesGlyph';
 import { colors } from '@/theme';
 
@@ -23,7 +23,7 @@ export function CardArt({ entry, glyphSize }: { entry: CardEntry; glyphSize: num
   }
   return (
     <View style={styles.box}>
-      {entry.set !== 'other' ? <Image source={SCENES[entry.set]} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+      {entry.set !== 'other' ? <Image source={SCENES[entry.set]} style={fillArt} resizeMode="cover" /> : null}
       <View style={[StyleSheet.absoluteFill, styles.dim]} />
       <View style={styles.center}>
         <SpeciesGlyph

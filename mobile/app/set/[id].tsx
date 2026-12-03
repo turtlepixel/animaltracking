@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getProductForSpecies } from '@/api';
 import { Button } from '@/components/Button';
-import { SCENES } from '@/components/art/assets';
+import { fillArt, SCENES } from '@/components/art/assets';
 import { AnimalCard } from '@/components/card/AnimalCard';
 import { MINI_RATIO, SET_STYLE } from '@/components/card/cardStyle';
 import { Chip } from '@/components/Chip';
@@ -57,7 +57,7 @@ export default function SetScreen() {
     <View style={styles.fill}>
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
         <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
-          {set && set.id !== 'other' ? <Image source={SCENES[set.id]} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+          {set && set.id !== 'other' ? <Image source={SCENES[set.id]} style={fillArt} resizeMode="cover" /> : null}
           <View style={[StyleSheet.absoluteFill, styles.shade]} />
           <RoundButton icon="back" accessibilityLabel="Back" onPress={back} style={{ position: 'absolute', left: 16, top: insets.top + 10, zIndex: 2 }} />
           <Text style={styles.title}>{st ? `${st.label} set` : ' '}</Text>
