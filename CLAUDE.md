@@ -32,14 +32,16 @@ Supabase project ref: **`ylieimszldbvcqvggwoy`** (hosted; there is no local DB).
   `docs/superpowers/specs/2026-11-26-cards-redesign-design.md`): tabs Cards (home,
   the trading-card binder) · Atlas (globe) · Scan (raised centre button, opens
   `/scan`) · Shop · Me. One card = one real animal (`src/cardCatalog.ts`,
-  `src/components/card/`); `app/card/[id].tsx` flips to the documentary back.
+  `src/components/card/`); `app/set/[id].tsx` is one habitat; `app/card/[id].tsx` flips to the
+  documentary back, whose details open in a `Drawer`.
   The welcome screen is first-run only (`src/onboarding.ts`). Tracking screen =
   `app/journey/[id].tsx` with a bottom sheet (Updates / About); `/animal/:id` and
   `/my-animals` just redirect. Ranger progress (`app/impact.tsx`) opens from Me.
 - **State:** `src/prefs.tsx` (units, hide-inactive, map skin) and `src/cart.tsx`
   (cart lines, no prices) persist to AsyncStorage. Every distance/speed shown goes
   through `formatDistance`/`formatSpeed` in `src/units.ts`.
-- **Look and feel:** titles use `font.display` (Fraunces), body text Nunito. Icons come
+- **Look and feel:** reference designs in `docs/design/`. Titles use `font.display` (Fredoka), body text Nunito.
+  Colours per habitat come from `habitat` in `theme.ts`; pressable surfaces have a darker bottom edge. Icons come
   only from `src/components/Icon.tsx` (no text glyphs or one-off SVG icons). Photos use
   `FadeImage`, loading screens use `Skeleton`, and pop-ups use `Dialog.alert` from
   `src/dialog.tsx` (same call shape as `Alert.alert`) — never the system `Alert`.

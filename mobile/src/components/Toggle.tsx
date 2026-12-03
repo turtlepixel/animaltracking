@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { colors } from '@/theme';
 
-/** On/off switch. `dark` styles the off-track for dark sheets. */
+/** Chunky on/off switch. `dark` styles the off-track for dark sheets. */
 export function Toggle({ on, onToggle, dark, label }: { on: boolean; onToggle(): void; dark?: boolean; label?: string }) {
   return (
     <Pressable
@@ -19,10 +19,10 @@ export function Toggle({ on, onToggle, dark, label }: { on: boolean; onToggle():
 }
 
 const styles = StyleSheet.create({
-  track: { width: 48, height: 28, borderRadius: 999, padding: 3, justifyContent: 'center' },
-  trackLight: { backgroundColor: 'rgba(27,42,65,0.15)' },
-  trackDark: { backgroundColor: 'rgba(255,233,210,0.18)' },
-  trackOn: { backgroundColor: colors.primary },
-  knob: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.onDark },
+  track: { width: 56, height: 34, borderRadius: 999, paddingHorizontal: 4, justifyContent: 'center', borderBottomWidth: 3 },
+  trackLight: { backgroundColor: colors.sandDim, borderBottomColor: colors.faint },
+  trackDark: { backgroundColor: 'rgba(255,233,210,0.18)', borderBottomColor: 'rgba(255,233,210,0.28)' },
+  trackOn: { backgroundColor: colors.primary, borderBottomColor: colors.primaryDark },
+  knob: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.card },
   knobOn: { alignSelf: 'flex-end' },
 });

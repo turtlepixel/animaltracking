@@ -7,7 +7,7 @@ import { SettingsHeader, SettingsRow, SettingsSection } from '@/components/Setti
 import { Toggle } from '@/components/Toggle';
 import { FadeImage } from '@/components/FadeImage';
 import { Dialog } from '@/dialog';
-import { colors, font } from '@/theme';
+import { colors, font, line } from '@/theme';
 import type { Adoption } from '@/types';
 
 export default function NotificationSettings() {
@@ -84,10 +84,10 @@ export default function NotificationSettings() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
-  body: { paddingHorizontal: 22 },
+  body: { paddingHorizontal: 18 },
   note: { fontFamily: font.semibold, fontSize: 13.5, color: colors.muted, marginTop: 14, lineHeight: 20 },
   animalRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 15, paddingVertical: 12 },
-  divider: { borderBottomWidth: 1, borderBottomColor: 'rgba(27,42,65,0.08)' },
+  divider: { borderBottomWidth: 1.5, borderBottomColor: line },
   photo: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.sandDim },
   name: { fontFamily: font.black, fontSize: 14.5, color: colors.ink },
   species: { fontFamily: font.bold, fontSize: 12, color: colors.muted },

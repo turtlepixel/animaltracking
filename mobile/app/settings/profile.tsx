@@ -122,7 +122,7 @@ export default function EditProfile() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
-  body: { paddingHorizontal: 22, paddingTop: 18 },
+  body: { paddingHorizontal: 18, paddingTop: 18 },
   emailBox: { marginTop: 28, borderRadius: radius.lg, backgroundColor: colors.card, padding: 16 },
   emailLabel: { fontFamily: font.extrabold, fontSize: 12.5, color: colors.muted },
   email: { fontFamily: font.black, fontSize: 15.5, color: colors.ink, marginTop: 4 },

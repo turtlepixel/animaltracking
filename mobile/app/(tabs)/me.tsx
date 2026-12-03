@@ -60,7 +60,6 @@ export default function Me() {
   );
 
   const kmWatched = adoptions.reduce((sum, a) => sum + (a.animal?.total_km ?? 0), 0);
-  const donated = adoptions.length * 5; // placeholder until the conservation ledger is wired
 
   return (
     <View style={styles.fill}>
@@ -83,9 +82,8 @@ export default function Me() {
 
       <ScrollView contentContainerStyle={{ padding: 22, paddingBottom: insets.bottom + layout.tabBarSpace, gap: 12 }}>
         <View style={styles.impact}>
-          <Text style={styles.impactLabel}>YOUR CONSERVATION IMPACT</Text>
+          <Text style={styles.impactLabel}>YOUR JOURNEY SO FAR</Text>
           <View style={styles.impactRow}>
-            <Stat value={`€${donated}`} label="donated" />
             <Stat value={String(adoptions.length)} label="animals followed" />
             <Stat value={formatDistance(kmWatched, units)} label="watched" />
           </View>

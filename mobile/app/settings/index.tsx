@@ -3,16 +3,20 @@ import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-na
 import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getMyAnimals, getMyProfile, signOut } from '@/api';
+import { getMyAnimals, getMyProfile, signOut, type MyProfile } from '@/api';
 import { useAuth } from '@/auth';
 import { clearOnboarded } from '@/onboarding';
 import { Icon } from '@/components/Icon';
+import { KitTile } from '@/components/KitTile';
+import { RangerCard } from '@/components/RangerCard';
 import { SettingsHeader, SettingsRow, SettingsSection } from '@/components/SettingsList';
 import { Toggle } from '@/components/Toggle';
 import { ABOUT_URL, PRIVACY_URL, STORE_URL, SUPPORT_EMAIL, TERMS_URL } from '@/config';
 import { usePrefs } from '@/prefs';
+import { joinedLabel } from '@/profile';
 import { Dialog } from '@/dialog';
-import { colors, font, radius } from '@/theme';
+import { colors, font } from '@/theme';
+import type { Adoption } from '@/types';
 import type { Units } from '@/units';
 
 export default function Settings() {
@@ -21,18 +25,18 @@ export default function Settings() {
   const { hideInactive, setHideInactive, units, setUnits } = usePrefs();
   const isGuest = !session || !!session.user.is_anonymous;
   const email = !isGuest ? session?.user.email ?? null : null;
-  const [name, setName] = useState('');
-  const [animalCount, setAnimalCount] = useState(0);
+  const [profile, setProfile] = useState<MyProfile | null>(null);
+  const [animals, setAnimals] = useState<Adoption[]>([]); // newest first
   const [signingOut, setSigningOut] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
       getMyProfile()
-        .then((p) => active && setName(p?.display_name?.trim() ?? ''))
+        .then((p) => active && setProfile(p))
         .catch(() => {});
       getMyAnimals()
-        .then((r) => active && setAnimalCount(r.length))
+        .then((r) => active && setAnimals(r))
         .catch(() => {});
       return () => {
         active = false;
@@ -40,6 +44,8 @@ export default function Settings() {
     }, []),
   );
 
+  const animalCount = animals.length;
+  const newest = animals[0]?.animal;
   const storeUrl = STORE_URL;
   const open = (url: string) => Linking.openURL(url).catch(() => Dialog.alert('Could not open link', url));
 
@@ -71,7 +77,6 @@ export default function Settings() {
     ]);
   }
 
-  const initial = (name || 'E').charAt(0).toUpperCase();
   const version = Constants.expoConfig?.version;
 
   return (
@@ -79,40 +84,47 @@ export default function Settings() {
       <SettingsHeader title="Settings" />
       <View style={styles.body}>
         {/* Who you are, and whether your collection is safe */}
-        <Pressable style={({ pressed }) => [styles.account, pressed && { opacity: 0.85 }]} onPress={() => router.push('/settings/profile')}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{initial}</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.accountName} numberOfLines={1}>
-              {name || 'Explorer'}
-            </Text>
-            <Text style={styles.accountSub} numberOfLines={1}>
-              {email ?? 'Guest account, not saved yet'}
-            </Text>
-          </View>
-          <Icon name="chevron" size={18} color={colors.faint} />
-        </Pressable>
+        <RangerCard
+          name={profile?.display_name?.trim() || 'Explorer'}
+          joined={profile?.created_at ? joinedLabel(profile.created_at) : null}
+          cards={animalCount}
+          photo={newest?.hero_image ?? newest?.species?.hero_image ?? null}
+          email={email}
+          onPress={() => router.push('/settings/profile')}
+        />
         {isGuest ? (
-          <Pressable style={({ pressed }) => [styles.save, pressed && { opacity: 0.9 }]} onPress={() => router.push('/sign-in?mode=link')}>
-            <Icon name="shield" size={20} color={colors.onDark} />
+          <Pressable style={({ pressed }) => [styles.save, pressed && { opacity: 0.9 }]} onPress={() => router.push('/sign-in?mode=link')} accessibilityRole="button">
             <View style={{ flex: 1 }}>
               <Text style={styles.saveTitle}>Save your collection</Text>
               <Text style={styles.saveSub}>Add an email to keep your animals if you change phones.</Text>
             </View>
-            <Icon name="chevron" size={18} color={colors.onDark} />
+            <Icon name="chevron" size={20} color={colors.onDark} />
           </Pressable>
         ) : null}
 
-        <SettingsSection title="Preferences">
-          <SettingsRow icon="bell" label="Notifications" detail="Animal updates and new drops" onPress={() => router.push('/settings/notifications')} />
+        <Text style={styles.h2}>Your kit</Text>
+        <View style={styles.kit}>
+          <KitTile icon="bell" label="Alerts" detail="Animals and drops" tone="savanna" onPress={() => router.push('/settings/notifications')} />
+          <KitTile icon="gift" label="Invite friends" detail="Or enter a code" tone="skies" onPress={() => router.push('/invite')} />
+          <KitTile icon="pin" label="Find a store" detail="Keepsakes near you" tone="ocean" onPress={() => router.push('/stores')} />
+          <KitTile icon="bag" label="My orders" detail="Track a keepsake" tone="forest" onPress={() => router.push('/orders')} />
+        </View>
+
+        <SettingsSection title="Map and units">
           <SettingsRow
             icon="ruler"
-            label="Units"
+            label="Distances"
             right={
               <View style={styles.seg}>
                 {(['metric', 'imperial'] as Units[]).map((u) => (
-                  <Pressable key={u} style={[styles.segItem, units === u && styles.segOn]} onPress={() => setUnits(u)} hitSlop={4}>
+                  <Pressable
+                    key={u}
+                    style={[styles.segItem, units === u && styles.segOn]}
+                    onPress={() => setUnits(u)}
+                    hitSlop={4}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: units === u }}
+                  >
                     <Text style={[styles.segText, units === u && styles.segTextOn]}>{u === 'metric' ? 'km' : 'miles'}</Text>
                   </Pressable>
                 ))}
@@ -122,25 +134,17 @@ export default function Settings() {
           <SettingsRow
             icon="eye"
             label="Hide inactive animals"
-            detail="Hide animals whose tags stopped sending"
+            detail="Animals whose tags stopped sending"
             right={<Toggle on={hideInactive} onToggle={() => setHideInactive(!hideInactive)} label="Hide inactive animals" />}
             last
           />
         </SettingsSection>
 
-        <SettingsSection title="Wanderwild">
-          <SettingsRow icon="pin" label="Find a store" onPress={() => router.push('/stores')} />
-          <SettingsRow icon="gift" label="Invite friends" detail="Or enter a friend's invite code" onPress={() => router.push('/invite')} />
-          {storeUrl ? <SettingsRow icon="star" label="Rate the app" onPress={() => open(storeUrl)} /> : null}
-          <SettingsRow icon="info" label="About us" onPress={() => open(ABOUT_URL)} last />
-        </SettingsSection>
-
-        <SettingsSection title="Help">
+        <SettingsSection title="Help and info">
           <SettingsRow icon="mail" label="Contact us" onPress={() => open(`mailto:${SUPPORT_EMAIL}`)} />
-          <SettingsRow icon="bug" label="Report a bug" onPress={() => open(`mailto:${SUPPORT_EMAIL}?subject=Bug%20report`)} last />
-        </SettingsSection>
-
-        <SettingsSection title="Legal">
+          <SettingsRow icon="bug" label="Report a bug" onPress={() => open(`mailto:${SUPPORT_EMAIL}?subject=Bug%20report`)} />
+          <SettingsRow icon="info" label="About us" onPress={() => open(ABOUT_URL)} />
+          {storeUrl ? <SettingsRow icon="star" label="Rate the app" onPress={() => open(storeUrl)} /> : null}
           <SettingsRow icon="doc" label="Terms of service" onPress={() => open(TERMS_URL)} />
           <SettingsRow icon="shield" label="Privacy policy" onPress={() => open(PRIVACY_URL)} last />
         </SettingsSection>
@@ -162,40 +166,28 @@ export default function Settings() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
-  body: { paddingHorizontal: 22 },
-  account: {
+  body: { paddingHorizontal: 18, paddingTop: 10 },
+  save: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    borderRadius: radius.lg,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: 'rgba(27,42,65,0.08)',
+    gap: 12,
+    borderRadius: 22,
+    backgroundColor: colors.primary,
+    borderBottomWidth: 4,
+    borderBottomColor: colors.primaryDark,
     padding: 16,
+    marginTop: 14,
   },
-  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.forest, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontFamily: font.display, fontSize: 22, color: colors.onDark },
-  accountName: { fontFamily: font.black, fontSize: 17, color: colors.ink },
-  accountSub: { fontFamily: font.bold, fontSize: 12.5, color: colors.muted, marginTop: 2 },
-  save: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.lg, backgroundColor: colors.primary, padding: 16, marginTop: 10 },
-  saveTitle: { fontFamily: font.black, fontSize: 15, color: colors.onDark },
-  saveSub: { fontFamily: font.bold, fontSize: 12, color: colors.onDark, marginTop: 2, lineHeight: 17 },
-  seg: { flexDirection: 'row', backgroundColor: 'rgba(27,42,65,0.08)', borderRadius: radius.pill, padding: 3 },
-  segItem: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.pill },
+  saveTitle: { fontFamily: font.display, fontSize: 18, color: colors.onDark },
+  saveSub: { fontFamily: font.bold, fontSize: 13.5, color: colors.onDark, marginTop: 2, lineHeight: 18 },
+  h2: { fontFamily: font.display, fontSize: 21, color: colors.ink, marginTop: 26, marginBottom: 10 },
+  kit: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  seg: { flexDirection: 'row', backgroundColor: colors.tan, borderRadius: 999, padding: 3 },
+  segItem: { paddingHorizontal: 14, height: 34, borderRadius: 999, justifyContent: 'center' },
   segOn: { backgroundColor: colors.primary },
-  segText: { fontFamily: font.extrabold, fontSize: 12.5, color: colors.inkSoft },
+  segText: { fontFamily: font.title, fontSize: 15, color: colors.inkSoft },
   segTextOn: { color: colors.onDark },
-  logout: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 28,
-    height: 52,
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
-    borderColor: colors.terracotta,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoutText: { fontFamily: font.black, fontSize: 15, color: colors.terracotta },
-  version: { fontFamily: font.bold, fontSize: 12, color: colors.faint, textAlign: 'center', marginTop: 16 },
+  logout: { flexDirection: 'row', gap: 8, marginTop: 28, height: 52, alignItems: 'center', justifyContent: 'center' },
+  logoutText: { fontFamily: font.display, fontSize: 17, color: colors.terracotta },
+  version: { fontFamily: font.bold, fontSize: 12.5, color: colors.muted, textAlign: 'center', marginTop: 4 },
 });
