@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import type { CardEntry } from '@/cardCatalog';
+import type { JourneyPoint } from '@/types';
 import { CardBack, type BackSection } from './CardBack';
 import { CardFront, type CardSize, type MiniDetail } from './CardFront';
 import { LockedCard } from './LockedCard';
@@ -14,6 +15,8 @@ interface Props {
   detail?: MiniDetail;
   /** Full size only: show the back. Controlled by the parent. */
   flipped?: boolean;
+  /** Full size only: the track drawn in the back's Route row. */
+  route?: JourneyPoint[];
   /** Full size only: a row on the back was tapped. */
   onOpen?: (section: BackSection) => void;
   onRoute?: () => void;
@@ -25,7 +28,7 @@ interface Props {
  * the front, and at full size flip in 3D to the back. The faces swap at 90°
  * by opacity, as in the reveal, because Android ignores backfaceVisibility.
  */
-export function AnimalCard({ entry, size, width, detail, flipped = false, onOpen, onRoute, onPress }: Props) {
+export function AnimalCard({ entry, size, width, detail, flipped = false, route, onOpen, onRoute, onPress }: Props) {
   const flip = useRef(new Animated.Value(flipped ? 1 : 0)).current;
   useEffect(() => {
     Animated.timing(flip, { toValue: flipped ? 1 : 0, duration: 520, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start();
@@ -58,7 +61,7 @@ export function AnimalCard({ entry, size, width, detail, flipped = false, onOpen
           },
         ]}
       >
-        <CardBack entry={entry} width={width} onOpen={onOpen} onRoute={onRoute} />
+        <CardBack entry={entry} width={width} route={route} onOpen={onOpen} onRoute={onRoute} />
       </Animated.View>
     </View>
   );

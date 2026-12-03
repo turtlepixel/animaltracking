@@ -1,10 +1,13 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import type { CardEntry } from '@/cardCatalog';
 import { FadeImage } from '@/components/FadeImage';
 import { Icon, type IconName } from '@/components/Icon';
 import { usePrefs } from '@/prefs';
+import { routeSketchPath } from '@/routeSketch';
 import { colors, font, line } from '@/theme';
+import type { JourneyPoint } from '@/types';
 import { formatDistance } from '@/units';
 import { CardShell, HabitatTag, Medallion } from './cardParts';
 import { CARD_RATIO, RARITY_STYLE, SET_STYLE } from './cardStyle';
@@ -19,11 +22,14 @@ export type BackSection = 'notes' | 'tracked' | 'photo';
 export function CardBack({
   entry,
   width,
+  route,
   onOpen,
   onRoute,
 }: {
   entry: CardEntry;
   width: number;
+  /** The track, for the little route drawing; empty until it has loaded. */
+  route?: JourneyPoint[];
   onOpen?: (section: BackSection) => void;
   onRoute?: () => void;
 }) {
@@ -49,14 +55,29 @@ export function CardBack({
 
       <View style={[styles.rows, { flex: 45, padding: 8 * s, gap: 7 * s }]}>
         <Row s={s} icon="book" label="Species notes" onPress={() => onOpen?.('notes')} />
-        <Row s={s} icon="route" label={`Route · ${formatDistance(animal.total_km ?? 0, units)}`} onPress={onRoute} />
+        <Row s={s} icon="route" label={`Route · ${formatDistance(animal.total_km ?? 0, units)}`} onPress={onRoute} extra={<RouteSketch points={route ?? []} s={s} />} />
         <Row s={s} icon="satellite" label="Tracked by" onPress={() => onOpen?.('tracked')} />
       </View>
     </CardShell>
   );
 }
 
-function Row({ s, icon, label, onPress }: { s: number; icon: IconName; label: string; onPress?: () => void }) {
+/** The journey's real shape in miniature, with a dot where the animal is now. */
+function RouteSketch({ points, s }: { points: JourneyPoint[]; s: number }) {
+  const w = 56 * s;
+  const h = 28 * s;
+  const d = routeSketchPath(points, w, h, 4 * s);
+  if (!d) return null;
+  const [x, y] = d.slice(d.lastIndexOf('L') + 1).split(' ').map(Number);
+  return (
+    <Svg width={w} height={h}>
+      <Path d={d} fill="none" stroke={colors.primary} strokeWidth={2 * s} strokeLinecap="round" strokeLinejoin="round" />
+      <Circle cx={x} cy={y} r={3 * s} fill={colors.ink} />
+    </Svg>
+  );
+}
+
+function Row({ s, icon, label, onPress, extra }: { s: number; icon: IconName; label: string; onPress?: () => void; extra?: React.ReactNode }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={{ flex: 1 }}>
       {({ pressed }) => (
@@ -66,6 +87,7 @@ function Row({ s, icon, label, onPress }: { s: number; icon: IconName; label: st
             <Text style={[styles.rowText, { fontSize: 16.5 * s }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
               {label}
             </Text>
+            {extra}
             <Icon name="chevron" size={20 * s} color={colors.ink} />
           </View>
         </View>

@@ -3,7 +3,7 @@ import { Animated, Image, Pressable, Share, StyleSheet, Text, useWindowDimension
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { getAnimal, getPartnerForSpecies, getProductForSpecies } from '@/api';
+import { getAnimal, getJourney, getPartnerForSpecies, getProductForSpecies } from '@/api';
 import { formatCardNo } from '@/cardCatalog';
 import { Button } from '@/components/Button';
 import { fillArt, SCENES } from '@/components/art/assets';
@@ -17,7 +17,7 @@ import { RoundButton } from '@/components/RoundButton';
 import { Skeleton } from '@/components/Skeleton';
 import { haptic } from '@/haptics';
 import { colors, font } from '@/theme';
-import type { Animal, Partner } from '@/types';
+import type { Animal, JourneyPoint, Partner } from '@/types';
 import { useCatalog } from '@/useCatalog';
 
 /**
@@ -39,15 +39,17 @@ export default function CardScreen() {
   const [section, setSection] = useState<BackSection | null>(null);
   const drawer = useRef<BottomSheetModal>(null);
 
-  // The full record (data source) and partner, loaded the first time a drawer needs them.
+  // The full record (data source), partner and route, loaded the first time the card is turned over.
   const [full, setFull] = useState<Animal | null>(null);
   const [partner, setPartner] = useState<Partner | null>(null);
+  const [route, setRoute] = useState<JourneyPoint[]>([]);
   const extraRequested = useRef(false);
   useEffect(() => {
     if (!flipped || !entry || extraRequested.current) return;
     extraRequested.current = true;
     getAnimal(entry.animal.id).then(setFull).catch(() => {});
     getPartnerForSpecies(entry.animal.species_id).then(setPartner).catch(() => {});
+    getJourney(entry.animal.id, 120).then((j) => setRoute(j?.points ?? [])).catch(() => {});
   }, [flipped, entry]);
 
   // A freshly revealed card arrives with a little flourish.
@@ -125,6 +127,7 @@ export default function CardScreen() {
               size="full"
               width={cardW}
               flipped={flipped}
+              route={route}
               onPress={entry.owned ? () => setFlipped((f) => !f) : undefined}
               onOpen={open}
               onRoute={() => router.push(`/journey/${entry.animal.id}`)}
