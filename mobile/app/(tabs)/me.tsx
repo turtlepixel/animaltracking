@@ -2,50 +2,42 @@ import React, { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { devResetMe, getMyAnimals, getMyProfile, getMyReferrals, type MyProfile } from '@/api';
+import { devResetMe, getMyProfile, getMyReferrals, type MyProfile } from '@/api';
 import { useAuth } from '@/auth';
+import { Button } from '@/components/Button';
+import { HabitatBadge } from '@/components/HabitatBadge';
+import { Icon, type IconName } from '@/components/Icon';
+import { ProgressBar } from '@/components/ProgressBar';
 import { ReferralCard } from '@/components/ReferralCard';
+import { RoundButton } from '@/components/RoundButton';
+import { Dialog } from '@/dialog';
 import { usePrefs } from '@/prefs';
 import { joinedLabel } from '@/profile';
-import { Icon } from '@/components/Icon';
-import { Dialog } from '@/dialog';
-import { colors, font, layout, radius } from '@/theme';
-import type { Adoption, ReferralStatus } from '@/types';
+import { rangerRank } from '@/rank';
+import { colors, edge, font, layout, line } from '@/theme';
+import type { ReferralStatus } from '@/types';
 import { formatDistance } from '@/units';
+import { useCatalog } from '@/useCatalog';
+import { useImpactProgress } from '@/useImpactProgress';
 
+/**
+ * Me: who you are as a ranger. Your rank and how far to the next one, the
+ * numbers behind it, and a badge per habitat. Account things live in Settings.
+ */
 export default function Me() {
   const insets = useSafeAreaInsets();
   const { units } = usePrefs();
   const { session } = useAuth();
   const isGuest = !!session && !!session.user.is_anonymous;
-  const [adoptions, setAdoptions] = useState<Adoption[]>([]);
+  const { progress } = useImpactProgress();
+  const { catalog } = useCatalog();
   const [profile, setProfile] = useState<MyProfile | null>(null);
-  const [resetting, setResetting] = useState(false);
   const [referrals, setReferrals] = useState<ReferralStatus | null>(null);
-
-  async function onReset() {
-    setResetting(true);
-    try {
-      const r = await devResetMe();
-      Dialog.alert('Collection reset', `Removed ${r.animals_removed} animal(s) and freed ${r.codes_reset} code(s). You can re-scan them now.`);
-      setAdoptions([]);
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : 'Unknown error';
-      Dialog.alert(
-        'Reset needs one-time setup',
-        `${msg}\n\nRun once in a terminal:\nnpx supabase db query --linked -f supabase/patch_dev_testing.sql`,
-      );
-    } finally {
-      setResetting(false);
-    }
-  }
+  const [resetting, setResetting] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      getMyAnimals()
-        .then((r) => active && setAdoptions(r))
-        .catch(() => {});
       getMyProfile()
         .then((p) => active && setProfile(p))
         .catch(() => {});
@@ -59,129 +51,200 @@ export default function Me() {
     }, []),
   );
 
-  const kmWatched = adoptions.reduce((sum, a) => sum + (a.animal?.total_km ?? 0), 0);
+  async function onReset() {
+    setResetting(true);
+    try {
+      const r = await devResetMe();
+      Dialog.alert('Collection reset', `Removed ${r.animals_removed} animal(s) and freed ${r.codes_reset} code(s). You can re-scan them now.`);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : 'Unknown error';
+      Dialog.alert('Reset needs one-time setup', `${msg}\n\nRun once in a terminal:\nnpx supabase db query --linked -f supabase/patch_dev_testing.sql`);
+    } finally {
+      setResetting(false);
+    }
+  }
+
+  function explain() {
+    Dialog.alert(
+      'How ranks and badges work',
+      'Each habitat has six relics: follow 1, 3 and 5 of its animals, and watch them travel ' +
+        `${[1_000, 10_000, 50_000].map((km) => formatDistance(km, units)).join(', ')}. ` +
+        'Your first relic in a habitat earns its badge, and every relic raises it a level.\n\n' +
+        'All your relics together set your rank, from Junior Ranger to Chief Ranger.',
+    );
+  }
+
+  const relics = progress.reduce((n, p) => n + p.relicsEarned, 0);
+  const rank = rangerRank(relics);
+  const species = progress.reduce((n, p) => n + p.speciesCollected, 0);
+  const speciesTotal = progress.reduce((n, p) => n + p.speciesTotal, 0);
+  const km = progress.reduce((n, p) => n + p.km, 0);
+  const name = profile?.display_name?.trim() || 'Explorer';
 
   return (
-    <View style={styles.fill}>
-      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        {/* Name sits between the two buttons, never over them: it used to
-            overlap them and swallow most taps on Settings. */}
-        <View style={styles.headerRow}>
-          {/* Balances the settings button so the name stays centred. */}
-          <View style={styles.iconSpacer} />
-          <Text style={styles.name} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
-            {profile?.display_name?.trim() || 'Explorer'}
-          </Text>
-          <Pressable style={styles.iconBtn} hitSlop={8} onPress={() => router.push('/settings')} accessibilityLabel="Settings">
-            <Icon name="settings" size={22} color={colors.onDark} />
-          </Pressable>
-        </View>
-        {profile?.created_at ? <Text style={styles.meta}>{joinedLabel(profile.created_at)}</Text> : null}
-        <Text style={styles.tracking}>{adoptions.length} Tracking</Text>
+    <ScrollView style={styles.fill} contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: insets.bottom + layout.tabBarSpace + 20 }}>
+      <View style={styles.top}>
+        <Text style={styles.h1}>Me</Text>
+        <RoundButton icon="settings" accessibilityLabel="Settings" onPress={() => router.push('/settings')} />
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: 22, paddingBottom: insets.bottom + layout.tabBarSpace, gap: 12 }}>
-        <View style={styles.impact}>
-          <Text style={styles.impactLabel}>YOUR JOURNEY SO FAR</Text>
-          <View style={styles.impactRow}>
-            <Stat value={String(adoptions.length)} label="animals followed" />
-            <Stat value={formatDistance(kmWatched, units)} label="watched" />
-          </View>
-        </View>
-
-        {isGuest ? (
-          <Pressable style={styles.saveCard} onPress={() => router.push('/sign-in')}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.saveTitle}>Save your collection</Text>
-              <Text style={styles.saveSub}>Add your email to keep your animals if you change phones.</Text>
+      {/* Your rank */}
+      <View style={styles.rankEdge}>
+        <View style={styles.rank}>
+          <View style={styles.medalRing}>
+            <View style={styles.medal}>
+              <Icon name={rank.rank.icon} size={44} color={colors.onDark} />
             </View>
-            <Icon name="chevron" size={18} color={colors.onDark} />
-          </Pressable>
-        ) : null}
-
-        {referrals ? <ReferralCard status={referrals} /> : null}
-
-        <Pressable style={styles.storeCard} onPress={() => router.push('/stores')}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.storeTitle}>Find a store near you</Text>
-            <Text style={styles.storeSub}>See Wanderwild keepsakes in person.</Text>
           </View>
-          <Icon name="chevron" size={18} color={colors.faint} />
-        </Pressable>
-
-        <View style={styles.menu}>
-          <MenuItem label="Ranger progress" sub="Habitat levels and relics" onPress={() => router.push('/impact')} />
-          <MenuItem label="My orders" onPress={() => router.push('/orders')} last />
+          <Text style={styles.name} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+            {name}
+          </Text>
+          <Text style={styles.rankTitle}>{rank.rank.title}</Text>
+          {profile?.created_at ? <Text style={styles.joined}>{joinedLabel(profile.created_at)}</Text> : null}
+          <View style={styles.rankBar}>
+            <ProgressBar value={rank.progress} color={colors.gold} track={colors.goldTint} height={12} />
+            <Text style={styles.rankNext}>
+              {rank.next
+                ? `${rank.toNext} more ${rank.toNext === 1 ? 'relic' : 'relics'} to ${rank.next.title}`
+                : `Top rank: ${relics} relics earned`}
+            </Text>
+          </View>
         </View>
-
-        {__DEV__ ? (
-          <View style={styles.devBox}>
-            <Text style={styles.devLabel}>🧪 TESTING (dev builds only)</Text>
-            <Pressable style={styles.devBtn} onPress={() => router.push('/reveal?dev=1')}>
-              <Text style={styles.devBtnText}>🎲  Reveal an animal (auto-scan a code)</Text>
-            </Pressable>
-            <Pressable style={[styles.devBtn, resetting && { opacity: 0.5 }]} disabled={resetting} onPress={onReset}>
-              <Text style={styles.devBtnText}>♻️  {resetting ? 'Resetting…' : 'Reset my collection'}</Text>
-            </Pressable>
-            <Text style={styles.devHint}>Reveal auto-scans the real test codes (no typing). Reset recycles used codes so you can go again.</Text>
-          </View>
-        ) : null}
-      </ScrollView>
-    </View>
-  );
-}
-
-function Stat({ value, label }: { value: string; label: string }) {
-  return (
-    <View>
-      <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
-    </View>
-  );
-}
-
-function MenuItem({ label, sub, last, onPress }: { label: string; sub?: string; last?: boolean; onPress?: () => void }) {
-  return (
-    <Pressable style={[styles.menuItem, !last && styles.menuDivider]} onPress={onPress}>
-      <View style={{ flex: 1 }}>
-        <Text style={styles.menuText}>{label}</Text>
-        {sub ? <Text style={styles.menuSub}>{sub}</Text> : null}
       </View>
-      <Icon name="chevron" size={18} color={colors.faint} />
-    </Pressable>
+
+      {/* The numbers behind it */}
+      <View style={styles.stats}>
+        <Stat icon="cards" value={`${catalog.owned}`} sub={`of ${catalog.total} cards`} />
+        <Stat icon="leaf" value={`${species}`} sub={`of ${speciesTotal} species`} />
+        <Stat icon="route" value={formatDistance(km, units)} sub="followed" />
+      </View>
+
+      {isGuest ? (
+        <Pressable style={({ pressed }) => [styles.save, pressed && { opacity: 0.9 }]} onPress={() => router.push('/sign-in?mode=link')} accessibilityRole="button">
+          <Icon name="shield" size={24} color={colors.onDark} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.saveTitle}>Save your collection</Text>
+            <Text style={styles.saveSub}>Add your email to keep your animals if you change phones.</Text>
+          </View>
+          <Icon name="chevron" size={20} color={colors.onDark} />
+        </Pressable>
+      ) : null}
+
+      {/* Habitat badges */}
+      <View style={styles.sectionHead}>
+        <Text style={styles.h2}>Habitat badges</Text>
+        <Pressable onPress={explain} hitSlop={8} accessibilityRole="button" accessibilityLabel="How ranks and badges work" style={styles.how}>
+          <Icon name="help" size={18} color={colors.inkSoft} />
+          <Text style={styles.howText}>How it works</Text>
+        </Pressable>
+      </View>
+      <View style={styles.badges}>
+        {progress.map((p) => (
+          <HabitatBadge key={p.biome} progress={p} onPress={() => router.push(`/biome/${p.biome}`)} />
+        ))}
+      </View>
+      <View style={styles.pad}>
+        <Button label="See every relic" variant="secondary" onPress={() => router.push('/impact')} />
+      </View>
+
+      {referrals ? (
+        <View style={[styles.pad, { marginTop: 26 }]}>
+          <ReferralCard status={referrals} />
+        </View>
+      ) : null}
+
+      {__DEV__ ? (
+        <View style={styles.devBox}>
+          <Text style={styles.devLabel}>TESTING (dev builds only)</Text>
+          <Button label="Reveal an animal (auto-scan a code)" variant="secondary" onPress={() => router.push('/reveal?dev=1')} />
+          <Button label={resetting ? 'Resetting…' : 'Reset my collection'} variant="secondary" disabled={resetting} onPress={onReset} />
+          <Text style={styles.devHint}>Reveal auto-scans the real test codes (no typing). Reset recycles used codes so you can go again.</Text>
+        </View>
+      ) : null}
+    </ScrollView>
   );
 }
+
+function Stat({ icon, value, sub }: { icon: IconName; value: string; sub: string }) {
+  return (
+    <View style={styles.statEdge}>
+      <View style={styles.stat}>
+        <Icon name={icon} size={20} color={colors.primary} />
+        <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+          {value}
+        </Text>
+        <Text style={styles.statSub} numberOfLines={1}>
+          {sub}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+const PAD = 18;
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
-  header: { backgroundColor: colors.night, paddingHorizontal: 22, paddingBottom: 24, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
-  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  iconSpacer: { width: 40, height: 40 },
-  iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,246,234,0.12)', alignItems: 'center', justifyContent: 'center' },
-  name: { flex: 1, fontFamily: font.display, fontSize: 32, color: colors.onDark, textAlign: 'center' },
-  meta: { fontFamily: font.bold, fontSize: 13.5, color: colors.onDarkSoft, marginTop: 4, textAlign: 'center' },
-  tracking: { fontFamily: font.black, fontSize: 15, color: colors.onDark, marginTop: 2, textAlign: 'center' },
-  impact: { borderRadius: radius.lg, backgroundColor: colors.forest, padding: 20 },
-  impactLabel: { fontFamily: font.black, fontSize: 10.5, letterSpacing: 1.5, color: colors.onDarkFaint },
-  impactRow: { flexDirection: 'row', gap: 22, marginTop: 12 },
-  statValue: { fontFamily: font.black, fontSize: 24, color: colors.onDark },
-  statLabel: { fontFamily: font.bold, fontSize: 11, color: colors.onDarkFaint },
-  saveCard: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.lg, backgroundColor: colors.primary, padding: 18 },
-  saveTitle: { fontFamily: font.black, fontSize: 16, color: colors.onDark },
-  saveSub: { fontFamily: font.bold, fontSize: 12.5, color: colors.onDark, marginTop: 3, lineHeight: 18 },
-  saveChev: { fontFamily: font.bold, fontSize: 24, color: colors.onDark },
-  storeCard: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: 'rgba(27,42,65,0.08)', padding: 18 },
-  storeTitle: { fontFamily: font.black, fontSize: 15.5, color: colors.ink },
-  storeSub: { fontFamily: font.bold, fontSize: 12.5, color: colors.muted, marginTop: 2 },
-  menu: { borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: 'rgba(27,42,65,0.08)', overflow: 'hidden' },
-  menuItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 17 },
-  menuDivider: { borderBottomWidth: 1, borderBottomColor: 'rgba(27,42,65,0.08)' },
-  menuText: { fontFamily: font.extrabold, fontSize: 14.5, color: colors.ink },
-  menuSub: { fontFamily: font.bold, fontSize: 12, color: colors.muted, marginTop: 2 },
-  chev: { fontFamily: font.bold, fontSize: 22, color: colors.faint },
-  devBox: { borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(27,42,65,0.25)', backgroundColor: 'rgba(46,93,67,0.06)', padding: 16, gap: 10, marginTop: 4 },
-  devLabel: { fontFamily: font.black, fontSize: 10.5, letterSpacing: 1.2, color: colors.muted },
-  devBtn: { borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: 'rgba(27,42,65,0.12)', paddingVertical: 13, paddingHorizontal: 16 },
-  devBtnText: { fontFamily: font.extrabold, fontSize: 14, color: colors.ink },
-  devHint: { fontFamily: font.semibold, fontSize: 11.5, color: colors.muted, lineHeight: 17 },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: PAD },
+  h1: { fontFamily: font.display, fontSize: 38, color: colors.ink },
+  pad: { paddingHorizontal: PAD, marginTop: 12 },
+
+  rankEdge: { marginHorizontal: PAD, marginTop: 14, borderRadius: 28, backgroundColor: colors.goldDeep, paddingBottom: edge.width },
+  rank: {
+    alignItems: 'center',
+    borderRadius: 28,
+    borderWidth: 3,
+    borderColor: colors.gold,
+    backgroundColor: colors.card,
+    paddingTop: 22,
+    paddingBottom: 18,
+    paddingHorizontal: 20,
+  },
+  medalRing: { width: 104, height: 104, borderRadius: 52, backgroundColor: colors.goldTint, alignItems: 'center', justifyContent: 'center' },
+  medal: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    backgroundColor: colors.gold,
+    borderBottomWidth: 4,
+    borderBottomColor: colors.goldDeep,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  name: { fontFamily: font.display, fontSize: 30, color: colors.ink, marginTop: 10 },
+  rankTitle: { fontFamily: font.display, fontSize: 19, color: colors.goldInk },
+  joined: { fontFamily: font.semibold, fontSize: 13, color: colors.muted, marginTop: 2 },
+  rankBar: { alignSelf: 'stretch', marginTop: 14, gap: 6 },
+  rankNext: { fontFamily: font.bold, fontSize: 14, color: colors.inkSoft, textAlign: 'center' },
+
+  stats: { flexDirection: 'row', gap: 10, paddingHorizontal: PAD, marginTop: 14 },
+  statEdge: { flex: 1, borderRadius: 20, backgroundColor: line, paddingBottom: 3 },
+  stat: { borderRadius: 20, borderWidth: 1.5, borderColor: line, backgroundColor: colors.card, padding: 12, gap: 2 },
+  statValue: { fontFamily: font.display, fontSize: 22, color: colors.ink, marginTop: 4 },
+  statSub: { fontFamily: font.semibold, fontSize: 12.5, color: colors.muted },
+
+  save: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginHorizontal: PAD,
+    marginTop: 14,
+    borderRadius: 22,
+    backgroundColor: colors.primary,
+    borderBottomWidth: 4,
+    borderBottomColor: colors.primaryDark,
+    padding: 16,
+  },
+  saveTitle: { fontFamily: font.display, fontSize: 18, color: colors.onDark },
+  saveSub: { fontFamily: font.bold, fontSize: 13.5, color: colors.onDark, marginTop: 2, lineHeight: 18 },
+
+  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: PAD, marginTop: 28, marginBottom: 10 },
+  h2: { fontFamily: font.display, fontSize: 24, color: colors.ink },
+  how: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  howText: { fontFamily: font.extrabold, fontSize: 14, color: colors.inkSoft },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: PAD },
+
+  devBox: { marginHorizontal: PAD, marginTop: 28, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.faint, padding: 16, gap: 10 },
+  devLabel: { fontFamily: font.black, fontSize: 11.5, letterSpacing: 1.2, color: colors.muted },
+  devHint: { fontFamily: font.semibold, fontSize: 12, color: colors.muted, lineHeight: 17 },
 });
