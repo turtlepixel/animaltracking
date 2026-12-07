@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmailTakenError, getMyAnimals, startEmailAuth, verifyEmailCode, type EmailAuthMode } from '@/api';
 import { useAuth } from '@/auth';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
+import { RoundButton } from '@/components/RoundButton';
 import { authErrorMessage, cleanOtp, isOtpReady, isValidEmail, normalizeEmail, warnGuestBeforeSignIn } from '@/email';
 import { useKeyboardPadding } from '@/keyboard';
 import { Icon } from '@/components/Icon';
@@ -125,13 +126,14 @@ export default function SignIn() {
       scrollEventThrottle={16}
       keyboardShouldPersistTaps="handled"
       style={styles.fill}
-      contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: insets.bottom + 30 + kb.pad, paddingHorizontal: 24 }}
+      contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: insets.bottom + 30 + kb.pad, paddingHorizontal: 18 }}
     >
-      <Pressable onPress={() => router.back()} style={styles.close} accessibilityLabel="Close">
-        <Icon name="close" size={18} color={colors.ink} />
-      </Pressable>
+      <RoundButton icon="close" accessibilityLabel="Close" onPress={() => router.back()} style={{ alignSelf: 'flex-start' }} />
 
-      <Text style={styles.h1}>{title}</Text>
+      <View style={styles.badge}>
+        <Icon name={step === 'code' ? 'mail' : mode === 'link' ? 'shield' : 'user'} size={32} color={colors.primary} />
+      </View>
+      <Text style={styles.h1}>{step === 'code' ? 'Check your email' : title}</Text>
       <Text style={styles.sub}>{step === 'email' ? subtitle : `Enter the code we sent to ${normalizeEmail(email)}.`}</Text>
 
       {step === 'email' ? (
@@ -155,11 +157,14 @@ export default function SignIn() {
             onSubmitEditing={() => send()}
             style={{ marginTop: 26 }}
           />
-          <Button label="Continue" loading={busy} onPress={() => send()} style={{ marginTop: 18 }} />
+          <Button label={mode === 'link' ? 'Send my code' : 'Email me a code'} loading={busy} onPress={() => send()} style={{ marginTop: 18 }} />
           {isGuest ? (
-            <Text style={styles.link} onPress={() => setMode(mode === 'link' ? 'sign-in' : 'link')}>
-              {mode === 'link' ? 'I already have an account' : 'New here? Save this collection instead'}
-            </Text>
+            <Button
+              label={mode === 'link' ? 'I already have an account' : 'Save this collection instead'}
+              variant="secondary"
+              onPress={() => setMode(mode === 'link' ? 'sign-in' : 'link')}
+              style={{ marginTop: 12 }}
+            />
           ) : null}
         </>
       ) : (
@@ -182,7 +187,7 @@ export default function SignIn() {
             onSubmitEditing={verify}
             style={{ marginTop: 26 }}
           />
-          <Button label="Verify" loading={busy} disabled={!isOtpReady(code)} onPress={verify} style={{ marginTop: 18 }} />
+          <Button label={mode === 'link' ? 'Save my collection' : 'Sign in'} loading={busy} disabled={!isOtpReady(code)} onPress={verify} style={{ marginTop: 18 }} />
           <Text style={[styles.link, cooldown > 0 && styles.linkOff]} onPress={cooldown > 0 || busy ? undefined : () => send()}>
             {cooldown > 0 ? `Send a new code in ${cooldown}s` : 'Send a new code'}
           </Text>
@@ -197,10 +202,9 @@ export default function SignIn() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
-  close: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  closeText: { color: colors.ink, fontSize: 16, fontFamily: font.extrabold },
-  h1: { fontFamily: font.display, fontSize: 28, color: colors.ink, marginTop: 30 },
-  sub: { fontFamily: font.semibold, fontSize: 15, color: colors.muted, marginTop: 8, lineHeight: 22 },
-  link: { textAlign: 'center', fontFamily: font.extrabold, fontSize: 14, color: colors.primary, marginTop: 16, paddingVertical: 4 },
+  badge: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center', marginTop: 28 },
+  h1: { fontFamily: font.display, fontSize: 34, color: colors.ink, marginTop: 14 },
+  sub: { fontFamily: font.semibold, fontSize: 16, color: colors.inkSoft, marginTop: 6, lineHeight: 23 },
+  link: { textAlign: 'center', fontFamily: font.extrabold, fontSize: 15, color: colors.primaryDark, marginTop: 16, paddingVertical: 6 },
   linkOff: { color: colors.faint },
 });
