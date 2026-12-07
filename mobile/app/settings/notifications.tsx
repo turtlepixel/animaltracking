@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getMyAnimals, getMyProfile, setAnimalNotify, setMarketingConsent } from '@/api';
@@ -7,7 +7,8 @@ import { SettingsHeader, SettingsRow, SettingsSection } from '@/components/Setti
 import { Toggle } from '@/components/Toggle';
 import { FadeImage } from '@/components/FadeImage';
 import { Dialog } from '@/dialog';
-import { colors, font, line } from '@/theme';
+import { colors, font, habitat, line } from '@/theme';
+import { Icon } from '@/components/Icon';
 import type { Adoption } from '@/types';
 
 export default function NotificationSettings() {
@@ -58,13 +59,16 @@ export default function NotificationSettings() {
     <ScrollView style={styles.fill} contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}>
       <SettingsHeader title="Notifications" />
       <View style={styles.body}>
-        <Text style={styles.note}>Choose what you'd like to hear about. Alerts arrive in a later update.</Text>
+        <View style={styles.note}>
+          <Icon name="bell" size={20} color={habitat.savanna.ink} />
+          <Text style={styles.noteText}>Choose what you'd like to hear about. Alerts start arriving in a later update.</Text>
+        </View>
 
         <SettingsSection title="Your animals">
           {adoptions.length === 0 ? <SettingsRow label="No animals yet" detail="Scan a keepsake to start following one." last /> : null}
           {adoptions.map((ad, i) => (
             <View key={ad.id} style={[styles.animalRow, i < adoptions.length - 1 && styles.divider]}>
-              {ad.animal?.hero_image ? <FadeImage source={{ uri: ad.animal.hero_image }} style={styles.photo} /> : <View style={styles.photo} />}
+              <View style={styles.photo}>{ad.animal?.hero_image ? <FadeImage source={{ uri: ad.animal.hero_image }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}</View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.name}>{ad.animal?.name ?? 'Unknown'}</Text>
                 <Text style={styles.species}>{ad.animal?.species?.common_name ?? ''}</Text>
@@ -75,7 +79,7 @@ export default function NotificationSettings() {
         </SettingsSection>
 
         <SettingsSection title="Shop">
-          <SettingsRow label="Product drops" detail="New keepsakes and restocks" right={<Toggle on={drops} onToggle={toggleDrops} label="Product drops" />} last />
+          <SettingsRow icon="bag" label="Product drops" detail="New keepsakes and restocks" right={<Toggle on={drops} onToggle={toggleDrops} label="Product drops" />} last />
         </SettingsSection>
       </View>
     </ScrollView>
@@ -85,10 +89,11 @@ export default function NotificationSettings() {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
   body: { paddingHorizontal: 18 },
-  note: { fontFamily: font.semibold, fontSize: 13.5, color: colors.muted, marginTop: 14, lineHeight: 20 },
-  animalRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 15, paddingVertical: 12 },
+  note: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14, borderRadius: 20, backgroundColor: habitat.savanna.tint, padding: 14 },
+  noteText: { flex: 1, fontFamily: font.semibold, fontSize: 14.5, lineHeight: 20, color: colors.inkSoft },
+  animalRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, paddingVertical: 12 },
   divider: { borderBottomWidth: 1.5, borderBottomColor: line },
-  photo: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.sandDim },
-  name: { fontFamily: font.black, fontSize: 14.5, color: colors.ink },
-  species: { fontFamily: font.bold, fontSize: 12, color: colors.muted },
+  photo: { width: 52, height: 52, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.tan },
+  name: { fontFamily: font.display, fontSize: 18, color: colors.ink },
+  species: { fontFamily: font.semibold, fontSize: 13.5, color: colors.inkSoft },
 });

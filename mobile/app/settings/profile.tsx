@@ -6,12 +6,13 @@ import { deleteAccount, getMyProfile, updateDisplayName } from '@/api';
 import { useAuth } from '@/auth';
 import { clearOnboarded } from '@/onboarding';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { SettingsHeader } from '@/components/SettingsList';
 import { useKeyboardPadding } from '@/keyboard';
 import { validateDisplayName } from '@/profile';
 import { Dialog } from '@/dialog';
-import { colors, font, radius } from '@/theme';
+import { colors, font, line } from '@/theme';
 
 export default function EditProfile() {
   const insets = useSafeAreaInsets();
@@ -84,6 +85,9 @@ export default function EditProfile() {
     >
       <SettingsHeader title="Edit profile" />
       <View style={styles.body}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>{(name.trim() || 'E').charAt(0).toUpperCase()}</Text>
+        </View>
         <Input
           {...kb.field('name')}
           label="Name"
@@ -98,23 +102,34 @@ export default function EditProfile() {
           returnKeyType="done"
           onSubmitEditing={save}
         />
-        <Button label="Save" onPress={save} loading={saving} style={{ marginTop: 20 }} />
+        <Button label="Save" onPress={save} loading={saving} />
 
-        <View style={styles.emailBox}>
-          <Text style={styles.emailLabel}>Email</Text>
-          {email ? (
-            <Text style={styles.email}>{email}</Text>
-          ) : (
-            <>
-              <Text style={styles.emailHint}>Add an email so you can sign back in on another phone.</Text>
-              <Button label="Add email" variant="outlineDark" onPress={() => router.push('/sign-in?mode=link')} style={{ marginTop: 10 }} />
-            </>
-          )}
+        <View style={styles.edge}>
+          <View style={styles.card}>
+            <View style={styles.cardHead}>
+              <Icon name="mail" size={22} color={colors.ink} />
+              <Text style={styles.cardTitle}>Email</Text>
+            </View>
+            {email ? (
+              <Text style={styles.email}>{email}</Text>
+            ) : (
+              <>
+                <Text style={styles.cardText}>Add an email so you can sign back in on another phone. Until then, this collection lives only on this phone.</Text>
+                <Button label="Add email" variant="secondary" onPress={() => router.push('/sign-in?mode=link')} />
+              </>
+            )}
+          </View>
         </View>
 
-        <Text style={[styles.delete, deleting && { opacity: 0.5 }]} onPress={deleting ? undefined : confirmDelete}>
-          {deleting ? 'Deleting…' : 'Delete account'}
-        </Text>
+        {/* Danger zone */}
+        <View style={styles.danger}>
+          <View style={styles.cardHead}>
+            <Icon name="trash" size={22} color={colors.terracotta} />
+            <Text style={[styles.cardTitle, { color: colors.terracotta }]}>Delete account</Text>
+          </View>
+          <Text style={styles.cardText}>Permanently deletes your account and the animals you follow. Orders are kept for our records.</Text>
+          <Button label={deleting ? 'Deleting…' : 'Delete my account'} variant="danger" disabled={deleting} onPress={confirmDelete} />
+        </View>
       </View>
     </ScrollView>
   );
@@ -122,10 +137,24 @@ export default function EditProfile() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
-  body: { paddingHorizontal: 18, paddingTop: 18 },
-  emailBox: { marginTop: 28, borderRadius: radius.lg, backgroundColor: colors.card, padding: 16 },
-  emailLabel: { fontFamily: font.extrabold, fontSize: 12.5, color: colors.muted },
-  email: { fontFamily: font.black, fontSize: 15.5, color: colors.ink, marginTop: 4 },
-  delete: { textAlign: 'center', fontFamily: font.extrabold, fontSize: 14, color: colors.terracotta, marginTop: 34, paddingVertical: 6 },
-  emailHint: { fontFamily: font.semibold, fontSize: 13.5, color: colors.inkSoft, marginTop: 4, lineHeight: 20 },
+  body: { paddingHorizontal: 18, paddingTop: 10, gap: 18 },
+  avatar: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    alignSelf: 'center',
+    backgroundColor: colors.primary,
+    borderBottomWidth: 4,
+    borderBottomColor: colors.primaryDark,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: { fontFamily: font.display, fontSize: 38, color: colors.onDark },
+  edge: { borderRadius: 24, backgroundColor: line, paddingBottom: 3, marginTop: 10 },
+  card: { borderRadius: 24, borderWidth: 1.5, borderColor: line, backgroundColor: colors.card, padding: 18, gap: 12 },
+  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  cardTitle: { fontFamily: font.display, fontSize: 20, color: colors.ink },
+  cardText: { fontFamily: font.semibold, fontSize: 15, lineHeight: 21, color: colors.inkSoft },
+  email: { fontFamily: font.title, fontSize: 17, color: colors.ink },
+  danger: { borderRadius: 24, borderWidth: 2, borderColor: colors.primaryTint, backgroundColor: colors.card, padding: 18, gap: 12, marginTop: 10 },
 });

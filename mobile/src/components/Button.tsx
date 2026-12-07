@@ -2,11 +2,12 @@ import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { colors, edge, font, line } from '../theme';
 
-type Variant = 'primary' | 'secondary' | 'sand' | 'outline' | 'outlineDark';
+type Variant = 'primary' | 'secondary' | 'danger' | 'sand' | 'outline' | 'outlineDark';
 
 const bg: Record<Variant, string> = {
   primary: colors.primary,
   secondary: colors.card,
+  danger: colors.card,
   sand: colors.sand,
   outline: 'transparent',
   outlineDark: 'transparent',
@@ -14,6 +15,7 @@ const bg: Record<Variant, string> = {
 const fg: Record<Variant, string> = {
   primary: colors.onDark,
   secondary: colors.ink,
+  danger: colors.terracotta,
   sand: colors.ink,
   outline: colors.sand,
   outlineDark: colors.ink,
@@ -22,6 +24,7 @@ const fg: Record<Variant, string> = {
 const shade: Partial<Record<Variant, string>> = {
   primary: colors.primaryDark,
   secondary: line,
+  danger: colors.primaryTint,
   sand: colors.sandEdge,
 };
 
@@ -61,8 +64,15 @@ export function Button({
                 {
                   marginTop: drop,
                   backgroundColor: bg[variant],
-                  borderWidth: isOutline || variant === 'secondary' ? 1.5 : 0,
-                  borderColor: variant === 'outline' ? 'rgba(255,233,210,0.45)' : variant === 'secondary' ? line : 'rgba(27,42,65,0.15)',
+                  borderWidth: isOutline || variant === 'secondary' || variant === 'danger' ? 1.5 : 0,
+                  borderColor:
+                    variant === 'outline'
+                      ? 'rgba(255,233,210,0.45)'
+                      : variant === 'secondary'
+                        ? line
+                        : variant === 'danger'
+                          ? colors.primaryTint
+                          : 'rgba(27,42,65,0.15)',
                   opacity: !edgeColor && pressed ? 0.85 : 1,
                 },
               ]}
