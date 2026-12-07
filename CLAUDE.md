@@ -31,14 +31,16 @@ Supabase project ref: **`ylieimszldbvcqvggwoy`** (hosted; there is no local DB).
 - **App structure** (our own design, not Fahlo's; see
   `docs/superpowers/specs/2026-11-26-cards-redesign-design.md`): tabs Cards (home,
   the trading-card binder) · Atlas (globe) · Scan (raised centre button, opens
-  `/scan`) · Shop · Ranger (rank, habitat badges, "your journey" timeline from
-  `src/rangerJourney.ts`, kit shortcuts). One card = one real animal (`src/cardCatalog.ts`,
+  `/scan`) · Shop · Ranger (rank card with the habitat badges, "next for your
+  collection", kit shortcuts, collapsible "your journey" from `src/rangerJourney.ts`). One card = one real animal (`src/cardCatalog.ts`,
   `src/components/card/`); `app/set/[id].tsx` is one habitat; `app/card/[id].tsx` flips to the
   documentary back, whose details open in a `Drawer`.
   The welcome screen is first-run only (`src/onboarding.ts`). Tracking screen =
   `app/journey/[id].tsx` with a bottom sheet (Updates / About); `/animal/:id` and
-  `/my-animals` just redirect. Ranger progress (`app/impact.tsx`) opens from Ranger;
-  Settings (gear on Ranger) holds account, preferences and help.
+  `/my-animals` just redirect. "Your impact" (`app/impact.tsx`:
+  partners you support, your species' status; no money figures until a donation
+  ledger exists) opens from Ranger's kit. Each habitat's relics are on `app/biome/[id].tsx`.
+  Settings (gear on Ranger) holds only account, preferences and help.
 - **State:** `src/prefs.tsx` (units, hide-inactive, map skin) and `src/cart.tsx`
   (cart lines, no prices) persist to AsyncStorage. Every distance/speed shown goes
   through `formatDistance`/`formatSpeed` in `src/units.ts`.
@@ -116,8 +118,9 @@ validated, reward-only products refused). **Deploy the functions before applying
   `cd tools/content && node import-stores.mjs stores.csv`.
 - **Stories:** `cd tools/content && node write-stories.mjs` (dry run), then `--write`.
 - **Assumptions to confirm before launch:** free-shipping threshold
-  (`supabase/functions/_shared/shipping.ts`) and the support/legal links in
-  `mobile/src/config.ts`.
+  (`supabase/functions/_shared/shipping.ts`), the support/legal links in
+  `mobile/src/config.ts`, and `PARTNER_PLEDGE` there (kept general until the
+  10–15% partner share is decided).
 
 ## Permissions
 
