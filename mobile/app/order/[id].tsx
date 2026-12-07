@@ -3,10 +3,14 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
+import { Icon, type IconName } from '@/components/Icon';
+import { RoundButton } from '@/components/RoundButton';
 import { getOrder } from '@/api';
 import { useCart } from '@/cart';
 import { money, shortDate } from '@/format';
-import { colors, font, radius } from '@/theme';
+import { ORDER_STATUS, orderStep } from '@/orderStatus';
+import { colors, font, habitat, line } from '@/theme';
 import type { Order } from '@/types';
 
 const POLL_MS = 2500;
@@ -70,7 +74,7 @@ export default function OrderDetail() {
     return (
       <View style={[styles.fill, styles.center, { padding: 24 }]}>
         <Text style={styles.notFound}>We couldn't find that order.</Text>
-        <Button label="Back to shop" variant="outline" style={{ marginTop: 18 }} onPress={() => router.replace('/(tabs)/shop')} />
+        <Button label="Back to shop" variant="secondary" style={{ marginTop: 18, alignSelf: 'stretch' }} onPress={() => router.replace('/shop')} />
       </View>
     );
   }
@@ -78,120 +82,166 @@ export default function OrderDetail() {
   const confirming = fresh === '1' && order.status === 'pending' && !timedOut;
   const pending = order.status === 'pending' && !confirming;
 
+  const step = confirming ? null : orderStep(order.status);
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/cards'));
+
   return (
-    <View style={[styles.fill, { paddingTop: insets.top }]}>
-      <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: insets.bottom + 40, gap: 18 }}>
+    <View style={[styles.fill, { paddingTop: insets.top + 10 }]}>
+      <View style={styles.header}>
+        <RoundButton icon={fresh === '1' ? 'close' : 'back'} accessibilityLabel={fresh === '1' ? 'Close' : 'Back'} onPress={close} />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.h1}>Your order</Text>
+          <Text style={styles.placed}>Placed {shortDate(order.created_at)}</Text>
+        </View>
+        <Chip size="sm" tone={ORDER_STATUS[order.status].tone} label={ORDER_STATUS[order.status].label} />
+      </View>
+
+      <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: insets.bottom + 40, gap: 14 }}>
         {confirming ? (
-          <View style={styles.confirmWrap}>
+          <View style={[styles.hero, { backgroundColor: colors.card, borderBottomColor: line }]}>
             <ActivityIndicator color={colors.primary} size="large" />
-            <Text style={styles.confirmTitle}>Confirming your payment…</Text>
-            <Text style={styles.confirmSub}>This usually takes a few seconds.</Text>
+            <Text style={styles.heroTitle}>Confirming your payment…</Text>
+            <Text style={styles.heroCopy}>This usually takes a few seconds.</Text>
           </View>
         ) : (
           <StatusHero status={order.status} />
         )}
 
-        <View style={styles.card}>
-          <Text style={styles.cardLabel}>ITEMS</Text>
-          {(order.order_items ?? []).map((item) => (
-            <View key={item.id} style={styles.itemRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.itemTitle}>{item.products?.title ?? 'Item'}</Text>
-                <Text style={styles.itemSub}>
-                  {item.variant ? `${item.variant} · ` : ''}Qty {item.qty}
-                </Text>
+        {step != null ? <Tracker step={step} /> : null}
+
+        <View style={styles.edge}>
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Items</Text>
+            {(order.order_items ?? []).map((item) => (
+              <View key={item.id} style={styles.itemRow}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.itemTitle}>{item.products?.title ?? 'Item'}</Text>
+                  <Text style={styles.itemSub}>
+                    {item.variant ? `Colour: ${item.variant} · ` : ''}Quantity {item.qty}
+                  </Text>
+                </View>
+                <Text style={styles.itemPrice}>{money(item.unit_price_cents * item.qty, order.currency)}</Text>
               </View>
-              <Text style={styles.itemPrice}>{money(item.unit_price_cents * item.qty, order.currency)}</Text>
-            </View>
-          ))}
-          <View style={styles.divider} />
-          <TotalsRow label="Subtotal" value={money(order.subtotal_cents, order.currency)} />
-          <TotalsRow label="Shipping" value={money(order.shipping_cents, order.currency)} />
-          <View style={styles.divider} />
-          <TotalsRow label="Total" value={money(order.total_cents, order.currency)} big />
+            ))}
+            <View style={styles.divider} />
+            <TotalsRow label="Subtotal" value={money(order.subtotal_cents, order.currency)} />
+            <TotalsRow label="Shipping" value={order.shipping_cents === 0 ? 'Free' : money(order.shipping_cents, order.currency)} />
+            <View style={styles.divider} />
+            <TotalsRow label="Total" value={money(order.total_cents, order.currency)} big />
+          </View>
         </View>
 
         {order.shipping_address ? (
-          <View style={styles.card}>
-            <Text style={styles.cardLabel}>SHIPPING ADDRESS</Text>
-            <Text style={styles.addrText}>{order.shipping_address.name}</Text>
-            <Text style={styles.addrText}>{order.shipping_address.line1}</Text>
-            {order.shipping_address.line2 ? <Text style={styles.addrText}>{order.shipping_address.line2}</Text> : null}
-            <Text style={styles.addrText}>
-              {order.shipping_address.city}
-              {order.shipping_address.region ? `, ${order.shipping_address.region}` : ''} {order.shipping_address.postal}
-            </Text>
-            <Text style={styles.addrText}>{order.shipping_address.country}</Text>
+          <View style={styles.edge}>
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Shipping to</Text>
+              <Text style={styles.addrName}>{order.shipping_address.name}</Text>
+              <Text style={styles.addrText}>{order.shipping_address.line1}</Text>
+              {order.shipping_address.line2 ? <Text style={styles.addrText}>{order.shipping_address.line2}</Text> : null}
+              <Text style={styles.addrText}>
+                {order.shipping_address.city}
+                {order.shipping_address.region ? `, ${order.shipping_address.region}` : ''} {order.shipping_address.postal}
+              </Text>
+              <Text style={styles.addrText}>{order.shipping_address.country}</Text>
+            </View>
           </View>
         ) : null}
 
-        <View style={styles.card}>
-          <Text style={styles.cardLabel}>ORDER</Text>
-          <TotalsRow label="Status" value={statusLabel(order.status)} />
-          <TotalsRow label="Placed" value={shortDate(order.created_at)} />
-        </View>
-
-        <View style={{ gap: 10 }}>
-          {pending ? <Button label="Refresh" variant="outline" onPress={() => { setLoading(true); load(); }} /> : null}
-          <Button label="Back to shop" variant="outline" onPress={() => router.replace('/(tabs)/shop')} />
-          <Button label="Done" onPress={() => router.replace('/(tabs)/cards')} />
+        <View style={{ gap: 10, marginTop: 4 }}>
+          <Button label="Done" onPress={() => router.replace('/cards')} />
+          {pending ? (
+            <Button
+              label="Check payment again"
+              variant="secondary"
+              onPress={() => {
+                setLoading(true);
+                load();
+              }}
+            />
+          ) : null}
+          <Button label="Back to shop" variant="secondary" onPress={() => router.replace('/shop')} />
         </View>
       </ScrollView>
     </View>
   );
 }
 
+const HERO: Record<Order['status'], { icon: IconName; title: string; copy: string; tint: string; edge: string; ink: string }> = {
+  paid: {
+    icon: 'starFill',
+    title: "You're in!",
+    copy: 'Your keepsake ships with a QR card. When it arrives, scan it to reveal your surprise animal. It could be common, or something legendary.',
+    tint: habitat.forest.tint,
+    edge: habitat.forest.main,
+    ink: habitat.forest.ink,
+  },
+  fulfilled: {
+    icon: 'bag',
+    title: 'On its way',
+    copy: 'Your order has shipped. Scan the QR card when it arrives to meet your animal.',
+    tint: habitat.ocean.tint,
+    edge: habitat.ocean.main,
+    ink: habitat.ocean.ink,
+  },
+  cancelled: {
+    icon: 'close',
+    title: 'Order cancelled',
+    copy: 'This order was cancelled. No charge was completed.',
+    tint: colors.card,
+    edge: line,
+    ink: colors.ink,
+  },
+  pending: {
+    icon: 'info',
+    title: 'Payment pending',
+    copy: "We haven't confirmed your payment yet. Check again in a moment.",
+    tint: habitat.savanna.tint,
+    edge: habitat.savanna.main,
+    ink: habitat.savanna.ink,
+  },
+};
+
 function StatusHero({ status }: { status: Order['status'] }) {
-  if (status === 'paid') {
-    return (
-      <View style={styles.hero}>
-        <Text style={styles.heroEmoji}>🐾🎉</Text>
-        <Text style={styles.heroTitle}>You're in! 🎉</Text>
-        <Text style={styles.heroCopy}>
-          Your keepsake ships with a QR card. When it arrives, scan it to reveal your surprise animal —
-          it could be common, or something legendary.
-        </Text>
-      </View>
-    );
-  }
-  if (status === 'fulfilled') {
-    return (
-      <View style={styles.hero}>
-        <Text style={styles.heroEmoji}>📦</Text>
-        <Text style={styles.heroTitle}>On its way!</Text>
-        <Text style={styles.heroCopy}>Your order has shipped. Scan the QR on the card when it arrives to meet your animal.</Text>
-      </View>
-    );
-  }
-  if (status === 'cancelled') {
-    return (
-      <View style={styles.heroMuted}>
-        <Text style={styles.heroEmojiMuted}>—</Text>
-        <Text style={styles.heroTitleMuted}>Order cancelled</Text>
-        <Text style={styles.heroCopyMuted}>This order was cancelled. No charge was completed.</Text>
-      </View>
-    );
-  }
+  const h = HERO[status];
   return (
-    <View style={styles.heroMuted}>
-      <Text style={styles.heroEmojiMuted}>⏳</Text>
-      <Text style={styles.heroTitleMuted}>Payment pending</Text>
-      <Text style={styles.heroCopyMuted}>We haven't confirmed payment yet. Tap Refresh to check again.</Text>
+    <View style={[styles.hero, { backgroundColor: h.tint, borderBottomColor: h.edge }]}>
+      <View style={styles.heroIcon}>
+        <Icon name={h.icon} size={30} color={h.ink} />
+      </View>
+      <Text style={[styles.heroTitle, { color: h.ink }]}>{h.title}</Text>
+      <Text style={styles.heroCopy}>{h.copy}</Text>
     </View>
   );
 }
 
-function statusLabel(status: Order['status']): string {
-  switch (status) {
-    case 'paid':
-      return 'Paid';
-    case 'fulfilled':
-      return 'Fulfilled';
-    case 'cancelled':
-      return 'Cancelled';
-    default:
-      return 'Pending';
-  }
+const STEPS: { icon: IconName; label: string }[] = [
+  { icon: 'check', label: 'Paid' },
+  { icon: 'bag', label: 'Shipped' },
+  { icon: 'scan', label: 'Scan and meet' },
+];
+
+/** Paid, shipped, then scan the card to meet your animal. Done steps fill coral. */
+function Tracker({ step }: { step: number }) {
+  return (
+    <View style={styles.edge}>
+      <View style={[styles.card, styles.tracker]}>
+        {STEPS.map((s, i) => {
+          const done = i <= step;
+          return (
+            <React.Fragment key={s.label}>
+              {i > 0 ? <View style={[styles.trackLine, i <= step && styles.trackLineOn]} /> : null}
+              <View style={styles.trackStep}>
+                <View style={[styles.trackNode, done && styles.trackNodeOn]}>
+                  <Icon name={s.icon} size={18} color={done ? colors.onDark : colors.faint} />
+                </View>
+                <Text style={[styles.trackLabel, done && { color: colors.ink }]}>{s.label}</Text>
+              </View>
+            </React.Fragment>
+          );
+        })}
+      </View>
+    </View>
+  );
 }
 
 function TotalsRow({ label, value, big }: { label: string; value: string; big?: boolean }) {
@@ -206,36 +256,34 @@ function TotalsRow({ label, value, big }: { label: string; value: string; big?: 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
   center: { alignItems: 'center', justifyContent: 'center' },
-  notFound: { fontFamily: font.bold, fontSize: 15, color: colors.muted, textAlign: 'center' },
-  confirmWrap: { alignItems: 'center', paddingVertical: 30, gap: 10 },
-  confirmTitle: { fontFamily: font.black, fontSize: 19, color: colors.ink, marginTop: 6 },
-  confirmSub: { fontFamily: font.semibold, fontSize: 13, color: colors.muted },
-  hero: { alignItems: 'center', borderRadius: radius.lg, backgroundColor: colors.forest, padding: 24, gap: 8 },
-  heroEmoji: { fontSize: 42 },
-  heroTitle: { fontFamily: font.display, fontSize: 24, color: colors.onDark, textAlign: 'center' },
-  heroCopy: { fontFamily: font.semibold, fontSize: 13.5, color: colors.sandDim, textAlign: 'center', lineHeight: 20 },
-  heroMuted: { alignItems: 'center', borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: 'rgba(27,42,65,0.08)', padding: 24, gap: 8 },
-  heroEmojiMuted: { fontSize: 34, color: colors.muted },
-  heroTitleMuted: { fontFamily: font.black, fontSize: 20, color: colors.ink, textAlign: 'center' },
-  heroCopyMuted: { fontFamily: font.semibold, fontSize: 13, color: colors.muted, textAlign: 'center', lineHeight: 20 },
-  card: {
-    borderRadius: radius.lg,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: 'rgba(27,42,65,0.08)',
-    padding: 18,
-    gap: 8,
-  },
-  cardLabel: { fontFamily: font.black, fontSize: 11, letterSpacing: 1.5, color: colors.muted, marginBottom: 4 },
-  itemRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  itemTitle: { fontFamily: font.black, fontSize: 14.5, color: colors.ink },
-  itemSub: { fontFamily: font.bold, fontSize: 12, color: colors.muted, marginTop: 2 },
-  itemPrice: { fontFamily: font.bold, fontSize: 14, color: colors.inkSoft },
-  divider: { height: 1, backgroundColor: 'rgba(27,42,65,0.1)' },
-  totalsRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  totalsLabel: { fontFamily: font.semibold, fontSize: 13.5, color: colors.inkSoft },
-  totalsValue: { fontFamily: font.bold, fontSize: 13.5, color: colors.inkSoft },
-  grandLabel: { fontFamily: font.black, fontSize: 15, color: colors.ink },
-  grandValue: { fontFamily: font.black, fontSize: 17, color: colors.primary },
-  addrText: { fontFamily: font.semibold, fontSize: 13.5, color: colors.inkSoft, lineHeight: 20 },
+  notFound: { fontFamily: font.display, fontSize: 20, color: colors.ink, textAlign: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18 },
+  h1: { fontFamily: font.display, fontSize: 30, color: colors.ink },
+  placed: { fontFamily: font.semibold, fontSize: 14, color: colors.muted },
+  hero: { alignItems: 'center', borderRadius: 26, padding: 22, gap: 8, borderBottomWidth: 4 },
+  heroIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  heroTitle: { fontFamily: font.display, fontSize: 26, color: colors.ink, textAlign: 'center', marginTop: 4 },
+  heroCopy: { fontFamily: font.semibold, fontSize: 15, color: colors.inkSoft, textAlign: 'center', lineHeight: 22 },
+  edge: { borderRadius: 24, backgroundColor: line, paddingBottom: 3 },
+  card: { borderRadius: 24, backgroundColor: colors.card, borderWidth: 1.5, borderColor: line, padding: 18, gap: 10 },
+  cardTitle: { fontFamily: font.display, fontSize: 19, color: colors.ink },
+  tracker: { flexDirection: 'row', alignItems: 'flex-start', gap: 0, paddingHorizontal: 10 },
+  trackStep: { alignItems: 'center', width: 86, gap: 6 },
+  trackNode: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.tan, alignItems: 'center', justifyContent: 'center' },
+  trackNodeOn: { backgroundColor: colors.primary, borderBottomWidth: 3, borderBottomColor: colors.primaryDark },
+  trackLabel: { fontFamily: font.title, fontSize: 13.5, color: colors.muted, textAlign: 'center' },
+  trackLine: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.tan, marginTop: 19 },
+  trackLineOn: { backgroundColor: colors.primary },
+  itemRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 },
+  itemTitle: { fontFamily: font.title, fontSize: 16, color: colors.ink },
+  itemSub: { fontFamily: font.semibold, fontSize: 13.5, color: colors.inkSoft, marginTop: 1 },
+  itemPrice: { fontFamily: font.bold, fontSize: 15, color: colors.ink },
+  divider: { height: 1.5, backgroundColor: line },
+  totalsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  totalsLabel: { fontFamily: font.semibold, fontSize: 15, color: colors.inkSoft },
+  totalsValue: { fontFamily: font.bold, fontSize: 15, color: colors.ink },
+  grandLabel: { fontFamily: font.display, fontSize: 19, color: colors.ink },
+  grandValue: { fontFamily: font.display, fontSize: 24, color: colors.primary },
+  addrName: { fontFamily: font.title, fontSize: 16, color: colors.ink },
+  addrText: { fontFamily: font.semibold, fontSize: 15, color: colors.inkSoft, lineHeight: 21 },
 });
