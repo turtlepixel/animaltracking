@@ -1,16 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
+import { RoundButton } from '@/components/RoundButton';
 import { claimReferralReward, createPayment, getMyReferrals, getProducts, quoteCart, type CartQuote } from '@/api';
 import { useCart } from '@/cart';
 import { reconcileCart } from '@/cartState';
 import { money } from '@/format';
 import { useKeyboardPadding } from '@/keyboard';
-import { Icon } from '@/components/Icon';
-import { colors, font, radius } from '@/theme';
+import { colors, font, line } from '@/theme';
 import type { Product } from '@/types';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -56,7 +56,9 @@ export default function Checkout() {
   const [serverError, setServerError] = useState('');
 
   useEffect(() => {
-    getProducts().then(setProducts).catch(() => {});
+    getProducts()
+      .then(setProducts)
+      .catch(() => {});
     if (isReward) {
       getMyReferrals()
         .then((r) => setRewardTitle(r.reward_product?.title ?? 'The VIP Bracelet'))
@@ -147,8 +149,8 @@ export default function Checkout() {
       <ScrollView
         ref={kb.scrollRef}
         contentContainerStyle={{
-          padding: 24,
-          paddingTop: insets.top + 16,
+          padding: 18,
+          paddingTop: insets.top + 10,
           paddingBottom: insets.bottom + 40 + kb.pad,
           gap: 18,
         }}
@@ -157,73 +159,79 @@ export default function Checkout() {
         scrollEventThrottle={16}
       >
         <View style={styles.headerRow}>
-          <Pressable onPress={() => router.back()} style={styles.back} accessibilityLabel="Back">
-            <Icon name="back" size={22} color={colors.ink} />
-          </Pressable>
-          <Text style={styles.h1}>{isReward ? 'Claim your reward' : 'Checkout'}</Text>
-          <View style={{ width: 40 }} />
+          <RoundButton icon="back" accessibilityLabel="Back" onPress={() => router.back()} />
+          <Text style={styles.h1} numberOfLines={1} adjustsFontSizeToFit>
+            {isReward ? 'Claim your reward' : 'Checkout'}
+          </Text>
         </View>
 
         {removedNotice > 0 ? (
           <Text style={styles.notice}>
-            {removedNotice === 1 ? 'An item is' : `${removedNotice} items are`} no longer available and {removedNotice === 1 ? 'was' : 'were'} removed from your cart.
+            {removedNotice === 1 ? 'An item is' : `${removedNotice} items are`} no longer available and {removedNotice === 1 ? 'was' : 'were'} removed
+            from your cart.
           </Text>
         ) : null}
 
         {isReward ? (
-          <View style={styles.card}>
-            <View style={styles.summaryRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.summaryTitle}>{rewardTitle ?? '…'}</Text>
-                <Text style={styles.summarySub}>Your invite-friends reward</Text>
+          <View style={styles.edge}>
+            <View style={styles.card}>
+              <View style={styles.summaryRow}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.summaryTitle}>{rewardTitle ?? '…'}</Text>
+                  <Text style={styles.summarySub}>Your invite-friends reward</Text>
+                </View>
+                <Text style={styles.grandValue}>Free</Text>
               </View>
-              <Text style={styles.grandValue}>Free</Text>
-            </View>
-            <View style={styles.divider} />
-            <View style={styles.totalsRow}>
-              <Text style={styles.totalsLabel}>Shipping</Text>
-              <Text style={styles.totalsValue}>Free</Text>
+              <View style={styles.divider} />
+              <View style={styles.totalsRow}>
+                <Text style={styles.totalsLabel}>Shipping</Text>
+                <Text style={styles.totalsValue}>Free</Text>
+              </View>
             </View>
           </View>
         ) : cart.items.length === 0 ? (
-          <View style={styles.card}>
-            <Text style={styles.summaryTitle}>Your cart is empty</Text>
-            <Button label="Go to the shop" onPress={() => router.replace('/shop')} style={{ marginTop: 8 }} />
+          <View style={styles.edge}>
+            <View style={styles.card}>
+              <Text style={styles.summaryTitle}>Your cart is empty</Text>
+              <Button label="Go to the shop" onPress={() => router.replace('/shop')} style={{ marginTop: 8 }} />
+            </View>
           </View>
         ) : (
-          <View style={styles.card}>
-            {cart.items.map((l) => {
-              const p = byId.get(l.product_id);
-              return (
-                <View key={`${l.product_id}-${l.variant ?? ''}`} style={styles.summaryRow}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.summaryTitle}>{p?.title ?? 'Item'}</Text>
-                    {l.variant ? <Text style={styles.summarySub}>{l.variant}</Text> : null}
-                    <Text style={styles.summarySub}>Qty {l.qty}</Text>
+          <View style={styles.edge}>
+            <View style={styles.card}>
+              {cart.items.map((l) => {
+                const p = byId.get(l.product_id);
+                return (
+                  <View key={`${l.product_id}-${l.variant ?? ''}`} style={styles.summaryRow}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.summaryTitle}>{p?.title ?? 'Item'}</Text>
+                      {l.variant ? <Text style={styles.summarySub}>Colour: {l.variant}</Text> : null}
+                      <Text style={styles.summarySub}>Quantity {l.qty}</Text>
+                    </View>
                   </View>
-                </View>
-              );
-            })}
-            <View style={styles.divider} />
-            <View style={styles.totalsRow}>
-              <Text style={styles.totalsLabel}>Subtotal</Text>
-              <Text style={styles.totalsValue}>{amount(quote?.subtotal_cents)}</Text>
+                );
+              })}
+              <View style={styles.divider} />
+              <View style={styles.totalsRow}>
+                <Text style={styles.totalsLabel}>Subtotal</Text>
+                <Text style={styles.totalsValue}>{amount(quote?.subtotal_cents)}</Text>
+              </View>
+              <View style={styles.totalsRow}>
+                <Text style={styles.totalsLabel}>Shipping</Text>
+                <Text style={styles.totalsValue}>{quote ? (quote.shipping_cents === 0 ? 'Free' : money(quote.shipping_cents, currency)) : '…'}</Text>
+              </View>
+              <View style={styles.divider} />
+              <View style={styles.totalsRow}>
+                <Text style={styles.grandLabel}>Total</Text>
+                <Text style={styles.grandValue}>{amount(quote?.total_cents)}</Text>
+              </View>
+              {quoteError ? <Text style={styles.serverError}>{quoteError}</Text> : null}
             </View>
-            <View style={styles.totalsRow}>
-              <Text style={styles.totalsLabel}>Shipping</Text>
-              <Text style={styles.totalsValue}>{quote ? (quote.shipping_cents === 0 ? 'Free' : money(quote.shipping_cents, currency)) : '…'}</Text>
-            </View>
-            <View style={styles.divider} />
-            <View style={styles.totalsRow}>
-              <Text style={styles.grandLabel}>Total</Text>
-              <Text style={styles.grandValue}>{amount(quote?.total_cents)}</Text>
-            </View>
-            {quoteError ? <Text style={styles.serverError}>{quoteError}</Text> : null}
           </View>
         )}
 
         <View style={{ gap: 14 }}>
-          <Text style={styles.sectionLabel}>CONTACT</Text>
+          <Text style={styles.sectionLabel}>Contact</Text>
           <Input
             label="Email"
             value={form.email}
@@ -238,17 +246,44 @@ export default function Checkout() {
         </View>
 
         <View style={{ gap: 14 }}>
-          <Text style={styles.sectionLabel}>SHIPPING ADDRESS</Text>
+          <Text style={styles.sectionLabel}>Shipping address</Text>
           <Input label="Full name" value={form.name} onChangeText={(v) => setField('name', v)} error={errors.name} {...kb.field('name')} />
           <Input label="Address line 1" value={form.line1} onChangeText={(v) => setField('line1', v)} error={errors.line1} {...kb.field('line1')} />
           <Input label="Address line 2 (optional)" value={form.line2} onChangeText={(v) => setField('line2', v)} {...kb.field('line2')} />
           <View style={styles.row2}>
-            <Input label="City" value={form.city} onChangeText={(v) => setField('city', v)} error={errors.city} style={{ flex: 1 }} {...kb.field('city')} />
-            <Input label="Region / state (optional)" value={form.region} onChangeText={(v) => setField('region', v)} style={{ flex: 1 }} {...kb.field('region')} />
+            <Input
+              label="City"
+              value={form.city}
+              onChangeText={(v) => setField('city', v)}
+              error={errors.city}
+              style={{ flex: 1 }}
+              {...kb.field('city')}
+            />
+            <Input
+              label="Region / state (optional)"
+              value={form.region}
+              onChangeText={(v) => setField('region', v)}
+              style={{ flex: 1 }}
+              {...kb.field('region')}
+            />
           </View>
           <View style={styles.row2}>
-            <Input label="Postal code" value={form.postal} onChangeText={(v) => setField('postal', v)} error={errors.postal} style={{ flex: 1 }} {...kb.field('postal')} />
-            <Input label="Country" value={form.country} onChangeText={(v) => setField('country', v)} error={errors.country} style={{ flex: 1 }} {...kb.field('country')} />
+            <Input
+              label="Postal code"
+              value={form.postal}
+              onChangeText={(v) => setField('postal', v)}
+              error={errors.postal}
+              style={{ flex: 1 }}
+              {...kb.field('postal')}
+            />
+            <Input
+              label="Country"
+              value={form.country}
+              onChangeText={(v) => setField('country', v)}
+              error={errors.country}
+              style={{ flex: 1 }}
+              {...kb.field('country')}
+            />
           </View>
         </View>
 
@@ -267,29 +302,21 @@ export default function Checkout() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
-  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  back: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  backText: { fontFamily: font.bold, fontSize: 26, color: colors.ink, marginTop: -4 },
-  h1: { fontFamily: font.black, fontSize: 20, color: colors.ink },
-  notice: { fontFamily: font.bold, fontSize: 13, color: colors.terracotta, textAlign: 'center' },
-  card: {
-    borderRadius: radius.lg,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: 'rgba(27,42,65,0.08)',
-    padding: 18,
-    gap: 10,
-  },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  h1: { flex: 1, fontFamily: font.display, fontSize: 32, color: colors.ink },
+  notice: { fontFamily: font.bold, fontSize: 14, color: colors.terracotta, textAlign: 'center' },
+  edge: { borderRadius: 24, backgroundColor: line, paddingBottom: 3 },
+  card: { borderRadius: 24, backgroundColor: colors.card, borderWidth: 1.5, borderColor: line, padding: 18, gap: 10 },
   summaryRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
-  summaryTitle: { fontFamily: font.black, fontSize: 16, color: colors.ink },
-  summarySub: { fontFamily: font.bold, fontSize: 12.5, color: colors.muted, marginTop: 2 },
-  divider: { height: 1, backgroundColor: 'rgba(27,42,65,0.1)' },
-  totalsRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  totalsLabel: { fontFamily: font.semibold, fontSize: 13.5, color: colors.inkSoft },
-  totalsValue: { fontFamily: font.bold, fontSize: 13.5, color: colors.inkSoft },
-  grandLabel: { fontFamily: font.black, fontSize: 15, color: colors.ink },
-  grandValue: { fontFamily: font.black, fontSize: 17, color: colors.primary },
-  sectionLabel: { fontFamily: font.black, fontSize: 11, letterSpacing: 1.5, color: colors.muted },
+  summaryTitle: { fontFamily: font.display, fontSize: 18, color: colors.ink },
+  summarySub: { fontFamily: font.semibold, fontSize: 14, color: colors.inkSoft, marginTop: 1 },
+  divider: { height: 1.5, backgroundColor: line },
+  totalsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  totalsLabel: { fontFamily: font.semibold, fontSize: 15, color: colors.inkSoft },
+  totalsValue: { fontFamily: font.bold, fontSize: 15, color: colors.ink },
+  grandLabel: { fontFamily: font.display, fontSize: 19, color: colors.ink },
+  grandValue: { fontFamily: font.display, fontSize: 24, color: colors.primary },
+  sectionLabel: { fontFamily: font.display, fontSize: 21, color: colors.ink },
   row2: { flexDirection: 'row', gap: 12 },
-  serverError: { fontFamily: font.bold, fontSize: 13, color: colors.terracotta, textAlign: 'center' },
+  serverError: { fontFamily: font.bold, fontSize: 14, color: colors.terracotta, textAlign: 'center' },
 });

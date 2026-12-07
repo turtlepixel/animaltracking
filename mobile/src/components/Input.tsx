@@ -1,16 +1,26 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
-import { colors, font, radius } from '../theme';
+import { colors, font, line } from '../theme';
 
+/** Labelled text field; the border turns coral while you type and red on an error. */
 export const Input = React.forwardRef<TextInput, TextInputProps & { label: string; error?: string | null }>(
-  function Input({ label, error, style, ...rest }, ref) {
+  function Input({ label, error, style, onFocus, onBlur, ...rest }, ref) {
+    const [focused, setFocused] = useState(false);
     return (
       <View style={style}>
         <Text style={styles.label}>{label}</Text>
         <TextInput
           ref={ref}
           placeholderTextColor={colors.faint}
-          style={[styles.input, !!error && styles.inputError]}
+          style={[styles.input, focused && styles.inputFocused, !!error && styles.inputError]}
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
           {...rest}
         />
         {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -20,18 +30,20 @@ export const Input = React.forwardRef<TextInput, TextInputProps & { label: strin
 );
 
 const styles = StyleSheet.create({
-  label: { fontFamily: font.extrabold, fontSize: 12.5, color: colors.muted, marginBottom: 6 },
+  label: { fontFamily: font.title, fontSize: 15, color: colors.ink, marginBottom: 6 },
   input: {
-    height: 52,
-    borderRadius: radius.md,
+    height: 54,
+    borderRadius: 16,
     backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: 'rgba(27,42,65,0.12)',
+    borderWidth: 2,
+    borderBottomWidth: 3.5,
+    borderColor: line,
     paddingHorizontal: 16,
     fontFamily: font.bold,
-    fontSize: 15,
+    fontSize: 16,
     color: colors.ink,
   },
+  inputFocused: { borderColor: colors.primary },
   inputError: { borderColor: colors.terracotta },
-  error: { fontFamily: font.bold, fontSize: 11.5, color: colors.terracotta, marginTop: 5 },
+  error: { fontFamily: font.bold, fontSize: 12.5, color: colors.terracotta, marginTop: 5 },
 });
