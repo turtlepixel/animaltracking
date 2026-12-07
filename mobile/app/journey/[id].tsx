@@ -26,7 +26,7 @@ import { MapPin } from '@/components/MapPin';
 import { RoundButton } from '@/components/RoundButton';
 import { buildStops, type Stop } from '@/stops';
 import { Dialog } from '@/dialog';
-import { colors, font } from '@/theme';
+import { colors, font, line } from '@/theme';
 import type { Adoption, Animal, Journey, Partner } from '@/types';
 
 // Ensure the token is set even if the journey screen is opened directly.
@@ -227,8 +227,9 @@ export default function JourneyMap() {
 
         {start ? (
           <MarkerView coordinate={[start.lng, start.lat]} anchor={{ x: 0.5, y: 0.5 }}>
-            <View style={styles.pill}>
-              <Text style={styles.pillText}>{shortDate(start.t)} · Origin</Text>
+            <View style={styles.startTag}>
+              <View style={styles.startDot} />
+              <Text style={styles.startText}>Start · {shortDate(start.t)}</Text>
             </View>
           </MarkerView>
         ) : null}
@@ -278,7 +279,7 @@ export default function JourneyMap() {
       </View>
 
       {animal ? (
-        <TrackingSheet animal={animal} rank={rank} tab={tab} onTabChange={setTab}>
+        <TrackingSheet animal={animal} rank={rank} tab={tab} onTabChange={setTab} onOpenCard={() => router.push(`/card/${animal.id}`)}>
           {tab === 'about' ? (
             <AboutTab
               animal={animal}
@@ -320,8 +321,20 @@ function lineFeature(coords: [number, number][]) {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.ocean },
 
-  pill: { backgroundColor: colors.card, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  pillText: { fontFamily: font.extrabold, fontSize: 11.5, color: colors.ink },
+  startTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.card,
+    borderRadius: 999,
+    paddingLeft: 6,
+    paddingRight: 10,
+    paddingVertical: 4,
+    borderBottomWidth: 3,
+    borderBottomColor: line,
+  },
+  startDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.ink, borderWidth: 2, borderColor: colors.card },
+  startText: { fontFamily: font.title, fontSize: 13, color: colors.ink },
   avatarWrap: { alignItems: 'center' },
   avatarRing: {
     width: 62,

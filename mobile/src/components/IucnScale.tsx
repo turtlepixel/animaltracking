@@ -36,11 +36,11 @@ export function IucnScale({ code }: { code: IucnCode }) {
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', gap: 10 },
-  label: { fontFamily: font.black, fontSize: 15, color: colors.ink },
+  label: { fontFamily: font.display, fontSize: 18, color: colors.ink },
   row: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   dot: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', opacity: 0.85 },
   dotOn: { width: 40, height: 40, borderRadius: 20, opacity: 1, borderWidth: 3, borderColor: colors.ink },
   dotNe: { borderWidth: 1, borderColor: colors.faint },
-  code: { fontFamily: font.black, fontSize: 9.5 },
+  code: { fontFamily: font.title, fontSize: 10 },
   codeOn: { fontSize: 12.5 },
 });
