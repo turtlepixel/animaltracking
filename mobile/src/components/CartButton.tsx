@@ -1,38 +1,39 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useCart } from '@/cart';
-import { Icon } from '@/components/Icon';
+import { RoundButton } from '@/components/RoundButton';
 import { colors, font } from '@/theme';
 
-/** Cart icon with a count badge; opens the cart. */
-export function CartButton({ color = colors.onDark }: { color?: string }) {
+/** Round cart button with a count badge; opens the cart. */
+export function CartButton() {
   const { count } = useCart();
   return (
-    <Pressable style={styles.btn} onPress={() => router.push('/cart')} accessibilityLabel={`Cart, ${count} item${count === 1 ? '' : 's'}`} hitSlop={8}>
-      <Icon name="cart" size={26} color={color} />
+    <View>
+      <RoundButton icon="cart" accessibilityLabel={`Cart, ${count} item${count === 1 ? '' : 's'}`} onPress={() => router.push('/cart')} />
       {count > 0 ? (
-        <View style={styles.badge}>
+        <View style={styles.badge} pointerEvents="none">
           <Text style={styles.badgeText}>{count > 99 ? '99+' : count}</Text>
         </View>
       ) : null}
-    </Pressable>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  btn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   badge: {
     position: 'absolute',
-    top: 0,
-    right: -2,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    paddingHorizontal: 4,
-    backgroundColor: colors.gold,
+    top: -4,
+    right: -4,
+    minWidth: 22,
+    height: 22,
+    borderRadius: 11,
+    paddingHorizontal: 5,
+    borderWidth: 2,
+    borderColor: colors.card,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { fontFamily: font.black, fontSize: 10.5, color: colors.ink },
+  badgeText: { fontFamily: font.display, fontSize: 11.5, color: colors.onDark },
 });
