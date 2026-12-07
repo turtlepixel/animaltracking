@@ -3,8 +3,12 @@ import { ActivityIndicator, Animated, BackHandler, Easing, Image, Pressable, Sty
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
-import { claimAnimal, devSimulateScan } from '@/api';
+import { claimAnimal, devSimulateScan, getCatalogAnimals, getMyAnimals, getSpeciesPaintings } from '@/api';
+import { buildCatalog, type CardEntry } from '@/cardCatalog';
 import { Button } from '@/components/Button';
+import { CardFront } from '@/components/card/CardFront';
+import { CARD_RATIO } from '@/components/card/cardStyle';
+import { RoundButton } from '@/components/RoundButton';
 import { Confetti } from '@/components/Confetti';
 import { FullScreenError } from '@/components/FullScreenError';
 import { RarityBadge } from '@/components/RarityBadge';
@@ -18,9 +22,9 @@ import type { RevealResult } from '@/types';
 
 type Stage = 'idle' | 'charging' | 'flipping' | 'revealed';
 
-const STAGE = 340;
-const CARD_W = 190;
-const CARD_H = 264;
+const STAGE = 360;
+const CARD_W = 230;
+const CARD_H = Math.round(CARD_W * CARD_RATIO);
 
 // Rarer animals get a warmer, bigger celebration.
 const BURST = {
@@ -36,10 +40,11 @@ const BURST = {
  *   charging  on tap the card shudders harder and harder, squashes down and the
  *             rays brighten and speed up (with haptic ticks).
  *   flipping  it springs up and flips; a flash of light hides the swap.
- *   revealed  sun rays burst, confetti flies (more for rarer animals), the name
- *             rises in, and a button hands over to tracking.
- * The claim starts on mount, so the flip rarely waits; if it does, the card
- * keeps charging with a spinner until it lands.
+ *   revealed  the card lands face up as your real trading card, sun rays
+ *             burst, confetti flies (more for rarer animals), the name rises
+ *             in, and a button adds it to your collection.
+ * The claim starts on mount, then the card's details load, so the flip rarely
+ * waits; if it does, the card keeps charging with a spinner until it lands.
  */
 export default function Reveal() {
   const { code, dev } = useLocalSearchParams<{ code?: string; dev?: string }>();
@@ -49,6 +54,9 @@ export default function Reveal() {
   const [error, setError] = useState<string | null>(null);
   const [stage, setStage] = useState<Stage>('idle');
   const [charged, setCharged] = useState(false);
+  // The revealed animal as a trading card; null if it couldn't load (a simple face shows instead).
+  const [entry, setEntry] = useState<CardEntry | null>(null);
+  const [entryReady, setEntryReady] = useState(false);
 
   const float = useRef(new Animated.Value(0)).current;
   const ringSpin = useRef(new Animated.Value(0)).current;
@@ -67,7 +75,13 @@ export default function Reveal() {
       .then((r) => {
         // Collecting a card counts as being past the welcome screen.
         markOnboarded();
-        if (!cancelled) setResult(r);
+        if (cancelled) return;
+        setResult(r);
+        // Build its trading card (number, art, set) now that it's yours.
+        Promise.all([getCatalogAnimals(), getMyAnimals(), getSpeciesPaintings().catch(() => new Map<string, string>())])
+          .then(([animals, mine, paintings]) => !cancelled && setEntry(buildCatalog(animals, mine, paintings).byId.get(r.animal.id) ?? null))
+          .catch(() => {})
+          .finally(() => !cancelled && setEntryReady(true));
       })
       .catch((e) => !cancelled && setError(e instanceof Error ? e.message : 'Something went wrong.'));
     return () => {
@@ -136,7 +150,7 @@ export default function Reveal() {
 
   // Flip once charged AND the claim has landed, in either order.
   useEffect(() => {
-    if (!charged || !result || stage !== 'charging') return;
+    if (!charged || !result || !entryReady || stage !== 'charging') return;
     setStage('flipping');
     const rarity = result.animal.rarity;
     setTimeout(() => haptic('heavy'), 260);
@@ -158,10 +172,18 @@ export default function Reveal() {
         Animated.timing(ctaIn, { toValue: 1, duration: 420, delay: 900, useNativeDriver: true }),
       ]).start();
     });
-  }, [charged, result, stage, squash, flip, flash, power, nameIn, ctaIn]);
+  }, [charged, result, entryReady, stage, squash, flip, flash, power, nameIn, ctaIn]);
 
   if (error) {
-    return <FullScreenError title="That code didn't work" detail={error} onOk={() => router.replace('/claim')} />;
+    return (
+      <FullScreenError
+        title="That code didn't work"
+        detail={error}
+        okLabel="Try another code"
+        onOk={() => router.replace('/claim')}
+        secondary={{ label: 'Back to my cards', onPress: () => toCollection(null) }}
+      />
+    );
   }
 
   const rarity = result?.animal.rarity ?? 'common';
@@ -201,6 +223,7 @@ export default function Reveal() {
 
   return (
     <View style={[styles.fill, { paddingTop: insets.top, paddingBottom: insets.bottom + 24 }]}>
+      <RoundButton icon="close" accessibilityLabel="Close" onPress={() => toCollection(null)} style={{ position: 'absolute', top: insets.top + 10, left: 18, zIndex: 2 }} />
       <View style={styles.stage}>
         <Animated.View style={[styles.layer, raysStyle]} pointerEvents="none">
           <SunRays color={stage === 'revealed' ? burst.rays : colors.goldDeep} />
@@ -214,18 +237,21 @@ export default function Reveal() {
             <Animated.View style={[styles.face, styles.back, backStyle]}>
               <Image source={CARD_BACK} style={fillArt} resizeMode="cover" />
               <LogoMark size={70} />
-              {stage === 'charging' && charged && !result ? <ActivityIndicator color={colors.gold} style={styles.spinner} /> : null}
+              {stage === 'charging' && charged && !(result && entryReady) ? <ActivityIndicator color={colors.gold} style={styles.spinner} /> : null}
             </Animated.View>
-            <Animated.View style={[styles.face, styles.front, frontStyle]}>
-              <View style={styles.photoWrap}>
-                {result?.animal.hero_image ? <FadeImage source={{ uri: result.animal.hero_image }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
-                <Svg style={styles.wave} width="100%" height={18} viewBox="0 0 180 18" preserveAspectRatio="none">
-                  <Path d="M0 8 C 30 0, 60 0, 90 8 S 150 18, 180 6 L 180 18 L 0 18 Z" fill={colors.card} />
-                </Svg>
-              </View>
-              <View style={styles.frontBody}>
-                <RarityBadge rarity={result?.animal.rarity} />
-              </View>
+            <Animated.View style={[styles.face, entry ? styles.frontCard : styles.front, frontStyle]}>
+              {entry ? (
+                <CardFront entry={entry} width={CARD_W} size="full" />
+              ) : (
+                <>
+                  <View style={styles.photoWrap}>
+                    {result?.animal.hero_image ? <FadeImage source={{ uri: result.animal.hero_image }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
+                  </View>
+                  <View style={styles.frontBody}>
+                    <RarityBadge rarity={result?.animal.rarity} />
+                  </View>
+                </>
+              )}
             </Animated.View>
           </Animated.View>
         </Pressable>
@@ -242,6 +268,7 @@ export default function Reveal() {
           >
             <Text style={styles.kicker}>You're now tracking</Text>
             <Text style={styles.name}>{result.animal.name}</Text>
+            {entry?.animal.species?.common_name ? <Text style={styles.species}>a real {entry.animal.species.common_name}</Text> : null}
           </Animated.View>
         ) : stage === 'idle' ? (
           <Animated.Text style={[styles.prompt, { opacity: breathe.interpolate({ inputRange: [0, 1], outputRange: [0.45, 1] }) }]}>
@@ -287,7 +314,7 @@ const styles = StyleSheet.create({
   card: { width: CARD_W, height: CARD_H },
   face: {
     ...StyleSheet.absoluteFillObject,
-    borderRadius: 18,
+    borderRadius: 22,
     overflow: 'hidden',
     backfaceVisibility: 'hidden',
     shadowColor: '#000',
@@ -299,13 +326,15 @@ const styles = StyleSheet.create({
   back: { backgroundColor: colors.night2, alignItems: 'center', justifyContent: 'center' },
   spinner: { position: 'absolute', bottom: 22 },
   front: { backgroundColor: colors.card },
-  photoWrap: { height: '60%', backgroundColor: colors.night3 },
-  wave: { position: 'absolute', left: 0, right: 0, bottom: -1 },
+  // The trading card draws its own border and frame.
+  frontCard: { overflow: 'visible', backgroundColor: 'transparent' },
+  photoWrap: { height: '62%', backgroundColor: colors.night3 },
   frontBody: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  caption: { height: 100, marginTop: 28, alignItems: 'center', justifyContent: 'flex-start' },
+  caption: { height: 112, marginTop: 18, alignItems: 'center', justifyContent: 'flex-start' },
   prompt: { fontFamily: font.display, fontSize: 24, color: colors.ink },
-  kicker: { fontFamily: font.bold, fontSize: 18, color: colors.inkSoft },
-  name: { fontFamily: font.display, fontSize: 36, color: colors.ink, marginTop: 4 },
+  kicker: { fontFamily: font.title, fontSize: 18, color: colors.inkSoft },
+  name: { fontFamily: font.display, fontSize: 38, color: colors.ink, marginTop: 2 },
+  species: { fontFamily: font.title, fontSize: 17, color: colors.inkSoft },
   cta: { alignSelf: 'stretch', paddingHorizontal: 28, height: 56 },
   flash: { backgroundColor: '#FFFFFF' },
 });

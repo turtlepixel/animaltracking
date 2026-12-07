@@ -1,38 +1,46 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { colors, font } from '@/theme';
 
-/** A blocking error: binoculars, what happened, and one way out. */
-export function FullScreenError({ title, detail, onOk }: { title: string; detail?: string; onOk(): void }) {
+/** A blocking error: what happened, and one way out (plus an optional second). */
+export function FullScreenError({
+  title,
+  detail,
+  onOk,
+  okLabel = 'OK',
+  secondary,
+}: {
+  title: string;
+  detail?: string;
+  onOk(): void;
+  okLabel?: string;
+  secondary?: { label: string; onPress(): void };
+}) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.fill, { paddingTop: insets.top, paddingBottom: insets.bottom + 32 }]}>
+    <View style={[styles.fill, { paddingTop: insets.top, paddingBottom: insets.bottom + 24 }]}>
       <View style={styles.body}>
-        <Svg width={96} height={70} viewBox="0 0 96 70">
-          <Rect x={36} y={14} width={24} height={14} rx={4} fill={colors.onDark} />
-          <Path d="M10 30l10-22h14l2 22M86 30L76 8H62l-2 22" fill={colors.onDark} />
-          <Circle cx={24} cy={46} r={20} fill={colors.onDark} />
-          <Circle cx={72} cy={46} r={20} fill={colors.onDark} />
-          <Circle cx={24} cy={46} r={12} fill={colors.primary} />
-          <Circle cx={72} cy={46} r={12} fill={colors.primary} />
-        </Svg>
+        <View style={styles.icon}>
+          <Icon name="info" size={40} color={colors.primary} />
+        </View>
         <Text style={styles.title}>{title}</Text>
         {detail ? <Text style={styles.detail}>{detail}</Text> : null}
       </View>
-      <Pressable style={styles.ok} onPress={onOk} accessibilityRole="button">
-        <Text style={styles.okText}>OK</Text>
-      </Pressable>
+      <View style={{ gap: 12 }}>
+        <Button label={okLabel} onPress={onOk} />
+        {secondary ? <Button label={secondary.label} variant="secondary" onPress={secondary.onPress} /> : null}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: colors.primary, paddingHorizontal: 32 },
-  body: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14 },
-  title: { fontFamily: font.black, fontSize: 22, color: colors.onDark, textAlign: 'center', marginTop: 10 },
-  detail: { fontFamily: font.semibold, fontSize: 15, lineHeight: 22, color: colors.onDark, textAlign: 'center' },
-  ok: { height: 54, borderRadius: 999, backgroundColor: colors.cream, alignItems: 'center', justifyContent: 'center' },
-  okText: { fontFamily: font.black, fontSize: 16, color: colors.ink },
+  fill: { flex: 1, backgroundColor: colors.cream, paddingHorizontal: 18 },
+  body: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 12 },
+  icon: { width: 88, height: 88, borderRadius: 44, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center' },
+  title: { fontFamily: font.display, fontSize: 30, color: colors.ink, textAlign: 'center', marginTop: 8 },
+  detail: { fontFamily: font.semibold, fontSize: 16, lineHeight: 23, color: colors.inkSoft, textAlign: 'center' },
 });
