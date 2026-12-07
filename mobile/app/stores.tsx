@@ -6,10 +6,12 @@ import Mapbox, { Camera, MapView, MarkerView, StyleImport } from '@rnmapbox/maps
 import { MAP_SKINS } from '@/mapSkins';
 import { getStores } from '@/api';
 import { Button } from '@/components/Button';
+import { RoundButton } from '@/components/RoundButton';
+import { Skeleton } from '@/components/Skeleton';
 import { usePrefs } from '@/prefs';
 import { filterStores, sortByDistance } from '@/stores';
 import { Icon } from '@/components/Icon';
-import { colors, font, radius } from '@/theme';
+import { colors, font, line } from '@/theme';
 import type { Store } from '@/types';
 import { formatDistance } from '@/units';
 
@@ -63,26 +65,35 @@ export default function StoreLocator() {
 
   return (
     <View style={styles.fill}>
-      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <Pressable style={styles.back} onPress={() => router.back()} accessibilityLabel="Back">
-          <Icon name="back" size={22} color={colors.onDark} />
-        </Pressable>
-        <Text style={styles.title}>Find a store</Text>
+      <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
+        <View style={styles.titleRow}>
+          <RoundButton icon="back" accessibilityLabel="Back" onPress={() => router.back()} />
+          <Text style={styles.title}>Find a store</Text>
+        </View>
         {!empty ? (
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Search by city, country or shop"
-            placeholderTextColor={colors.onDarkFaint}
-            style={styles.search}
-            autoCorrect={false}
-            returnKeyType="search"
-          />
+          <View style={styles.searchEdge}>
+            <View style={styles.search}>
+              <Icon name="search" size={20} color={colors.muted} />
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder="City, country or shop"
+                placeholderTextColor={colors.faint}
+                style={styles.searchInput}
+                autoCorrect={false}
+                returnKeyType="search"
+                accessibilityLabel="Search stores"
+              />
+            </View>
+          </View>
         ) : null}
       </View>
 
       {empty ? (
         <View style={styles.empty}>
+          <View style={styles.emptyIcon}>
+            <Icon name="pin" size={34} color={colors.primary} />
+          </View>
           <Text style={styles.emptyTitle}>We're not in shops yet</Text>
           <Text style={styles.emptySub}>Every keepsake is available online, with a real animal to follow inside.</Text>
           <Button label="Shop online" onPress={() => router.replace('/shop')} style={{ alignSelf: 'stretch', marginTop: 8 }} />
@@ -106,7 +117,7 @@ export default function StoreLocator() {
               <Camera ref={camera} defaultSettings={{ centerCoordinate: [15, 45], zoomLevel: 2.5 }} />
               <StyleImport id="basemap" existing config={{ ...MAP_SKINS.classic.basemap, showPlaceLabels: true }} />
               {matches.map((s) => (
-                <MarkerView key={s.id} coordinate={[s.lng, s.lat]} anchor={{ x: 0.5, y: 1 }}>
+                <MarkerView key={s.id} coordinate={[s.lng, s.lat]} anchor={{ x: 0.5, y: 0.5 }}>
                   <Pressable onPress={() => focus(s)} hitSlop={8} accessibilityLabel={s.name}>
                     <View style={styles.pin}>
                       <View style={styles.pinDot} />
@@ -121,21 +132,34 @@ export default function StoreLocator() {
             data={ordered}
             keyExtractor={(s) => s.id}
             contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24, gap: 10 }}
-            ListEmptyComponent={loaded ? <Text style={styles.noMatch}>No stores match “{query}”.</Text> : null}
-            renderItem={({ item }) => (
-              <Pressable style={styles.row} onPress={() => focus(item)}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.rowName}>{item.name}</Text>
-                  <Text style={styles.rowAddr}>{[item.address, item.city, item.country].filter(Boolean).join(', ')}</Text>
-                  {center ? <Text style={styles.rowKm}>{formatDistance(item.km, units)} from map centre</Text> : null}
+            ListEmptyComponent={
+              loaded ? (
+                <Text style={styles.noMatch}>No stores match “{query}”.</Text>
+              ) : (
+                <View style={{ gap: 10 }}>
+                  <Skeleton height={86} round={22} />
+                  <Skeleton height={86} round={22} />
                 </View>
-                <Pressable
-                  style={styles.dirBtn}
-                  onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${item.lat},${item.lng}`).catch(() => {})}
-                  accessibilityLabel={`Directions to ${item.name}`}
-                >
-                  <Text style={styles.dirText}>Directions</Text>
-                </Pressable>
+              )
+            }
+            renderItem={({ item }) => (
+              <Pressable onPress={() => focus(item)} accessibilityRole="button" accessibilityLabel={`${item.name}, show on map`} style={styles.edge}>
+                <View style={styles.row}>
+                  <View style={styles.rowIcon}>
+                    <Icon name="pin" size={20} color={colors.primary} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.rowName}>{item.name}</Text>
+                    <Text style={styles.rowAddr}>{[item.address, item.city, item.country].filter(Boolean).join(', ')}</Text>
+                    {center ? <Text style={styles.rowKm}>{formatDistance(item.km, units)} from the map's centre</Text> : null}
+                  </View>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    label="Directions"
+                    onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${item.lat},${item.lng}`).catch(() => {})}
+                  />
+                </View>
               </Pressable>
             )}
           />
@@ -147,31 +171,33 @@ export default function StoreLocator() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
-  header: { backgroundColor: colors.night, paddingHorizontal: 20, paddingBottom: 16 },
-  back: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,246,234,0.12)', alignItems: 'center', justifyContent: 'center' },
-  backText: { color: colors.onDark, fontSize: 26, fontFamily: font.bold, marginTop: -4 },
-  title: { fontFamily: font.display, fontSize: 28, color: colors.onDark, marginTop: 10 },
-  search: {
-    marginTop: 12,
-    height: 48,
-    borderRadius: radius.md,
-    backgroundColor: colors.night2,
-    paddingHorizontal: 16,
-    fontFamily: font.bold,
-    fontSize: 15,
-    color: colors.onDark,
+  header: { paddingHorizontal: 18, paddingBottom: 12, gap: 12 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  title: { fontFamily: font.display, fontSize: 32, color: colors.ink },
+  searchEdge: { borderRadius: 18, backgroundColor: line, paddingBottom: 3 },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, borderRadius: 18, borderWidth: 2, borderColor: line, backgroundColor: colors.card, paddingHorizontal: 14 },
+  searchInput: { flex: 1, fontFamily: font.bold, fontSize: 16, color: colors.ink },
+  mapWrap: { height: '40%', marginHorizontal: 18, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.sandDim, borderWidth: 3, borderColor: colors.card },
+  pin: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: colors.primary,
+    borderWidth: 3,
+    borderColor: colors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  mapWrap: { height: '45%', backgroundColor: colors.sandDim },
-  pin: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.primary, borderWidth: 3, borderColor: colors.onDark, alignItems: 'center', justifyContent: 'center' },
-  pinDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.onDark },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.lg, backgroundColor: colors.card, padding: 14 },
-  rowName: { fontFamily: font.black, fontSize: 15, color: colors.ink },
-  rowAddr: { fontFamily: font.semibold, fontSize: 12.5, color: colors.inkSoft, marginTop: 2 },
-  rowKm: { fontFamily: font.bold, fontSize: 12, color: colors.muted, marginTop: 4 },
-  dirBtn: { borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.primary, paddingHorizontal: 12, paddingVertical: 7 },
-  dirText: { fontFamily: font.black, fontSize: 12.5, color: colors.primary },
-  noMatch: { fontFamily: font.bold, fontSize: 14, color: colors.muted, textAlign: 'center', paddingVertical: 20 },
-  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 36, gap: 8 },
-  emptyTitle: { fontFamily: font.black, fontSize: 22, color: colors.ink, textAlign: 'center' },
-  emptySub: { fontFamily: font.semibold, fontSize: 14.5, color: colors.muted, textAlign: 'center', lineHeight: 21 },
+  pinDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.card },
+  edge: { borderRadius: 22, backgroundColor: line, paddingBottom: 3 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 22, borderWidth: 1.5, borderColor: line, backgroundColor: colors.card, padding: 14 },
+  rowIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center' },
+  rowName: { fontFamily: font.display, fontSize: 17, color: colors.ink },
+  rowAddr: { fontFamily: font.semibold, fontSize: 13.5, lineHeight: 19, color: colors.inkSoft, marginTop: 1 },
+  rowKm: { fontFamily: font.bold, fontSize: 12.5, color: colors.muted, marginTop: 3 },
+  noMatch: { fontFamily: font.bold, fontSize: 15, color: colors.muted, textAlign: 'center', paddingVertical: 20 },
+  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30, gap: 10 },
+  emptyIcon: { width: 76, height: 76, borderRadius: 38, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center' },
+  emptyTitle: { fontFamily: font.display, fontSize: 26, color: colors.ink, textAlign: 'center' },
+  emptySub: { fontFamily: font.semibold, fontSize: 15.5, color: colors.inkSoft, textAlign: 'center', lineHeight: 22 },
 });

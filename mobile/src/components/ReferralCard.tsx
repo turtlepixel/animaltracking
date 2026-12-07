@@ -9,7 +9,13 @@ import { colors, font, line } from '@/theme';
 import type { ReferralStatus } from '@/types';
 
 /** "Invite 5 friends to unlock The VIP Bracelet" with progress slots. */
-export function ReferralCard({ status }: { status: ReferralStatus }) {
+export function ReferralCard({
+  status,
+  codeLink = true,
+}: {
+  status: ReferralStatus;
+  /** Link to enter a friend's code (off on the invite page itself). */ codeLink?: boolean;
+}) {
   const reached = status.qualified >= status.goal;
   const title = status.reward_product?.title ?? 'The VIP Bracelet';
 
@@ -57,9 +63,11 @@ export function ReferralCard({ status }: { status: ReferralStatus }) {
           <Button label={`Share invite · ${status.code}`} onPress={share} />
         )}
 
-        <Text style={styles.link} onPress={() => router.push('/invite')}>
-          Have an invite code?
-        </Text>
+        {codeLink ? (
+          <Text style={styles.link} onPress={() => router.push('/invite')}>
+            Have an invite code?
+          </Text>
+        ) : null}
       </View>
     </View>
   );

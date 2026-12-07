@@ -177,7 +177,7 @@ export default function Ranger() {
       <View style={styles.kit}>
         <KitTile icon="pin" label="Find a store" detail="Keepsakes near you" tone="ocean" onPress={() => router.push('/stores')} />
         <KitTile icon="bag" label="My orders" detail="Track a keepsake" tone="savanna" onPress={() => router.push('/orders')} />
-        <KitTile icon="gift" label="Invite friends" detail="Or enter a code" tone="skies" onPress={() => router.push('/invite')} />
+        <KitTile icon="gift" label="Invite friends" detail="Share your invite" tone="skies" onPress={() => router.push('/invite')} />
         <KitTile icon="leaf" label="Your impact" detail="Who you're helping" tone="forest" onPress={() => router.push('/impact')} />
       </View>
 
