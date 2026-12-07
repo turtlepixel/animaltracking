@@ -1,18 +1,21 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { devResetMe, getMyProfile, getMyReferrals, type MyProfile } from '@/api';
+import { devResetMe, getMilestonesFor, getMyProfile, getMyReferrals, type MyProfile } from '@/api';
 import { useAuth } from '@/auth';
 import { Button } from '@/components/Button';
 import { HabitatBadge } from '@/components/HabitatBadge';
 import { Icon, type IconName } from '@/components/Icon';
+import { JourneyTimeline } from '@/components/JourneyTimeline';
+import { KitTile } from '@/components/KitTile';
 import { ProgressBar } from '@/components/ProgressBar';
 import { ReferralCard } from '@/components/ReferralCard';
 import { RoundButton } from '@/components/RoundButton';
 import { Dialog } from '@/dialog';
 import { usePrefs } from '@/prefs';
 import { joinedLabel } from '@/profile';
+import { buildMoments, type FollowedMilestone } from '@/rangerJourney';
 import { rangerRank } from '@/rank';
 import { colors, edge, font, layout, line } from '@/theme';
 import type { ReferralStatus } from '@/types';
@@ -20,20 +23,39 @@ import { formatDistance } from '@/units';
 import { useCatalog } from '@/useCatalog';
 import { useImpactProgress } from '@/useImpactProgress';
 
+const FIRST_MOMENTS = 5;
+
 /**
- * Me: who you are as a ranger. Your rank and how far to the next one, the
- * numbers behind it, and a badge per habitat. Account things live in Settings.
+ * Ranger: who you are as a ranger. Your rank and how far to the next one, the
+ * numbers behind it, a badge per habitat, the story of your time so far and
+ * the things you reach for most. Account and preferences live in Settings.
  */
-export default function Me() {
+export default function Ranger() {
   const insets = useSafeAreaInsets();
   const { units } = usePrefs();
   const { session } = useAuth();
   const isGuest = !!session && !!session.user.is_anonymous;
-  const { progress } = useImpactProgress();
+  const { adoptions, progress } = useImpactProgress();
   const { catalog } = useCatalog();
   const [profile, setProfile] = useState<MyProfile | null>(null);
   const [referrals, setReferrals] = useState<ReferralStatus | null>(null);
   const [resetting, setResetting] = useState(false);
+  const [milestones, setMilestones] = useState<FollowedMilestone[]>([]);
+  const [showAll, setShowAll] = useState(false);
+
+  // Milestones of the animals you follow, once those are known. A failure
+  // just leaves them out of the timeline.
+  const animalKey = adoptions.map((a) => a.animal_id).join(',');
+  useEffect(() => {
+    let active = true;
+    getMilestonesFor(animalKey ? animalKey.split(',') : [])
+      .then((m) => active && setMilestones(m))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [animalKey]);
+  const moments = useMemo(() => buildMoments({ adoptions, milestones, progress }), [adoptions, milestones, progress]);
 
   useFocusEffect(
     useCallback(() => {
@@ -84,7 +106,7 @@ export default function Me() {
   return (
     <ScrollView style={styles.fill} contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: insets.bottom + layout.tabBarSpace + 20 }}>
       <View style={styles.top}>
-        <Text style={styles.h1}>Me</Text>
+        <Text style={styles.h1}>Ranger</Text>
         <RoundButton icon="settings" accessibilityLabel="Settings" onPress={() => router.push('/settings')} />
       </View>
 
@@ -145,6 +167,39 @@ export default function Me() {
       </View>
       <View style={styles.pad}>
         <Button label="See every relic" variant="secondary" onPress={() => router.push('/impact')} />
+      </View>
+
+      {/* Your story so far */}
+      <Text style={[styles.h2, styles.sectionTitle]}>Your journey</Text>
+      <View style={styles.pad}>
+        {moments.length === 0 ? (
+          <View style={styles.emptyEdge}>
+            <View style={styles.empty}>
+              <Text style={styles.emptyTitle}>Your story starts when you scan your first keepsake.</Text>
+              <Button label="Scan a code" onPress={() => router.push('/scan')} />
+            </View>
+          </View>
+        ) : (
+          <>
+            <JourneyTimeline moments={showAll ? moments : moments.slice(0, FIRST_MOMENTS)} />
+            {moments.length > FIRST_MOMENTS ? (
+              <Button
+                label={showAll ? 'Show less' : `Show all ${moments.length} moments`}
+                variant="secondary"
+                onPress={() => setShowAll((v) => !v)}
+              />
+            ) : null}
+          </>
+        )}
+      </View>
+
+      {/* The things you reach for most */}
+      <Text style={[styles.h2, styles.sectionTitle]}>Your kit</Text>
+      <View style={styles.kit}>
+        <KitTile icon="bell" label="Alerts" detail="Animals and drops" tone="savanna" onPress={() => router.push('/settings/notifications')} />
+        <KitTile icon="gift" label="Invite friends" detail="Or enter a code" tone="skies" onPress={() => router.push('/invite')} />
+        <KitTile icon="pin" label="Find a store" detail="Keepsakes near you" tone="ocean" onPress={() => router.push('/stores')} />
+        <KitTile icon="bag" label="My orders" detail="Track a keepsake" tone="forest" onPress={() => router.push('/orders')} />
       </View>
 
       {referrals ? (
@@ -243,6 +298,11 @@ const styles = StyleSheet.create({
   how: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   howText: { fontFamily: font.extrabold, fontSize: 14, color: colors.inkSoft },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: PAD },
+  sectionTitle: { paddingHorizontal: PAD, marginTop: 28, marginBottom: 12 },
+  kit: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: PAD },
+  emptyEdge: { borderRadius: 22, backgroundColor: line, paddingBottom: 3 },
+  empty: { borderRadius: 22, borderWidth: 1.5, borderColor: line, backgroundColor: colors.card, padding: 18, gap: 14 },
+  emptyTitle: { fontFamily: font.display, fontSize: 18, color: colors.ink, textAlign: 'center' },
 
   devBox: { marginHorizontal: PAD, marginTop: 28, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.faint, padding: 16, gap: 10 },
   devLabel: { fontFamily: font.black, fontSize: 11.5, letterSpacing: 1.2, color: colors.muted },

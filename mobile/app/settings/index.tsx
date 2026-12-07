@@ -7,7 +7,6 @@ import { getMyAnimals, getMyProfile, signOut, type MyProfile } from '@/api';
 import { useAuth } from '@/auth';
 import { clearOnboarded } from '@/onboarding';
 import { Icon } from '@/components/Icon';
-import { KitTile } from '@/components/KitTile';
 import { RangerCard } from '@/components/RangerCard';
 import { SettingsHeader, SettingsRow, SettingsSection } from '@/components/SettingsList';
 import { Toggle } from '@/components/Toggle';
@@ -102,15 +101,8 @@ export default function Settings() {
           </Pressable>
         ) : null}
 
-        <Text style={styles.h2}>Your kit</Text>
-        <View style={styles.kit}>
-          <KitTile icon="bell" label="Alerts" detail="Animals and drops" tone="savanna" onPress={() => router.push('/settings/notifications')} />
-          <KitTile icon="gift" label="Invite friends" detail="Or enter a code" tone="skies" onPress={() => router.push('/invite')} />
-          <KitTile icon="pin" label="Find a store" detail="Keepsakes near you" tone="ocean" onPress={() => router.push('/stores')} />
-          <KitTile icon="bag" label="My orders" detail="Track a keepsake" tone="forest" onPress={() => router.push('/orders')} />
-        </View>
-
-        <SettingsSection title="Map and units">
+        <SettingsSection title="Preferences">
+          <SettingsRow icon="bell" label="Alerts" detail="Animal updates and new drops" onPress={() => router.push('/settings/notifications')} />
           <SettingsRow
             icon="ruler"
             label="Distances"
@@ -180,8 +172,6 @@ const styles = StyleSheet.create({
   },
   saveTitle: { fontFamily: font.display, fontSize: 18, color: colors.onDark },
   saveSub: { fontFamily: font.bold, fontSize: 13.5, color: colors.onDark, marginTop: 2, lineHeight: 18 },
-  h2: { fontFamily: font.display, fontSize: 21, color: colors.ink, marginTop: 26, marginBottom: 10 },
-  kit: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   seg: { flexDirection: 'row', backgroundColor: colors.tan, borderRadius: 999, padding: 3 },
   segItem: { paddingHorizontal: 14, height: 34, borderRadius: 999, justifyContent: 'center' },
   segOn: { backgroundColor: colors.primary },

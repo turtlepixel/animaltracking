@@ -11,7 +11,7 @@ const TABS: Record<string, { label: string; icon: IconName }> = {
   cards: { label: 'Cards', icon: 'cards' },
   atlas: { label: 'Atlas', icon: 'globe' },
   shop: { label: 'Shop', icon: 'bag' },
-  me: { label: 'Me', icon: 'user' },
+  ranger: { label: 'Ranger', icon: 'shield' },
 };
 
 /**
@@ -74,7 +74,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="cards" />
       <Tabs.Screen name="atlas" />
       <Tabs.Screen name="shop" />
-      <Tabs.Screen name="me" />
+      <Tabs.Screen name="ranger" />
     </Tabs>
   );
 }

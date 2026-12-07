@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import type { Rarity } from './rarity';
+import type { FollowedMilestone } from './rangerJourney';
 import type {
   Adoption,
   Animal,
@@ -271,6 +272,23 @@ export async function getPartnerForSpecies(speciesId: string): Promise<Partner |
 }
 
 /** Every species, for the Animals carousel and Impact totals. */
+/** Milestones of the given animals, for the Ranger tab's "Your journey". */
+export async function getMilestonesFor(animalIds: string[]): Promise<FollowedMilestone[]> {
+  if (animalIds.length === 0) return [];
+  const { data, error } = await supabase
+    .from('journey_milestones')
+    .select('animal_id, ts, title, place_label')
+    .in('animal_id', animalIds)
+    .not('ts', 'is', null);
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((m: { animal_id: string; ts: string; title: string; place_label: string | null }) => ({
+    animalId: m.animal_id,
+    t: Date.parse(m.ts),
+    title: m.title,
+    place: m.place_label,
+  }));
+}
+
 export async function getAllSpecies(): Promise<Species[]> {
   const { data, error } = await supabase.from('species').select('*').order('common_name');
   if (error) throw new Error(error.message);

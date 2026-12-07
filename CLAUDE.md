@@ -31,12 +31,14 @@ Supabase project ref: **`ylieimszldbvcqvggwoy`** (hosted; there is no local DB).
 - **App structure** (our own design, not Fahlo's; see
   `docs/superpowers/specs/2026-11-26-cards-redesign-design.md`): tabs Cards (home,
   the trading-card binder) · Atlas (globe) · Scan (raised centre button, opens
-  `/scan`) · Shop · Me. One card = one real animal (`src/cardCatalog.ts`,
+  `/scan`) · Shop · Ranger (rank, habitat badges, "your journey" timeline from
+  `src/rangerJourney.ts`, kit shortcuts). One card = one real animal (`src/cardCatalog.ts`,
   `src/components/card/`); `app/set/[id].tsx` is one habitat; `app/card/[id].tsx` flips to the
   documentary back, whose details open in a `Drawer`.
   The welcome screen is first-run only (`src/onboarding.ts`). Tracking screen =
   `app/journey/[id].tsx` with a bottom sheet (Updates / About); `/animal/:id` and
-  `/my-animals` just redirect. Ranger progress (`app/impact.tsx`) opens from Me.
+  `/my-animals` just redirect. Ranger progress (`app/impact.tsx`) opens from Ranger;
+  Settings (gear on Ranger) holds account, preferences and help.
 - **State:** `src/prefs.tsx` (units, hide-inactive, map skin) and `src/cart.tsx`
   (cart lines, no prices) persist to AsyncStorage. Every distance/speed shown goes
   through `formatDistance`/`formatSpeed` in `src/units.ts`.
@@ -80,7 +82,7 @@ Supabase project ref: **`ylieimszldbvcqvggwoy`** (hosted; there is no local DB).
 
 ## Testing shortcuts — REMOVE BEFORE LAUNCH
 
-Profile tab → Testing section (only rendered in `__DEV__`):
+Ranger tab → Testing section (only rendered in `__DEV__`):
 - **Reveal** auto-scans real test codes via the normal claim path (no typing).
 - **Reset my collection** needs `supabase/patch_dev_testing.sql` applied once
   (`npx supabase db query --linked -f supabase/patch_dev_testing.sql`).
