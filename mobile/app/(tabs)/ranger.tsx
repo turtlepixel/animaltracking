@@ -1,14 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { devResetMe, getMilestonesFor, getMyProfile, getMyReferrals, type MyProfile } from '@/api';
 import { useAuth } from '@/auth';
 import { Button } from '@/components/Button';
-import { HabitatBadge } from '@/components/HabitatBadge';
+import { BADGES } from '@/components/art/assets';
+import { biomeLabel } from '@/biomes';
+import { nextToCollect } from '@/cardCatalog';
 import { Icon, type IconName } from '@/components/Icon';
 import { JourneyTimeline } from '@/components/JourneyTimeline';
 import { KitTile } from '@/components/KitTile';
+import { NextCardCard } from '@/components/NextCardCard';
 import { ProgressBar } from '@/components/ProgressBar';
 import { ReferralCard } from '@/components/ReferralCard';
 import { RoundButton } from '@/components/RoundButton';
@@ -18,12 +21,11 @@ import { joinedLabel } from '@/profile';
 import { buildMoments, type FollowedMilestone } from '@/rangerJourney';
 import { rangerRank } from '@/rank';
 import { colors, edge, font, layout, line } from '@/theme';
+import type { BiomeProgress } from '@/impact';
 import type { ReferralStatus } from '@/types';
 import { formatDistance } from '@/units';
 import { useCatalog } from '@/useCatalog';
 import { useImpactProgress } from '@/useImpactProgress';
-
-const FIRST_MOMENTS = 5;
 
 /**
  * Ranger: who you are as a ranger. Your rank and how far to the next one, the
@@ -41,7 +43,7 @@ export default function Ranger() {
   const [referrals, setReferrals] = useState<ReferralStatus | null>(null);
   const [resetting, setResetting] = useState(false);
   const [milestones, setMilestones] = useState<FollowedMilestone[]>([]);
-  const [showAll, setShowAll] = useState(false);
+  const [journeyOpen, setJourneyOpen] = useState(false);
 
   // Milestones of the animals you follow, once those are known. A failure
   // just leaves them out of the timeline.
@@ -102,6 +104,7 @@ export default function Ranger() {
   const speciesTotal = progress.reduce((n, p) => n + p.speciesTotal, 0);
   const km = progress.reduce((n, p) => n + p.km, 0);
   const name = profile?.display_name?.trim() || 'Explorer';
+  const next = nextToCollect(catalog);
 
   return (
     <ScrollView style={styles.fill} contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: insets.bottom + layout.tabBarSpace + 20 }}>
@@ -131,6 +134,17 @@ export default function Ranger() {
                 : `Top rank: ${relics} relics earned`}
             </Text>
           </View>
+
+          {/* Habitat badges: earned in colour with their level; tap for the habitat. */}
+          <View style={styles.badgeRow}>
+            {progress.map((p) => (
+              <Badge key={p.biome} progress={p} />
+            ))}
+          </View>
+          <Pressable onPress={explain} hitSlop={8} accessibilityRole="button" accessibilityLabel="How ranks and badges work" style={styles.how}>
+            <Icon name="help" size={16} color={colors.inkSoft} />
+            <Text style={styles.howText}>How it works</Text>
+          </Pressable>
         </View>
       </View>
 
@@ -152,25 +166,39 @@ export default function Ranger() {
         </Pressable>
       ) : null}
 
-      {/* Habitat badges */}
-      <View style={styles.sectionHead}>
-        <Text style={styles.h2}>Habitat badges</Text>
-        <Pressable onPress={explain} hitSlop={8} accessibilityRole="button" accessibilityLabel="How ranks and badges work" style={styles.how}>
-          <Icon name="help" size={18} color={colors.inkSoft} />
-          <Text style={styles.howText}>How it works</Text>
-        </Pressable>
-      </View>
-      <View style={styles.badges}>
-        {progress.map((p) => (
-          <HabitatBadge key={p.biome} progress={p} onPress={() => router.push(`/biome/${p.biome}`)} />
-        ))}
-      </View>
-      <View style={styles.pad}>
-        <Button label="See every relic" variant="secondary" onPress={() => router.push('/impact')} />
+      {next ? (
+        <View style={[styles.pad, { marginTop: 16 }]}>
+          <NextCardCard set={next.set} species={next.species} />
+        </View>
+      ) : null}
+
+      {/* The things you reach for most */}
+      <Text style={[styles.h2, styles.sectionTitle]}>Your kit</Text>
+      <View style={styles.kit}>
+        <KitTile icon="pin" label="Find a store" detail="Keepsakes near you" tone="ocean" onPress={() => router.push('/stores')} />
+        <KitTile icon="bag" label="My orders" detail="Track a keepsake" tone="savanna" onPress={() => router.push('/orders')} />
+        <KitTile icon="gift" label="Invite friends" detail="Or enter a code" tone="skies" onPress={() => router.push('/invite')} />
+        <KitTile icon="leaf" label="Your impact" detail="Who you're helping" tone="forest" onPress={() => router.push('/impact')} />
       </View>
 
-      {/* Your story so far */}
-      <Text style={[styles.h2, styles.sectionTitle]}>Your journey</Text>
+      {/* Your story so far: the newest moment, the rest behind the arrow */}
+      <Pressable
+        style={styles.journeyHead}
+        onPress={() => moments.length > 1 && setJourneyOpen((v) => !v)}
+        disabled={moments.length <= 1}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: journeyOpen }}
+        accessibilityLabel={`Your journey, ${moments.length} moments`}
+      >
+        <Text style={styles.h2}>Your journey</Text>
+        {moments.length > 0 ? <Text style={styles.count}>{moments.length}</Text> : null}
+        <View style={{ flex: 1 }} />
+        {moments.length > 1 ? (
+          <View style={[styles.chevron, { transform: [{ rotate: journeyOpen ? '-90deg' : '90deg' }] }]}>
+            <Icon name="chevron" size={20} color={colors.ink} />
+          </View>
+        ) : null}
+      </Pressable>
       <View style={styles.pad}>
         {moments.length === 0 ? (
           <View style={styles.emptyEdge}>
@@ -180,26 +208,8 @@ export default function Ranger() {
             </View>
           </View>
         ) : (
-          <>
-            <JourneyTimeline moments={showAll ? moments : moments.slice(0, FIRST_MOMENTS)} />
-            {moments.length > FIRST_MOMENTS ? (
-              <Button
-                label={showAll ? 'Show less' : `Show all ${moments.length} moments`}
-                variant="secondary"
-                onPress={() => setShowAll((v) => !v)}
-              />
-            ) : null}
-          </>
+          <JourneyTimeline moments={journeyOpen ? moments : moments.slice(0, 1)} />
         )}
-      </View>
-
-      {/* The things you reach for most */}
-      <Text style={[styles.h2, styles.sectionTitle]}>Your kit</Text>
-      <View style={styles.kit}>
-        <KitTile icon="bell" label="Alerts" detail="Animals and drops" tone="savanna" onPress={() => router.push('/settings/notifications')} />
-        <KitTile icon="gift" label="Invite friends" detail="Or enter a code" tone="skies" onPress={() => router.push('/invite')} />
-        <KitTile icon="pin" label="Find a store" detail="Keepsakes near you" tone="ocean" onPress={() => router.push('/stores')} />
-        <KitTile icon="bag" label="My orders" detail="Track a keepsake" tone="forest" onPress={() => router.push('/orders')} />
       </View>
 
       {referrals ? (
@@ -217,6 +227,23 @@ export default function Ranger() {
         </View>
       ) : null}
     </ScrollView>
+  );
+}
+
+/** One habitat badge in the rank card. */
+function Badge({ progress }: { progress: BiomeProgress }) {
+  const earned = progress.level > 1;
+  const label = biomeLabel(progress.biome);
+  return (
+    <Pressable
+      style={({ pressed }) => [styles.badge, pressed && { transform: [{ scale: 0.94 }] }]}
+      onPress={() => router.push(`/biome/${progress.biome}`)}
+      accessibilityRole="button"
+      accessibilityLabel={earned ? `${label} badge, level ${progress.level}` : `${label} badge, not earned yet`}
+    >
+      <Image source={earned ? BADGES[progress.biome].earned : BADGES[progress.biome].locked} style={styles.badgeImg} resizeMode="contain" />
+      <Text style={[styles.badgeLevel, !earned && { color: colors.faint }]}>{earned ? `Lv ${progress.level}` : label}</Text>
+    </Pressable>
   );
 }
 
@@ -293,11 +320,16 @@ const styles = StyleSheet.create({
   saveTitle: { fontFamily: font.display, fontSize: 18, color: colors.onDark },
   saveSub: { fontFamily: font.bold, fontSize: 13.5, color: colors.onDark, marginTop: 2, lineHeight: 18 },
 
-  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: PAD, marginTop: 28, marginBottom: 10 },
   h2: { fontFamily: font.display, fontSize: 24, color: colors.ink },
-  how: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  howText: { fontFamily: font.extrabold, fontSize: 14, color: colors.inkSoft },
-  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: PAD },
+  how: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 10 },
+  howText: { fontFamily: font.extrabold, fontSize: 13.5, color: colors.inkSoft },
+  badgeRow: { flexDirection: 'row', alignSelf: 'stretch', justifyContent: 'space-between', marginTop: 16, paddingTop: 14, borderTopWidth: 1.5, borderTopColor: line },
+  badge: { flex: 1, alignItems: 'center' },
+  badgeImg: { width: 62, height: 62 },
+  badgeLevel: { fontFamily: font.display, fontSize: 14, color: colors.ink, marginTop: 2 },
+  journeyHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: PAD, marginTop: 28, marginBottom: 12 },
+  count: { fontFamily: font.display, fontSize: 14, color: colors.onDark, backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2, overflow: 'hidden' },
+  chevron: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.tan, alignItems: 'center', justifyContent: 'center' },
   sectionTitle: { paddingHorizontal: PAD, marginTop: 28, marginBottom: 12 },
   kit: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: PAD },
   emptyEdge: { borderRadius: 22, backgroundColor: line, paddingBottom: 3 },

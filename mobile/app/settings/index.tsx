@@ -7,12 +7,10 @@ import { getMyAnimals, getMyProfile, signOut, type MyProfile } from '@/api';
 import { useAuth } from '@/auth';
 import { clearOnboarded } from '@/onboarding';
 import { Icon } from '@/components/Icon';
-import { RangerCard } from '@/components/RangerCard';
 import { SettingsHeader, SettingsRow, SettingsSection } from '@/components/SettingsList';
 import { Toggle } from '@/components/Toggle';
 import { ABOUT_URL, PRIVACY_URL, STORE_URL, SUPPORT_EMAIL, TERMS_URL } from '@/config';
 import { usePrefs } from '@/prefs';
-import { joinedLabel } from '@/profile';
 import { Dialog } from '@/dialog';
 import { colors, font } from '@/theme';
 import type { Adoption } from '@/types';
@@ -44,7 +42,6 @@ export default function Settings() {
   );
 
   const animalCount = animals.length;
-  const newest = animals[0]?.animal;
   const storeUrl = STORE_URL;
   const open = (url: string) => Linking.openURL(url).catch(() => Dialog.alert('Could not open link', url));
 
@@ -82,24 +79,17 @@ export default function Settings() {
     <ScrollView style={styles.fill} contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}>
       <SettingsHeader title="Settings" />
       <View style={styles.body}>
-        {/* Who you are, and whether your collection is safe */}
-        <RangerCard
-          name={profile?.display_name?.trim() || 'Explorer'}
-          joined={profile?.created_at ? joinedLabel(profile.created_at) : null}
-          cards={animalCount}
-          photo={newest?.hero_image ?? newest?.species?.hero_image ?? null}
-          email={email}
-          onPress={() => router.push('/settings/profile')}
-        />
-        {isGuest ? (
-          <Pressable style={({ pressed }) => [styles.save, pressed && { opacity: 0.9 }]} onPress={() => router.push('/sign-in?mode=link')} accessibilityRole="button">
-            <View style={{ flex: 1 }}>
-              <Text style={styles.saveTitle}>Save your collection</Text>
-              <Text style={styles.saveSub}>Add an email to keep your animals if you change phones.</Text>
-            </View>
-            <Icon name="chevron" size={20} color={colors.onDark} />
-          </Pressable>
-        ) : null}
+        {/* Who you are and whether your collection is saved. Saving lives on Ranger;
+            here it's just shown, and Edit profile can add an email. */}
+        <SettingsSection title="Account">
+          <SettingsRow
+            icon="user"
+            label={profile?.display_name?.trim() || 'Explorer'}
+            detail={email ?? 'Guest account, not saved yet'}
+            onPress={() => router.push('/settings/profile')}
+            last
+          />
+        </SettingsSection>
 
         <SettingsSection title="Preferences">
           <SettingsRow icon="bell" label="Alerts" detail="Animal updates and new drops" onPress={() => router.push('/settings/notifications')} />
@@ -159,19 +149,6 @@ export default function Settings() {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
   body: { paddingHorizontal: 18, paddingTop: 10 },
-  save: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    borderRadius: 22,
-    backgroundColor: colors.primary,
-    borderBottomWidth: 4,
-    borderBottomColor: colors.primaryDark,
-    padding: 16,
-    marginTop: 14,
-  },
-  saveTitle: { fontFamily: font.display, fontSize: 18, color: colors.onDark },
-  saveSub: { fontFamily: font.bold, fontSize: 13.5, color: colors.onDark, marginTop: 2, lineHeight: 18 },
   seg: { flexDirection: 'row', backgroundColor: colors.tan, borderRadius: 999, padding: 3 },
   segItem: { paddingHorizontal: 14, height: 34, borderRadius: 999, justifyContent: 'center' },
   segOn: { backgroundColor: colors.primary },

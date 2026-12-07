@@ -144,3 +144,19 @@ export function speciesInSet(set: CardSet): SetSpecies[] {
   }
   return [...bySpecies.values()].sort((a, b) => Number(b.owned > 0) - Number(a.owned > 0) || a.name.localeCompare(b.name));
 }
+
+/**
+ * What to collect next: the unfinished set you're closest to completing (ties
+ * go to habitat order), and the first species in it you haven't met yet.
+ * Null when there is nothing left to collect.
+ */
+export function nextToCollect(catalog: Catalog): { set: CardSet; species: SetSpecies } | null {
+  let best: CardSet | null = null;
+  for (const set of catalog.sets) {
+    if (set.complete || set.total === 0) continue;
+    if (!best || set.owned / set.total > best.owned / best.total) best = set;
+  }
+  if (!best) return null;
+  const species = speciesInSet(best).find((s) => s.firstMissingId);
+  return species ? { set: best, species } : null;
+}

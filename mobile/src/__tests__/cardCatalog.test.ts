@@ -1,4 +1,4 @@
-import { buildCatalog, cardLine, formatCardNo, liveStatus, speciesInSet } from '@/cardCatalog';
+import { buildCatalog, cardLine, formatCardNo, liveStatus, nextToCollect, speciesInSet } from '@/cardCatalog';
 import type { Adoption, Animal, Species } from '@/types';
 
 const sp = (id: string, name: string, biome: Species['biome'], extra: Partial<Species> = {}) =>
@@ -123,5 +123,34 @@ describe('speciesInSet', () => {
 
   test('an empty set has no species', () => {
     expect(speciesInSet({ id: 'ocean', cards: [], owned: 0, total: 0, complete: false })).toEqual([]);
+  });
+});
+
+describe('nextToCollect', () => {
+  const [ash, kai, , bea, ola, gil] = animals;
+  const next = (owned: Animal[]) => nextToCollect(buildCatalog(animals, owned.map((a) => own(a)), new Map()));
+
+  test('with nothing collected, the first species of the first habitat', () => {
+    expect(next([])).toMatchObject({ set: { id: 'ocean' }, species: { name: 'Humpback whale' } });
+  });
+
+  test('the set closest to complete wins', () => {
+    // Ocean 1 of 4, Forest 1 of 1 (complete), Skies 1 of 1 (complete) -> Ocean.
+    expect(next([bea, ash, gil])?.set.id).toBe('ocean');
+    // Ocean 2 of 4 (50%) beats nothing else open.
+    const r = next([bea, kai]);
+    expect(r?.set.id).toBe('ocean');
+    expect(r?.species.name).toBe('Loggerhead sea turtle');
+  });
+
+  test('ties go to habitat order', () => {
+    // Ocean 0 of 4, Forest 0 of 1, Skies 0 of 1 -> Ocean first.
+    expect(next([])?.set.id).toBe('ocean');
+    // Forest 1 of 1 done; Ocean 1 of 4 (25%) vs Skies 0 of 1 -> Ocean.
+    expect(next([ola, ash])?.set.id).toBe('ocean');
+  });
+
+  test('null once everything is collected', () => {
+    expect(next(animals.filter((a) => a.is_assignable !== false))).toBeNull();
   });
 });
