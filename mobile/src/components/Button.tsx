@@ -33,6 +33,7 @@ export function Button({
   variant = 'primary',
   loading,
   disabled,
+  size = 'md',
   style,
 }: {
   label: string;
@@ -40,6 +41,8 @@ export function Button({
   variant?: Variant;
   loading?: boolean;
   disabled?: boolean;
+  /** sm: a compact button for rows and cards. */
+  size?: 'md' | 'sm';
   style?: ViewStyle;
 }) {
   const isOutline = variant === 'outline' || variant === 'outlineDark';
@@ -50,10 +53,11 @@ export function Button({
         // The face sinks into its edge while pressed, like a toy button.
         const drop = edgeColor ? (pressed ? edge.width - edge.pressed : 0) : 0;
         return (
-          <View style={[styles.slot, edgeColor ? { backgroundColor: edgeColor, paddingBottom: edge.width - drop } : null]}>
+          <View style={[styles.slot, size === 'sm' && { borderRadius: 14 }, edgeColor ? { backgroundColor: edgeColor, paddingBottom: edge.width - drop } : null]}>
             <View
               style={[
                 styles.face,
+                size === 'sm' && styles.faceSm,
                 {
                   marginTop: drop,
                   backgroundColor: bg[variant],
@@ -66,7 +70,7 @@ export function Button({
               {loading ? (
                 <ActivityIndicator color={fg[variant]} />
               ) : (
-                <Text style={[styles.label, { color: fg[variant] }]} numberOfLines={1}>
+                <Text style={[styles.label, size === 'sm' && styles.labelSm, { color: fg[variant] }]} numberOfLines={1}>
                   {label}
                 </Text>
               )}
@@ -88,5 +92,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 24,
   },
+  faceSm: { height: 42, borderRadius: 14, paddingHorizontal: 16 },
   label: { fontFamily: font.display, fontSize: 18 },
+  labelSm: { fontSize: 15.5 },
 });

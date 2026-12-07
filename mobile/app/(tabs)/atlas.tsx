@@ -1,21 +1,23 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Share, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getAllSpecies, getMyAnimals, getMyGlobePoints, getProductForSpecies } from '@/api';
 import type { GlobePoint } from '@/api';
 import { Globe } from '@/components/Globe';
 import { MapSettingsSheet } from '@/components/MapSettingsSheet';
+import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
 import { FadeInUp } from '@/components/FadeInUp';
+import { RoundButton } from '@/components/RoundButton';
 import { SpeciesCarousel } from '@/components/SpeciesCarousel';
-import { SpeciesGlyph } from '@/components/SpeciesGlyph';
 import { glyphKeyFor } from '@/speciesGlyph';
 import { unlockedSkins } from '@/impact';
 import { effectiveSkin, globeBasemap, MAP_SKINS } from '@/mapSkins';
 import { usePrefs } from '@/prefs';
 import { Icon } from '@/components/Icon';
-import { LogoMark } from '@/components/art/LogoMark';
-import { colors, font, layout } from '@/theme';
+import { biomeLabel } from '@/biomes';
+import { colors, edge, font, layout, line } from '@/theme';
 import type { Adoption, Species } from '@/types';
 import { useImpactProgress } from '@/useImpactProgress';
 
@@ -60,10 +62,10 @@ export default function Atlas() {
 
   // Species you follow, and the animal to fly to for each (most recent first).
   const animalBySpecies = useMemo(() => {
-    const m = new Map<string, string>();
+    const m = new Map<string, { id: string; name: string }>();
     for (const ad of adoptions) {
       const sid = ad.animal?.species_id;
-      if (sid && !m.has(sid)) m.set(sid, ad.animal_id);
+      if (sid && !m.has(sid)) m.set(sid, { id: ad.animal_id, name: ad.animal?.name ?? 'your animal' });
     }
     return m;
   }, [adoptions]);
@@ -76,7 +78,8 @@ export default function Atlas() {
   }, [species, adoptions, loaded, selectedSpecies]);
 
   const selected = species.find((s) => s.id === selectedSpecies) ?? null;
-  const focusAnimalId = selected ? animalBySpecies.get(selected.id) : undefined;
+  const followed = selected ? animalBySpecies.get(selected.id) : undefined;
+  const focusAnimalId = followed?.id;
 
   // `status` arrives with migration 0008; until then nothing is known to be inactive.
   const visiblePoints = useMemo(
@@ -127,47 +130,51 @@ export default function Atlas() {
         />
       </View>
 
-      {/* Header (overlay): brand. Scan lives in the tab bar; your cards are the Cards tab. */}
-      <View style={[styles.header, { paddingTop: insets.top + 8 }]} pointerEvents="box-none">
-        <View style={styles.brand}>
-          <LogoMark size={26} />
+      {/* Top: the title with how many animals you follow, and the map buttons. */}
+      <View style={[styles.header, { paddingTop: insets.top + 10 }]} pointerEvents="box-none">
+        <View style={styles.titlePill}>
+          <Icon name="globe" size={20} color={colors.primary} />
           <Text style={styles.title}>Atlas</Text>
+          {adoptions.length > 0 ? <Text style={styles.count}>{adoptions.length}</Text> : null}
+        </View>
+        <View style={styles.headerBtns}>
+          <RoundButton icon="layers" accessibilityLabel="Map settings" onPress={() => setSheetOpen(true)} />
+          <RoundButton icon="share" accessibilityLabel="Share" onPress={onShare} />
         </View>
       </View>
 
-      {/* Right-edge buttons: map settings + share */}
-      <View style={[styles.sideBtns, { top: insets.top + 8 + 52 }]}>
-        <Pressable style={styles.iconBtn} onPress={() => setSheetOpen(true)} accessibilityLabel="Map settings">
-          <Icon name="layers" size={20} color={colors.onDark} />
-        </Pressable>
-        <Pressable style={styles.iconBtn} onPress={onShare} accessibilityLabel="Share">
-          <Icon name="share" size={20} color={colors.onDark} />
-        </Pressable>
-      </View>
-
-      {/* Footer (overlay) */}
-      <View style={[styles.footer, { paddingBottom: insets.bottom + layout.tabBarSpace }]} pointerEvents="box-none">
-        {/* One slot above the wheel: the species name if you follow it, else the
-            "Track your first" pill. It swaps in with a quick rise on every change. */}
-        <View style={styles.slot} pointerEvents="box-none">
-          {selected ? (
-            <FadeInUp key={selected.id} delay={0}>
-              {owned.has(selected.id) ? (
-                <Text style={styles.speciesLabel} numberOfLines={1}>
-                  {selected.common_name}
-                </Text>
-              ) : (
-                <Pressable style={[styles.cta, opening && { opacity: 0.6 }]} disabled={opening} onPress={() => trackFirst(selected)}>
-                  <Text style={styles.ctaText} numberOfLines={1}>
-                    Track your first {selected.common_name}
-                  </Text>
-                  <SpeciesGlyph glyph={glyphKeyFor(selected.common_name, selected.category)} size={24} color={colors.onDark} bg={colors.primary} />
-                </Pressable>
-              )}
-            </FadeInUp>
-          ) : null}
+      {/* Bottom: the species wheel, and what you can do with the selected species. */}
+      <View style={[styles.footer, { paddingBottom: insets.bottom + layout.tabBarSpace - 4 }]} pointerEvents="box-none">
+        <View style={styles.panelEdge}>
+          <View style={styles.panel}>
+            <SpeciesCarousel species={species} owned={owned} selectedId={selectedSpecies} onSelect={setSelectedSpecies} />
+            {selected ? (
+              <FadeInUp key={selected.id} delay={0}>
+                <View style={styles.selected}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.speciesName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                      {selected.common_name}
+                    </Text>
+                    {followed ? (
+                      <Text style={styles.speciesSub} numberOfLines={1}>
+                        You follow {followed.name}
+                      </Text>
+                    ) : selected.biome ? (
+                      <Chip size="sm" tone={selected.biome} label={`${biomeLabel(selected.biome)} · not collected yet`} style={{ marginTop: 3 }} />
+                    ) : (
+                      <Text style={styles.speciesSub}>Not collected yet</Text>
+                    )}
+                  </View>
+                  {followed ? (
+                    <Button size="sm" variant="secondary" label="Journey" onPress={() => router.push(`/journey/${followed.id}`)} />
+                  ) : (
+                    <Button size="sm" label="Find keepsake" loading={opening} onPress={() => trackFirst(selected)} />
+                  )}
+                </View>
+              </FadeInUp>
+            ) : null}
+          </View>
         </View>
-        <SpeciesCarousel species={species} owned={owned} selectedId={selectedSpecies} onSelect={setSelectedSpecies} />
       </View>
 
       <MapSettingsSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} unlocked={unlocked} spin={spin} onSpinChange={setSpin} />
@@ -177,8 +184,6 @@ export default function Atlas() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.night },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  sideBtns: { position: 'absolute', right: 20, gap: 10, zIndex: 2 },
   header: {
     position: 'absolute',
     top: 0,
@@ -186,47 +191,38 @@ const styles = StyleSheet.create({
     right: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 20,
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
     zIndex: 2,
   },
-  title: {
-    fontFamily: font.black,
-    fontSize: 20,
-    color: colors.onDark,
-    textShadowColor: 'rgba(0,0,0,0.6)',
-    textShadowRadius: 6,
-  },
-  iconBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(10,25,41,0.55)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
-  slot: { height: 58, justifyContent: 'flex-end', alignItems: 'center', alignSelf: 'stretch' },
-  speciesLabel: {
-    fontFamily: font.black,
-    fontSize: 17,
-    color: colors.onDark,
-    textShadowColor: 'rgba(0,0,0,0.6)',
-    textShadowRadius: 6,
-    marginBottom: 4,
-    paddingHorizontal: 40,
-  },
-  cta: {
+  titlePill: {
     flexDirection: 'row',
-    gap: 8,
-    height: 46,
-    paddingHorizontal: 24,
-    borderRadius: 999,
     alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.primary,
-    marginBottom: 12,
-    maxWidth: '86%',
+    gap: 7,
+    height: 46,
+    paddingLeft: 14,
+    paddingRight: 8,
+    borderRadius: 999,
+    backgroundColor: colors.card,
+    borderBottomWidth: 3,
+    borderBottomColor: line,
   },
-  ctaText: { fontFamily: font.black, fontSize: 15, color: colors.onDark },
+  title: { fontFamily: font.display, fontSize: 22, color: colors.ink, marginRight: 6 },
+  count: {
+    fontFamily: font.display,
+    fontSize: 14,
+    color: colors.onDark,
+    backgroundColor: colors.primary,
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 2,
+    overflow: 'hidden',
+  },
+  headerBtns: { flexDirection: 'row', gap: 10 },
+  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 12 },
+  panelEdge: { borderRadius: 28, backgroundColor: line, paddingBottom: edge.width },
+  panel: { borderRadius: 28, borderWidth: 1.5, borderColor: line, backgroundColor: colors.card, paddingTop: 8, paddingBottom: 12, overflow: 'hidden' },
+  selected: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 8, borderTopWidth: 1.5, borderTopColor: line, marginTop: 4 },
+  speciesName: { fontFamily: font.display, fontSize: 19, color: colors.ink },
+  speciesSub: { fontFamily: font.semibold, fontSize: 13.5, color: colors.inkSoft, marginTop: 1 },
 });

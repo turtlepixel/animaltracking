@@ -223,7 +223,7 @@ export function Globe({
                 {p.hero_image ? <Image source={{ uri: p.hero_image }} resizeMode="cover" style={styles.photo} /> : null}
               </View>
               <View style={styles.namePill}>
-                {glyphFor ? <SpeciesGlyph glyph={glyphFor(p)} size={14} color={colors.onDark} bg={colors.night} /> : null}
+                {glyphFor ? <SpeciesGlyph glyph={glyphFor(p)} size={14} color={colors.ink} bg={colors.card} /> : null}
                 <Text style={styles.name} numberOfLines={1}>
                   {p.name}
                 </Text>
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   pin: { alignItems: 'center' },
   trackPill: { backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, marginBottom: 4 },
-  trackText: { fontFamily: font.extrabold, fontSize: 11, color: colors.onDark },
+  trackText: { fontFamily: font.title, fontSize: 12, color: colors.onDark },
   // Keeps the marker's size constant so its anchor doesn't jump on select.
   hidden: { opacity: 0 },
   bubble: {
@@ -299,6 +299,6 @@ const styles = StyleSheet.create({
   },
   bubbleOn: { borderColor: colors.gold },
   photo: { width: '100%', height: '100%' },
-  namePill: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 3, backgroundColor: 'rgba(10,25,41,0.8)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, maxWidth: 110 },
-  name: { fontFamily: font.extrabold, fontSize: 11, color: colors.onDark },
+  namePill: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 3, backgroundColor: colors.card, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, maxWidth: 120 },
+  name: { fontFamily: font.title, fontSize: 12, color: colors.ink },
 });
