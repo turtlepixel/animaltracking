@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
-import { colors, font } from '@/theme';
+import { colors, font, line } from '@/theme';
 
 /**
  * − qty + control. At 1 the minus becomes a trash icon (onChange(0) removes the
@@ -44,9 +44,17 @@ export function QtyStepper({
 }
 
 const styles = StyleSheet.create({
-  wrap: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(27,42,65,0.12)', paddingHorizontal: 4, paddingVertical: 3 },
-  btn: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  sign: { fontFamily: font.black, fontSize: 19, color: colors.ink, marginTop: -2 },
-  disabled: { color: colors.faint },
-  count: { fontFamily: font.black, fontSize: 16, color: colors.ink, minWidth: 18, textAlign: 'center' },
+  wrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: colors.tan,
+    borderRadius: 999,
+    borderBottomWidth: 3,
+    borderBottomColor: line,
+    paddingHorizontal: 4,
+    paddingVertical: 4,
+  },
+  btn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  count: { fontFamily: font.display, fontSize: 18, color: colors.ink, minWidth: 22, textAlign: 'center' },
 });

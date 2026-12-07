@@ -2,22 +2,24 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
 import { getPartnerForSpecies, getProducts, getSpecies } from '@/api';
 import { useCart } from '@/cart';
 import { MAX_QTY } from '@/cartState';
 import { Accordion } from '@/components/Accordion';
 import { Button } from '@/components/Button';
 import { CartButton } from '@/components/CartButton';
+import { Chip } from '@/components/Chip';
+import { RoundButton } from '@/components/RoundButton';
 import { IucnScale } from '@/components/IucnScale';
 import { QtyStepper } from '@/components/QtyStepper';
 import { DEFAULT_FAQ } from '@/content/faq';
 import { money } from '@/format';
+import { biomeLabel } from '@/biomes';
 import { normalizeIucn } from '@/iucn';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { FadeImage } from '@/components/FadeImage';
 import { DetailSkeleton } from '@/components/Skeleton';
-import { colors, font, radius } from '@/theme';
+import { colors, font, habitat, line } from '@/theme';
 import type { Partner, Product, Species } from '@/types';
 
 const TYPE_SINGULAR: Record<string, string> = {
@@ -32,7 +34,11 @@ const TYPE_SINGULAR: Record<string, string> = {
 };
 const CATEGORY_NOUN: Record<string, string> = { sea: 'sea animal', land: 'land animal', air: 'bird' };
 
-const STEPS = ['Scan the card to meet your animal', 'Follow its real journey on the map', 'Earn relics as you follow'];
+const STEPS: { icon: IconName; text: string }[] = [
+  { icon: 'scan', text: 'Scan the card to meet your animal' },
+  { icon: 'route', text: 'Follow its real journey on the map' },
+  { icon: 'starFill', text: 'Earn relics and badges as you follow' },
+];
 
 export default function ProductDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -80,6 +86,8 @@ export default function ProductDetail() {
   const swatchFor = (v: string) => product.swatches?.find((s) => s.name === v);
   const animalNoun = species?.common_name.toLowerCase() ?? (product.unlock_category ? CATEGORY_NOUN[product.unlock_category] : 'wild animal');
   const faq = product.faq?.length ? product.faq : DEFAULT_FAQ;
+  const biome = species?.biome ?? null;
+  const t = habitat[biome ?? 'other'];
 
   function addToCart() {
     if (!product || needsVariant) return;
@@ -89,17 +97,8 @@ export default function ProductDetail() {
 
   return (
     <View style={styles.fill}>
-      <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
-        <Pressable style={styles.iconBtn} onPress={() => router.back()} accessibilityLabel="Back">
-          <Icon name="back" size={22} color={colors.onDark} />
-        </Pressable>
-        <Text style={styles.headerTitle} numberOfLines={1}>
-          {species?.common_name ?? 'Shop'}
-        </Text>
-        <CartButton />
-      </View>
-
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
+        {/* Gallery, edge to edge, with the buttons floating over it */}
         <View>
           <ScrollView
             horizontal
@@ -108,11 +107,15 @@ export default function ProductDetail() {
             onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}
           >
             {(images.length ? images : [null]).map((uri, i) => (
-              <View key={uri ?? i} style={[styles.slide, { width }]}>
+              <View key={uri ?? i} style={[styles.slide, { width, height: insets.top + 320, backgroundColor: t.tint }]}>
                 {uri ? <FadeImage source={{ uri }} style={StyleSheet.absoluteFillObject} resizeMode="cover" /> : null}
               </View>
             ))}
           </ScrollView>
+          <View style={[styles.topBar, { top: insets.top + 8 }]} pointerEvents="box-none">
+            <RoundButton icon="back" accessibilityLabel="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/shop'))} />
+            <CartButton />
+          </View>
           {images.length > 1 ? (
             <View style={styles.dots}>
               {images.map((_, i) => (
@@ -123,73 +126,91 @@ export default function ProductDetail() {
         </View>
 
         <View style={styles.body}>
-          <Text style={styles.title}>{product.title}</Text>
-          {variant ? <Text style={styles.variantName}>{variant}</Text> : null}
+          {/* Name, price and what it unlocks */}
+          <View style={styles.titleRow}>
+            <Text style={styles.title}>{product.title}</Text>
+            <Text style={styles.price}>{money(product.price_cents, product.currency)}</Text>
+          </View>
+          <View style={styles.tags}>
+            {biome ? <Chip tone={biome} icon="leaf" label={biomeLabel(biome)} /> : null}
+            <Chip tone="coral" icon="cards" label={`Unlocks a real ${species?.common_name ?? animalNoun}`} style={{ flexShrink: 1 }} />
+          </View>
 
           {!isDigital && hasVariants ? (
-            <View style={styles.swatches}>
-              {product.variants.map((v) => {
-                const sw = swatchFor(v);
-                const on = v === variant;
-                return sw ? (
-                  <Pressable key={v} onPress={() => setVariant(v)} accessibilityLabel={v} style={[styles.swatchRing, on && styles.swatchRingOn]}>
-                    <View style={[styles.swatch, { backgroundColor: sw.hex }]} />
-                  </Pressable>
-                ) : (
-                  <Pressable key={v} onPress={() => setVariant(v)} style={[styles.chip, on && styles.chipOn]}>
-                    <Text style={[styles.chipText, on && styles.chipTextOn]}>{v}</Text>
-                  </Pressable>
-                );
-              })}
+            <View style={{ gap: 10 }}>
+              <Text style={styles.label}>
+                Colour{variant ? <Text style={styles.labelValue}>: {variant}</Text> : <Text style={styles.labelHint}> (pick one)</Text>}
+              </Text>
+              <View style={styles.swatches}>
+                {product.variants.map((v) => {
+                  const sw = swatchFor(v);
+                  const on = v === variant;
+                  return sw ? (
+                    <Pressable
+                      key={v}
+                      onPress={() => setVariant(v)}
+                      accessibilityLabel={v}
+                      accessibilityState={{ selected: on }}
+                      style={[styles.swatchRing, on && styles.swatchRingOn]}
+                    >
+                      <View style={[styles.swatch, { backgroundColor: sw.hex }]} />
+                    </Pressable>
+                  ) : (
+                    <Pressable key={v} onPress={() => setVariant(v)} accessibilityState={{ selected: on }} style={[styles.chip, on && styles.chipOn]}>
+                      <Text style={[styles.chipText, on && styles.chipTextOn]}>{v}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
             </View>
           ) : null}
 
-          {/* Wavy divider */}
-          <View style={styles.dividerBlock}>
-            <Svg width="100%" height={16} viewBox="0 0 300 16" preserveAspectRatio="none">
-              <Path d="M0 8 Q 12.5 0 25 8 T 50 8 T 75 8 T 100 8 T 125 8 T 150 8 T 175 8 T 200 8 T 225 8 T 250 8 T 275 8 T 300 8" fill="none" stroke={colors.primary} strokeWidth={2} strokeDasharray="5 5" />
-            </Svg>
-            <Text style={styles.dividerText}>
-              Each {TYPE_SINGULAR[product.type] ?? 'keepsake'} comes with a real {animalNoun} to track
-            </Text>
-          </View>
-
-          {/* Steps joined by a dashed path */}
-          <View style={styles.steps}>
-            <View style={styles.stepRail} />
-            {STEPS.map((s, i) => (
-              <View key={s} style={styles.step}>
-                <View style={styles.stepNode}>
-                  <Text style={styles.stepNum}>{i + 1}</Text>
+          {/* How it works */}
+          <View style={styles.edgeLine}>
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>
+                Each {TYPE_SINGULAR[product.type] ?? 'keepsake'} comes with a real {animalNoun} to follow
+              </Text>
+              {STEPS.map((step, i) => (
+                <View key={step.text} style={styles.step}>
+                  <View style={styles.stepNode}>
+                    <Icon name={step.icon} size={18} color={colors.onDark} />
+                  </View>
+                  <Text style={styles.stepText}>
+                    <Text style={styles.stepNum}>{i + 1}. </Text>
+                    {step.text}
+                  </Text>
                 </View>
-                <Text style={styles.stepText}>{s}</Text>
-              </View>
-            ))}
+              ))}
+            </View>
           </View>
 
           <View style={styles.surprise}>
+            <Icon name="starFill" size={26} color={colors.goldInk} />
             <Text style={styles.surpriseText}>
-              <Text style={{ color: colors.onDark, fontFamily: font.black }}>Surprise inside. </Text>
-              You don't choose your animal: scanning matches you with a real tracked {animalNoun}. It could be common… or legendary.
+              <Text style={styles.surpriseTitle}>Surprise inside. </Text>
+              You don't choose your animal: scanning matches you with a real tracked {animalNoun}. It could be common, or legendary.
             </Text>
           </View>
 
           {/* How you're helping */}
           {partner || product.conservation_cents > 0 || species ? (
-            <View style={styles.helping}>
-              <Text style={styles.h2}>How you're helping</Text>
-              {partner?.logo_url ? <FadeImage source={{ uri: partner.logo_url }} style={styles.logo} resizeMode="contain" /> : null}
-              {partner ? <Text style={styles.partnerName}>{partner.name}</Text> : null}
-              {product.conservation_cents > 0 ? (
-                <Text style={styles.helpText}>
-                  {money(product.conservation_cents, product.currency)} of every purchase goes to {partner?.name ?? 'conservation'}.
-                </Text>
-              ) : null}
-              {species ? (
-                <View style={{ marginTop: 14 }}>
-                  <IucnScale code={normalizeIucn(species.iucn_status)} />
-                </View>
-              ) : null}
+            <View style={styles.edgeLine}>
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>How you're helping</Text>
+                {partner ? (
+                  <View style={styles.partner}>
+                    {partner.logo_url ? <FadeImage source={{ uri: partner.logo_url }} style={styles.logo} resizeMode="contain" /> : null}
+                    <Text style={styles.partnerName}>{partner.name}</Text>
+                  </View>
+                ) : null}
+                {product.conservation_cents > 0 ? (
+                  <Text style={styles.helpText}>
+                    {money(product.conservation_cents, product.currency)} of every purchase goes to {partner?.name ?? 'conservation'}.
+                  </Text>
+                ) : null}
+                {species ? <IucnScale code={normalizeIucn(species.iucn_status)} /> : null}
+              </View>
             </View>
           ) : null}
 
@@ -208,8 +229,12 @@ export default function ProductDetail() {
               <QtyStepper value={qty} onChange={(n) => setQty(Math.max(1, Math.min(MAX_QTY, n)))} max={MAX_QTY} allowRemove={false} />
               <Text style={styles.total}>Total {money(product.price_cents * qty, product.currency)}</Text>
             </View>
-            <Button label={added ? 'Added to cart ✓' : 'Add to cart'} disabled={needsVariant} onPress={addToCart} />
-            {needsVariant ? <Text style={styles.hint}>Pick a colour to continue.</Text> : null}
+            <Button
+              label={added ? 'Added to cart' : needsVariant ? 'Pick a colour' : 'Add to cart'}
+              variant={added ? 'secondary' : 'primary'}
+              disabled={needsVariant}
+              onPress={addToCart}
+            />
           </>
         )}
       </View>
@@ -219,43 +244,66 @@ export default function ProductDetail() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
-  header: { backgroundColor: colors.night, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingBottom: 10 },
-  iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,246,234,0.12)', alignItems: 'center', justifyContent: 'center' },
-  backText: { fontFamily: font.bold, fontSize: 26, color: colors.onDark, marginTop: -4 },
-  headerTitle: { flex: 1, textAlign: 'center', fontFamily: font.black, fontSize: 17, color: colors.onDark },
-  slide: { height: 300, backgroundColor: colors.sandDim },
-  dots: { position: 'absolute', bottom: 12, alignSelf: 'center', flexDirection: 'row', gap: 6 },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: 'rgba(255,246,234,0.55)' },
+  slide: { overflow: 'hidden' },
+  topBar: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' },
+  dots: {
+    position: 'absolute',
+    bottom: 40,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    gap: 6,
+    backgroundColor: 'rgba(10,31,51,0.35)',
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+  },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: 'rgba(255,246,234,0.6)' },
   dotOn: { backgroundColor: colors.onDark, width: 18 },
-  body: { padding: 22, gap: 18 },
-  title: { fontFamily: font.display, fontSize: 26, color: colors.ink },
-  variantName: { fontFamily: font.bold, fontSize: 14, color: colors.muted, marginTop: -12 },
+
+  // The body slides up over the bottom of the gallery.
+  body: { marginTop: -26, borderTopLeftRadius: 30, borderTopRightRadius: 30, backgroundColor: colors.cream, paddingHorizontal: 18, paddingTop: 22, gap: 18 },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  title: { flex: 1, fontFamily: font.display, fontSize: 28, lineHeight: 33, color: colors.ink },
+  price: { fontFamily: font.display, fontSize: 26, color: colors.primary, marginTop: 2 },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: -8 },
+  label: { fontFamily: font.display, fontSize: 18, color: colors.ink },
+  labelValue: { fontFamily: font.title, color: colors.inkSoft },
+  labelHint: { fontFamily: font.semibold, fontSize: 15, color: colors.muted },
   swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  swatchRing: { width: 40, height: 40, borderRadius: 20, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
+  swatchRing: { width: 48, height: 48, borderRadius: 24, borderWidth: 3, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
   swatchRingOn: { borderColor: colors.primary },
-  swatch: { width: 30, height: 30, borderRadius: 15, borderWidth: 1, borderColor: 'rgba(27,42,65,0.15)' },
-  chip: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: radius.pill, borderWidth: 1.5, borderColor: 'rgba(27,42,65,0.2)' },
-  chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { fontFamily: font.extrabold, fontSize: 13.5, color: colors.inkSoft },
+  swatch: { width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderColor: line },
+  chip: { paddingHorizontal: 18, height: 40, justifyContent: 'center', borderRadius: 999, backgroundColor: colors.tan, borderBottomWidth: 3, borderBottomColor: line },
+  chipOn: { backgroundColor: colors.primary, borderBottomColor: colors.primaryDark },
+  chipText: { fontFamily: font.title, fontSize: 15, color: colors.inkSoft },
   chipTextOn: { color: colors.onDark },
-  dividerBlock: { gap: 10, alignItems: 'center' },
-  dividerText: { fontFamily: font.black, fontSize: 18, color: colors.primary, textAlign: 'center' },
-  steps: { gap: 18, paddingLeft: 4 },
-  stepRail: { position: 'absolute', left: 21, top: 18, bottom: 18, borderLeftWidth: 2, borderColor: colors.primary, borderStyle: 'dashed' },
-  step: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  stepNode: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  stepNum: { fontFamily: font.black, fontSize: 15, color: colors.onDark },
-  stepText: { flex: 1, fontFamily: font.extrabold, fontSize: 15, color: colors.ink },
-  surprise: { borderRadius: radius.md, backgroundColor: colors.forest, padding: 15 },
-  surpriseText: { fontFamily: font.bold, fontSize: 13, color: colors.sandDim, lineHeight: 19 },
-  helping: { alignItems: 'center', borderRadius: radius.lg, backgroundColor: colors.card, padding: 18 },
-  h2: { fontFamily: font.black, fontSize: 20, color: colors.ink, marginBottom: 8 },
-  logo: { width: 120, height: 70, marginBottom: 6 },
-  partnerName: { fontFamily: font.black, fontSize: 16, color: colors.primary },
-  helpText: { fontFamily: font.semibold, fontSize: 14, color: colors.inkSoft, textAlign: 'center', marginTop: 6 },
-  bar: { backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: 'rgba(27,42,65,0.08)', paddingHorizontal: 20, paddingTop: 12, gap: 10 },
+
+  edgeLine: { borderRadius: 24, backgroundColor: line, paddingBottom: 3 },
+  card: { borderRadius: 24, borderWidth: 1.5, borderColor: line, backgroundColor: colors.card, padding: 18, gap: 14 },
+  cardTitle: { fontFamily: font.display, fontSize: 20, lineHeight: 25, color: colors.ink },
+  step: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  stepNode: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.primary,
+    borderBottomWidth: 3,
+    borderBottomColor: colors.primaryDark,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepNum: { fontFamily: font.display, color: colors.primary },
+  stepText: { flex: 1, fontFamily: font.bold, fontSize: 15.5, lineHeight: 21, color: colors.ink },
+  surprise: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, borderRadius: 22, backgroundColor: colors.goldTint, padding: 16 },
+  surpriseTitle: { fontFamily: font.display, color: colors.ink },
+  surpriseText: { flex: 1, fontFamily: font.semibold, fontSize: 14.5, lineHeight: 21, color: colors.inkSoft },
+  partner: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  logo: { width: 64, height: 48 },
+  partnerName: { flex: 1, fontFamily: font.display, fontSize: 17, color: colors.ink },
+  helpText: { fontFamily: font.semibold, fontSize: 15, lineHeight: 21, color: colors.inkSoft },
+
+  bar: { backgroundColor: colors.card, borderTopWidth: 1.5, borderTopColor: line, paddingHorizontal: 18, paddingTop: 12, gap: 10 },
   barRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  total: { fontFamily: font.black, fontSize: 17, color: colors.ink },
-  hint: { textAlign: 'center', fontFamily: font.bold, fontSize: 12, color: colors.terracotta },
-  webNote: { textAlign: 'center', fontFamily: font.semibold, fontSize: 13, color: colors.muted, paddingVertical: 8 },
+  total: { fontFamily: font.display, fontSize: 19, color: colors.ink },
+  webNote: { textAlign: 'center', fontFamily: font.semibold, fontSize: 14, color: colors.muted, paddingVertical: 8 },
 });

@@ -120,7 +120,9 @@ validated, reward-only products refused). **Deploy the functions before applying
 - **Assumptions to confirm before launch:** free-shipping threshold
   (`supabase/functions/_shared/shipping.ts`), the support/legal links in
   `mobile/src/config.ts`, and `PARTNER_PLEDGE` there (kept general until the
-  10–15% partner share is decided).
+  10–15% partner share is decided). Also `products.conservation_cents`: the product
+  page promises "€X of every purchase goes to <partner>", and the seed's €5 per
+  bracelet (and `example.org` partner URL) are placeholders.
 
 ## Permissions
 
