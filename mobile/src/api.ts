@@ -1,6 +1,8 @@
 import { supabase } from './supabase';
 import type { Rarity } from './rarity';
 import type { FollowedMilestone } from './rangerJourney';
+import { toLearnCard, toQuizQuestion, toTopic, type LearnCard, type QuizPasses, type Subject, type Topic } from './learn';
+import { usableQuestions, type QuizQuestion } from './quiz';
 import type {
   Adoption,
   Animal,
@@ -40,9 +42,22 @@ export async function claimAnimal(code: string): Promise<RevealResult> {
 // it's a real scan, just without the typing. Single-use, like real codes; the
 // reset button recycles them.
 const DEV_TEST_CODES = [
-  'TORTOISE1', 'ELEPHANT1', 'HUMPBACK1', 'OSPREY001', 'VULTURE01',
-  'TURTLE001', 'WOLF0001', 'SEACRIT01', 'LANDLUBBR', 'SKYHIGH01',
-  'WANDER001', 'WANDER002', 'WNDR8K4T', 'SEATRTL2', 'WLFPCK01', 'FREEWILD',
+  'TORTOISE1',
+  'ELEPHANT1',
+  'HUMPBACK1',
+  'OSPREY001',
+  'VULTURE01',
+  'TURTLE001',
+  'WOLF0001',
+  'SEACRIT01',
+  'LANDLUBBR',
+  'SKYHIGH01',
+  'WANDER001',
+  'WANDER002',
+  'WNDR8K4T',
+  'SEATRTL2',
+  'WLFPCK01',
+  'FREEWILD',
 ];
 
 /** DEV ONLY: simulate a scan — try each known test code until one reveals an animal. */
@@ -55,9 +70,7 @@ export async function devSimulateScan(): Promise<RevealResult> {
       lastErr = e;
     }
   }
-  throw new Error(
-    'All test codes are used up. Tap "Reset my collection" to recycle them (needs patch_dev_testing.sql applied once).',
-  );
+  throw new Error('All test codes are used up. Tap "Reset my collection" to recycle them (needs patch_dev_testing.sql applied once).');
 }
 
 /** DEV ONLY: wipe my collection + un-claim my codes so they work again (dev_reset_me RPC). */
@@ -72,20 +85,13 @@ export async function devResetMe(): Promise<{ animals_removed: number; codes_res
 const ADOPTION_SELECT = '*, animal:animals(*, species:species(*))';
 
 export async function getMyAnimals(): Promise<Adoption[]> {
-  const { data, error } = await supabase
-    .from('adoptions')
-    .select(ADOPTION_SELECT)
-    .order('adopted_at', { ascending: false });
+  const { data, error } = await supabase.from('adoptions').select(ADOPTION_SELECT).order('adopted_at', { ascending: false });
   if (error) throw new Error(error.message);
   return (data ?? []) as unknown as Adoption[];
 }
 
 export async function getAdoption(animalId: string): Promise<Adoption | null> {
-  const { data, error } = await supabase
-    .from('adoptions')
-    .select(ADOPTION_SELECT)
-    .eq('animal_id', animalId)
-    .maybeSingle();
+  const { data, error } = await supabase.from('adoptions').select(ADOPTION_SELECT).eq('animal_id', animalId).maybeSingle();
   if (error) throw new Error(error.message);
   return (data as unknown as Adoption) ?? null;
 }
@@ -190,11 +196,7 @@ export interface CreatePaymentResult {
 }
 
 /** Kicks off checkout: server re-prices the cart and returns a hosted payment page. */
-export async function createPayment(
-  cart: CartLine[],
-  email: string,
-  shipping: ShippingAddress,
-): Promise<CreatePaymentResult> {
+export async function createPayment(cart: CartLine[], email: string, shipping: ShippingAddress): Promise<CreatePaymentResult> {
   const { data: sessionData } = await supabase.auth.getSession();
   const token = sessionData.session?.access_token;
   if (!token) throw new Error('Not signed in.');
@@ -219,10 +221,7 @@ export async function createPayment(
 const ORDER_SELECT = '*, order_items(*, products(title))';
 
 export async function getMyOrders(): Promise<Order[]> {
-  const { data, error } = await supabase
-    .from('orders')
-    .select(ORDER_SELECT)
-    .order('created_at', { ascending: false });
+  const { data, error } = await supabase.from('orders').select(ORDER_SELECT).order('created_at', { ascending: false });
   if (error) throw new Error(error.message);
   return (data ?? []) as unknown as Order[];
 }
@@ -289,6 +288,59 @@ export async function getMilestonesFor(animalIds: string[]): Promise<FollowedMil
   }));
 }
 
+// ---- Encyclopedia (migration 0017) ----------------------------------------
+// Reads never throw: before the migration, or offline, a screen simply shows
+// no cards, no quiz and no topics.
+
+const subjectFilter = (s: Subject): [string, string] => ('speciesId' in s ? ['species_id', s.speciesId] : ['topic_id', s.topicId]);
+
+/** The fact cards for a species or topic, in order. */
+export async function getLearnCards(subject: Subject): Promise<LearnCard[]> {
+  const [col, id] = subjectFilter(subject);
+  const { data, error } = await supabase.from('learn_cards').select('*').eq(col, id).order('position');
+  if (error || !Array.isArray(data)) return [];
+  return data.map(toLearnCard);
+}
+
+/** The playable quiz questions for a species or topic, in order. */
+export async function getQuiz(subject: Subject): Promise<QuizQuestion[]> {
+  const [col, id] = subjectFilter(subject);
+  const { data, error } = await supabase.from('quiz_questions').select('*').eq(col, id).order('position');
+  if (error || !Array.isArray(data)) return [];
+  return usableQuestions(data.map(toQuizQuestion));
+}
+
+export async function getTopics(): Promise<Topic[]> {
+  const { data, error } = await supabase.from('topics').select('*').order('position');
+  if (error || !Array.isArray(data)) return [];
+  return data.map(toTopic);
+}
+
+export async function getTopic(id: string): Promise<Topic | null> {
+  const { data, error } = await supabase.from('topics').select('*').eq('id', id).maybeSingle();
+  if (error || !data) return null;
+  return toTopic(data);
+}
+
+/** The quizzes you've passed (your stickers). */
+export async function getMyQuizPasses(): Promise<QuizPasses> {
+  const passes: QuizPasses = { species: new Set(), topics: new Set() };
+  const { data, error } = await supabase.from('quiz_passes').select('species_id, topic_id');
+  if (error || !Array.isArray(data)) return passes;
+  for (const r of data as { species_id: string | null; topic_id: string | null }[]) {
+    if (r.species_id) passes.species.add(r.species_id);
+    if (r.topic_id) passes.topics.add(r.topic_id);
+  }
+  return passes;
+}
+
+/** Saves a passed quiz. Throws the server's error (e.g. not_owner) so the quiz screen can offer a retry. */
+export async function recordQuizPass(subject: Subject): Promise<void> {
+  const args = 'speciesId' in subject ? { p_species_id: subject.speciesId } : { p_topic_id: subject.topicId };
+  const { error } = await supabase.rpc('record_quiz_pass', args);
+  if (error) throw new Error(error.message);
+}
+
 export async function getAllSpecies(): Promise<Species[]> {
   const { data, error } = await supabase.from('species').select('*').order('common_name');
   if (error) throw new Error(error.message);
@@ -333,11 +385,7 @@ export interface MyProfile {
 export async function getMyProfile(): Promise<MyProfile | null> {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return null;
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('display_name, created_at, marketing_consent')
-    .eq('id', auth.user.id)
-    .maybeSingle();
+  const { data, error } = await supabase.from('profiles').select('display_name, created_at, marketing_consent').eq('id', auth.user.id).maybeSingle();
   if (error) throw new Error(error.message);
   return (data as MyProfile) ?? null;
 }
