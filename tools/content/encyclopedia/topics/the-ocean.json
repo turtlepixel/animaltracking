@@ -1,0 +1,79 @@
+{
+  "topic": {
+    "id": "the-ocean",
+    "title": "The ocean",
+    "summary": "The biggest, deepest and least explored home on Earth.",
+    "biome": "ocean",
+    "icon": "wave",
+    "tone": "ocean",
+    "species": ["Humpback whale", "Loggerhead sea turtle"],
+    "position": 1
+  },
+  "cards": [
+    {
+      "title": "A blue planet",
+      "body": "The ocean covers more than 70 percent of Earth's surface. About 97 percent of all the water on our planet is in the ocean.",
+      "source_name": "NOAA Ocean Service: How much water is in the ocean?",
+      "source_url": "https://oceanservice.noaa.gov/facts/oceanwater.html"
+    },
+    {
+      "title": "Every other breath",
+      "body": "Scientists think roughly half of the oxygen made on Earth comes from the ocean. Most of it is made by plankton, tiny living things drifting in the water.",
+      "source_name": "NOAA Ocean Service: How much oxygen comes from the ocean?",
+      "source_url": "https://oceanservice.noaa.gov/facts/ocean-oxygen.html"
+    },
+    {
+      "title": "Deeper than deep",
+      "body": "The deepest place in the ocean is the Challenger Deep in the Pacific Ocean. It is about 10,935 metres down – nearly 11 kilometres below the waves.",
+      "source_name": "NOAA Ocean Service: How deep is the ocean?",
+      "source_url": "https://oceanservice.noaa.gov/facts/oceandepth.html"
+    },
+    {
+      "title": "Still a mystery",
+      "body": "More than 90 percent of the ocean is deep ocean, deeper than 200 metres. Explorers have seen less than 0.001 percent of the deep sea floor with their own eyes or cameras.",
+      "source_name": "NOAA Ocean Exploration: How much of the ocean have we explored?",
+      "source_url": "https://oceanexplorer.noaa.gov/facts/explored.html"
+    },
+    {
+      "title": "A net made of bubbles",
+      "body": "Humpback whales can work together to blow curtains of bubbles around a shoal of fish. The bubbles squeeze the fish together, then the whales lunge up through the middle to gulp them.",
+      "source_name": "NOAA Fisheries: Humpback whale",
+      "source_url": "https://www.fisheries.noaa.gov/species/humpback-whale"
+    },
+    {
+      "title": "Ocean-crossing turtles",
+      "body": "Young loggerhead turtles from beaches in Japan and Australia have been tracked crossing the whole Pacific Ocean to feed off Mexico, Peru and Chile.",
+      "source_name": "NOAA Fisheries: Loggerhead turtle",
+      "source_url": "https://www.fisheries.noaa.gov/species/loggerhead-turtle"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "How much of Earth's surface does the ocean cover?",
+      "choices": ["About a quarter", "More than 70 percent", "All of it"],
+      "answer_index": 1,
+      "hint": "Look at a globe: most of it is blue, but not every bit.",
+      "explanation": "The ocean covers more than 70 percent of Earth's surface.",
+      "source_name": "NOAA Ocean Service: How much water is in the ocean?",
+      "source_url": "https://oceanservice.noaa.gov/facts/oceanwater.html"
+    },
+    {
+      "question": "What makes most of the ocean's oxygen?",
+      "choices": ["Tiny drifting plankton", "Whales breathing out", "Waves crashing on rocks"],
+      "answer_index": 0,
+      "hint": "They are so small you would need a microscope to see most of them.",
+      "explanation": "Most of the ocean's oxygen is made by plankton, tiny living things that drift in the water.",
+      "source_name": "NOAA Ocean Service: How much oxygen comes from the ocean?",
+      "source_url": "https://oceanservice.noaa.gov/facts/ocean-oxygen.html"
+    },
+    {
+      "question": "How do humpback whales round up a shoal of fish?",
+      "choices": ["By hiding in seaweed", "By slapping the fish with their fins", "With curtains of bubbles"],
+      "answer_index": 2,
+      "hint": "Think about what comes out of a whale's blowhole and floats up.",
+      "explanation": "Humpbacks blow curtains of bubbles that squeeze the fish together, then lunge up to gulp them.",
+      "source_name": "NOAA Fisheries: Humpback whale",
+      "source_url": "https://www.fisheries.noaa.gov/species/humpback-whale"
+    }
+  ]
+}

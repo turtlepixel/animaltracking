@@ -1,0 +1,73 @@
+{
+  "topic": {
+    "id": "the-savanna",
+    "title": "The savanna",
+    "summary": "Warm grasslands dotted with trees, shaped by rain, fire and elephants.",
+    "biome": "savanna",
+    "icon": "acacia",
+    "tone": "savanna",
+    "species": ["African elephant"],
+    "position": 1
+  },
+  "cards": [
+    {
+      "title": "Grass and scattered trees",
+      "body": "A savanna is a grassland with trees dotted here and there, instead of a thick forest. Savannas cover almost half of Africa, and there are big ones in Australia, South America and India too.",
+      "source_name": "UC Museum of Paleontology: The grassland biome",
+      "source_url": "https://ucmp.berkeley.edu/exhibits/biomes/grasslands.php"
+    },
+    {
+      "title": "Rainy season, dry season",
+      "body": "A savanna has a rainy season and a dry season. Most of the year's rain falls in six or eight months. Then comes a long dry spell when the grass dries out.",
+      "source_name": "UC Museum of Paleontology: The grassland biome",
+      "source_url": "https://ucmp.berkeley.edu/exhibits/biomes/grasslands.php"
+    },
+    {
+      "title": "Fires that help",
+      "body": "Fires often break out in the dry season. They are part of savanna life: the grasses grow back from their roots, and many trees have thick bark that protects them.",
+      "source_name": "UC Museum of Paleontology: The grassland biome",
+      "source_url": "https://ucmp.berkeley.edu/exhibits/biomes/grasslands.php"
+    },
+    {
+      "title": "Elephant gardeners",
+      "body": "Elephants change the land around them. They knock down trees and pull up grass, which opens space for smaller animals. They also dig water holes that other animals drink from.",
+      "source_name": "HHMI BioInteractive: African elephant",
+      "source_url": "https://media.hhmi.org/biointeractive/click/keystone/elephant.html"
+    },
+    {
+      "title": "The wise leader",
+      "body": "An elephant herd is led by the matriarch, usually the oldest and most experienced female. She remembers where and how to find food and water.",
+      "source_name": "San Diego Zoo Wildlife Alliance: Elephant",
+      "source_url": "https://animals.sandiegozoo.org/animals/elephant"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does a savanna look like?",
+      "choices": ["Thick, dark forest", "Grassland with trees dotted about", "Sand dunes with no plants"],
+      "answer_index": 1,
+      "hint": "Picture lots of grass, with a tree here and there.",
+      "explanation": "A savanna is a grassland with scattered trees.",
+      "source_name": "UC Museum of Paleontology: The grassland biome",
+      "source_url": "https://ucmp.berkeley.edu/exhibits/biomes/grasslands.php"
+    },
+    {
+      "question": "How do elephants help other savanna animals?",
+      "choices": ["They build nests for birds", "They plant flowers", "They dig water holes"],
+      "answer_index": 2,
+      "hint": "Think about what every animal needs on a hot, dry day.",
+      "explanation": "Elephants dig water holes that other animals can drink from.",
+      "source_name": "HHMI BioInteractive: African elephant",
+      "source_url": "https://media.hhmi.org/biointeractive/click/keystone/elephant.html"
+    },
+    {
+      "question": "Who leads an elephant herd?",
+      "choices": ["The oldest, most experienced female", "The biggest male", "The youngest calf"],
+      "answer_index": 0,
+      "hint": "She has lived the longest and remembers the most.",
+      "explanation": "The herd's leader, the matriarch, is usually the oldest and most experienced female.",
+      "source_name": "San Diego Zoo Wildlife Alliance: Elephant",
+      "source_url": "https://animals.sandiegozoo.org/animals/elephant"
+    }
+  ]
+}

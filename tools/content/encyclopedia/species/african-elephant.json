@@ -1,0 +1,64 @@
+{
+  "species": "African elephant",
+  "cards": [
+    {
+      "title": "Biggest on land",
+      "body": "African elephants are the largest mammals on land. A big male can weigh up to about 6,800 kilograms.",
+      "source_name": "San Diego Zoo Wildlife Alliance: Elephant",
+      "source_url": "https://animals.sandiegozoo.org/animals/elephant"
+    },
+    {
+      "title": "A trunk with no bones",
+      "body": "An elephant's trunk has no bones at all, but it has lots of muscles. It is strong enough to lift a tree trunk, yet gentle enough to pick up a single piece of straw.",
+      "source_name": "San Diego Zoo Wildlife Alliance: Elephant",
+      "source_url": "https://animals.sandiegozoo.org/animals/elephant"
+    },
+    {
+      "title": "Ears that keep it cool",
+      "body": "An African elephant's huge ears are shaped a bit like the map of Africa. Flapping them on a hot day cools the blood flowing through them.",
+      "source_name": "San Diego Zoo Wildlife Alliance: Elephant",
+      "source_url": "https://animals.sandiegozoo.org/animals/elephant"
+    },
+    {
+      "title": "Grandma knows the way",
+      "body": "A herd is led by the matriarch, usually the oldest and most experienced female. If danger comes, the herd makes a ring with the young ones safe in the middle.",
+      "source_name": "San Diego Zoo Wildlife Alliance: Elephant",
+      "source_url": "https://animals.sandiegozoo.org/animals/elephant"
+    },
+    {
+      "title": "Elephants need our help",
+      "body": "The African savanna elephant is Endangered. Its numbers have fallen because of poaching for ivory and the loss of the wild places it lives.",
+      "source_name": "IUCN: African elephant species now Endangered and Critically Endangered",
+      "source_url": "https://www.iucn.org/news/species/202103/african-elephant-species-now-endangered-and-critically-endangered-iucn-red-list"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Who leads an elephant herd?",
+      "choices": ["The biggest male", "The youngest calf", "The oldest, most experienced female"],
+      "answer_index": 2,
+      "hint": "She has lived the longest and knows the most.",
+      "explanation": "The matriarch, usually the oldest and most experienced female, leads the herd.",
+      "source_name": "San Diego Zoo Wildlife Alliance: Elephant",
+      "source_url": "https://animals.sandiegozoo.org/animals/elephant"
+    },
+    {
+      "question": "How do big ears help an elephant on a hot day?",
+      "choices": ["Flapping them cools it down", "They shade its eyes", "They catch rain to drink"],
+      "answer_index": 0,
+      "hint": "Think about waving a fan.",
+      "explanation": "Flapping its ears cools the blood flowing through them, which helps the elephant stay cool.",
+      "source_name": "San Diego Zoo Wildlife Alliance: Elephant",
+      "source_url": "https://animals.sandiegozoo.org/animals/elephant"
+    },
+    {
+      "question": "Why are African savanna elephants Endangered?",
+      "choices": ["They eat too much grass", "Poaching for ivory and losing their home", "There is too much rain"],
+      "answer_index": 1,
+      "hint": "People have caused it, and it involves their tusks.",
+      "explanation": "Poaching for ivory and the loss of wild places have made their numbers fall.",
+      "source_name": "IUCN: African elephant species now Endangered and Critically Endangered",
+      "source_url": "https://www.iucn.org/news/species/202103/african-elephant-species-now-endangered-and-critically-endangered-iucn-red-list"
+    }
+  ]
+}

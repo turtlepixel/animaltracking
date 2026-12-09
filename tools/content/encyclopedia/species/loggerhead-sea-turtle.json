@@ -3,7 +3,7 @@
   "cards": [
     {
       "title": "Named for its big head",
-      "body": "A loggerhead has a huge head and super-strong jaws. It uses them like nutcrackers to crunch open crabs, conchs and other hard-shelled food.",
+      "body": "A loggerhead is named for its large head. Its powerful jaws work like nutcrackers to crunch open whelks, conchs and other hard-shelled food.",
       "source_name": "NOAA Fisheries: Loggerhead turtle",
       "source_url": "https://www.fisheries.noaa.gov/species/loggerhead-turtle"
     },
@@ -15,19 +15,19 @@
     },
     {
       "title": "Home again to lay eggs",
-      "body": "Years after hatching, a female swims back to the same stretch of coast where she was born to dig her own nest on the beach at night.",
+      "body": "Decades after hatching, a female usually comes back to a beach in the same area where she hatched. She nests alone, at night, laying about 100 eggs in each nest.",
       "source_name": "NOAA Fisheries: Loggerhead turtle",
       "source_url": "https://www.fisheries.noaa.gov/species/loggerhead-turtle"
     },
     {
       "title": "Ocean-crossing travellers",
-      "body": "Loggerheads swim across whole oceans. Some that hatch in Japan cross the Pacific to feed near Mexico before swimming all the way back.",
+      "body": "Young loggerheads from beaches in Japan and Australia have been tracked swimming across the whole Pacific to feed near Mexico. Later they swim back to nest.",
       "source_name": "NOAA Fisheries: Loggerhead turtle",
       "source_url": "https://www.fisheries.noaa.gov/species/loggerhead-turtle"
     },
     {
       "title": "Caught by mistake",
-      "body": "Loggerheads are Vulnerable. Their biggest danger is getting caught by accident in fishing nets and on hooks meant for fish.",
+      "body": "Loggerheads need our help. Their biggest danger is getting caught by accident in fishing nets and on hooks meant for other animals.",
       "source_name": "NOAA Fisheries: Loggerhead turtle",
       "source_url": "https://www.fisheries.noaa.gov/species/loggerhead-turtle"
     }
@@ -35,10 +35,10 @@
   "quiz": [
     {
       "question": "What does a loggerhead use its strong jaws for?",
-      "choices": ["Digging nests", "Crunching crabs and shells", "Talking to other turtles"],
+      "choices": ["Digging nests", "Crunching hard-shelled food", "Talking to other turtles"],
       "answer_index": 1,
-      "hint": "Think about the hard-shelled food it likes to eat.",
-      "explanation": "Its huge head and strong jaws crunch open crabs, conchs and other hard-shelled animals.",
+      "hint": "Think about the whelks and conchs it likes to eat.",
+      "explanation": "Its large head and powerful jaws crunch open whelks, conchs and other hard-shelled food.",
       "source_name": "NOAA Fisheries: Loggerhead turtle",
       "source_url": "https://www.fisheries.noaa.gov/species/loggerhead-turtle"
     },
@@ -56,7 +56,7 @@
       "choices": ["Sharks", "Cold water", "Getting caught in fishing gear"],
       "answer_index": 2,
       "hint": "It happens by accident, when people are trying to catch something else.",
-      "explanation": "Loggerheads often get caught by mistake in fishing nets and on hooks meant for fish.",
+      "explanation": "Loggerheads often get caught by mistake in fishing nets and on hooks meant for other animals.",
       "source_name": "NOAA Fisheries: Loggerhead turtle",
       "source_url": "https://www.fisheries.noaa.gov/species/loggerhead-turtle"
     }

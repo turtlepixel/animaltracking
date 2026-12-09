@@ -1,0 +1,79 @@
+{
+  "topic": {
+    "id": "how-people-protect-animals",
+    "title": "How people protect animals",
+    "summary": "Safe places, smarter fishing, better laws and careful science.",
+    "biome": null,
+    "icon": "shield",
+    "tone": "gold",
+    "species": ["Loggerhead sea turtle", "Humpback whale", "Osprey", "Western marsh harrier"],
+    "position": 4
+  },
+  "cards": [
+    {
+      "title": "Safe places",
+      "body": "In 2024, protected areas covered about 17.6% of the world's land and 8.4% of its ocean. Countries have agreed to aim to protect 30% of Earth's land and seas by 2030.",
+      "source_name": "IUCN: World must act faster to protect 30% of the planet (2024)",
+      "source_url": "https://iucn.org/press-release/202410/world-must-act-faster-protect-30-planet-protected-and-conserved-areas-need"
+    },
+    {
+      "title": "An escape hatch",
+      "body": "A turtle excluder device is a grid of metal bars inside a shrimp net. Shrimp slip through, but turtles are stopped and swim out through an opening. It works for about 97% of turtles.",
+      "source_name": "NOAA Fisheries: Turtle excluder devices",
+      "source_url": "https://www.fisheries.noaa.gov/southeast/bycatch/turtle-excluder-devices"
+    },
+    {
+      "title": "A pause on whaling",
+      "body": "Whaling once cut most humpback whale populations by more than 95%. A pause on commercial whaling, in place since 1985, helped them recover. Their numbers are now growing in many places.",
+      "source_name": "NOAA Fisheries: Humpback whale",
+      "source_url": "https://www.fisheries.noaa.gov/species/humpback-whale"
+    },
+    {
+      "title": "Banning a harmful chemical",
+      "body": "In the mid-1900s, pesticides put ospreys in serious danger. After DDT and similar pesticides were banned in 1972, ospreys made a good comeback in many parts of North America.",
+      "source_name": "Audubon Guide to North American Birds: Osprey",
+      "source_url": "https://www.audubon.org/field-guide/bird/osprey"
+    },
+    {
+      "title": "Back from one pair",
+      "body": "In 1971, only one pair of marsh harriers was left nesting in the UK. Thanks to conservation work, there are now around 700 pairs.",
+      "source_name": "RSPB: Marsh harrier",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/marsh-harrier"
+    },
+    {
+      "title": "Knowing where they go",
+      "body": "Tracking a sea turtle's travels gives scientists valuable information to help protect it.",
+      "source_name": "NOAA Fisheries: Tagging sea turtles",
+      "source_url": "https://www.fisheries.noaa.gov/feature-story/tagging-sea-turtles"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "How does a turtle excluder device help sea turtles?",
+      "choices": ["It feeds them shrimp", "It lets them escape from shrimp nets", "It keeps their eggs warm"],
+      "answer_index": 1,
+      "hint": "It is a grid with an opening, fitted inside a fishing net.",
+      "explanation": "The grid stops turtles inside shrimp nets so they can swim out through an opening.",
+      "source_name": "NOAA Fisheries: Turtle excluder devices",
+      "source_url": "https://www.fisheries.noaa.gov/southeast/bycatch/turtle-excluder-devices"
+    },
+    {
+      "question": "What helped humpback whales recover?",
+      "choices": ["A pause on commercial whaling", "Feeding them by boat", "Moving them to new oceans"],
+      "answer_index": 0,
+      "hint": "People stopped doing something that had harmed them.",
+      "explanation": "A pause on commercial whaling, in place since 1985, helped humpbacks recover.",
+      "source_name": "NOAA Fisheries: Humpback whale",
+      "source_url": "https://www.fisheries.noaa.gov/species/humpback-whale"
+    },
+    {
+      "question": "How many pairs of marsh harriers were nesting in the UK in 1971?",
+      "choices": ["About 700", "About 100", "Just one"],
+      "answer_index": 2,
+      "hint": "It was the smallest number it could be without them being gone.",
+      "explanation": "Only one pair was left in 1971. Now there are around 700 pairs.",
+      "source_name": "RSPB: Marsh harrier",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/marsh-harrier"
+    }
+  ]
+}

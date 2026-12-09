@@ -1,0 +1,79 @@
+{
+  "topic": {
+    "id": "what-endangered-means",
+    "title": "What 'endangered' means",
+    "summary": "How scientists measure how close a species is to disappearing.",
+    "biome": null,
+    "icon": "info",
+    "tone": "coral",
+    "species": ["Eurasian curlew"],
+    "position": 3
+  },
+  "cards": [
+    {
+      "title": "The Red List",
+      "body": "The IUCN Red List is the world's biggest record of which species are at risk of dying out. More than 180,000 species have been checked, and over 50,000 of them are threatened.",
+      "source_name": "IUCN: The IUCN Red List of Threatened Species",
+      "source_url": "https://iucn.org/resources/conservation-tool/iucn-red-list-threatened-species"
+    },
+    {
+      "title": "Doing well, or nearly in danger",
+      "body": "Species that are widespread and plentiful are 'Least Concern'. 'Near Threatened' means a species is close to being in danger, or likely to be soon.",
+      "source_name": "IUCN Red List Categories and Criteria",
+      "source_url": "https://portals.iucn.org/library/sites/library/files/documents/RL-2001-001-2nd.pdf"
+    },
+    {
+      "title": "Three steps of danger",
+      "body": "Three categories mean 'threatened'. Vulnerable: a high risk of dying out in the wild. Endangered: a very high risk. Critically Endangered: an extremely high risk.",
+      "source_name": "IUCN Red List Categories and Criteria",
+      "source_url": "https://portals.iucn.org/library/sites/library/files/documents/RL-2001-001-2nd.pdf"
+    },
+    {
+      "title": "Gone from the wild",
+      "body": "'Extinct in the Wild' means a species now lives only in the care of people, such as in zoos, or far from its old home. 'Extinct' means there is no reasonable doubt the last one has died.",
+      "source_name": "IUCN Red List Categories and Criteria",
+      "source_url": "https://portals.iucn.org/library/sites/library/files/documents/RL-2001-001-2nd.pdf"
+    },
+    {
+      "title": "How scientists decide",
+      "body": "Experts look at clues such as how fast a species' numbers are falling, how small an area it lives in, and how few grown-ups are left.",
+      "source_name": "IUCN Red List Categories and Criteria",
+      "source_url": "https://portals.iucn.org/library/sites/library/files/documents/RL-2001-001-2nd.pdf"
+    },
+    {
+      "title": "Close to danger: the curlew",
+      "body": "The Eurasian curlew, a wading bird with a long curved bill, is listed as Near Threatened around the world on the IUCN Red List.",
+      "source_name": "RSPB: Priority Species Spotlight – Curlew",
+      "source_url": "https://www.rspb.org.uk/helping-nature/what-we-do/protecting-species-and-habitats/species-spotlight/species-spotlight-curlew"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which category means the highest risk of dying out in the wild?",
+      "choices": ["Vulnerable", "Near Threatened", "Critically Endangered"],
+      "answer_index": 2,
+      "hint": "It has the most serious-sounding name of the three.",
+      "explanation": "Critically Endangered means an extremely high risk of dying out in the wild.",
+      "source_name": "IUCN Red List Categories and Criteria",
+      "source_url": "https://portals.iucn.org/library/sites/library/files/documents/RL-2001-001-2nd.pdf"
+    },
+    {
+      "question": "What does 'Least Concern' mean?",
+      "choices": ["The species is widespread and plentiful", "The species has died out", "Nobody has studied it"],
+      "answer_index": 0,
+      "hint": "'Least' worry means there is not much to worry about.",
+      "explanation": "Least Concern species are widespread and plentiful.",
+      "source_name": "IUCN Red List Categories and Criteria",
+      "source_url": "https://portals.iucn.org/library/sites/library/files/documents/RL-2001-001-2nd.pdf"
+    },
+    {
+      "question": "What does 'Extinct in the Wild' mean?",
+      "choices": ["It lives only on islands", "It now lives only in the care of people", "It has never been found"],
+      "answer_index": 1,
+      "hint": "It is gone from its wild home, but not gone completely.",
+      "explanation": "Extinct in the Wild means a species survives only in the care of people, such as in zoos, or far from its old home.",
+      "source_name": "IUCN Red List Categories and Criteria",
+      "source_url": "https://portals.iucn.org/library/sites/library/files/documents/RL-2001-001-2nd.pdf"
+    }
+  ]
+}

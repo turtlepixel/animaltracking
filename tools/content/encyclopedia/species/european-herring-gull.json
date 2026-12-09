@@ -1,0 +1,64 @@
+{
+  "species": "European herring gull",
+  "cards": [
+    {
+      "title": "The red spot",
+      "body": "An adult herring gull has a bright red spot on its bill. Hungry chicks peck at the parent's bill, and only then does the parent feed them.",
+      "source_name": "Audubon: Why do gulls have a red spot on their bills?",
+      "source_url": "https://www.audubon.org/news/why-do-gulls-have-red-spot-their-bills"
+    },
+    {
+      "title": "A Nobel Prize gull",
+      "body": "Dutch scientist Niko Tinbergen studied nesting herring gulls and their chicks. His gull studies helped start the science of animal behaviour and won him a Nobel Prize in 1973.",
+      "source_name": "Audubon: Why do gulls have a red spot on their bills?",
+      "source_url": "https://www.audubon.org/news/why-do-gulls-have-red-spot-their-bills"
+    },
+    {
+      "title": "The rain dance",
+      "body": "A herring gull can patter its feet on wet grass to imitate falling rain. This tempts earthworms up to the surface, where the gull can grab them.",
+      "source_name": "RSPB: Herring gull",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/herring-gull"
+    },
+    {
+      "title": "From cliffs to rooftops",
+      "body": "Herring gulls have pink legs and webbed feet. They nest on the ground, on cliff ledges and on rooftops, and began moving from cliffs to town roofs back in the 1920s.",
+      "source_name": "RSPB: Herring gull",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/herring-gull"
+    },
+    {
+      "title": "Not as common as it looks",
+      "body": "Herring gulls may seem to be everywhere, but they are Red-listed in the UK. Their numbers at coastal colonies fell by more than half in about 30 years.",
+      "source_name": "BTO BirdFacts: Herring gull",
+      "source_url": "https://www.bto.org/understanding-birds/birdfacts/herring-gull"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Why do herring gull chicks peck at their parent's bill?",
+      "choices": ["To ask to be fed", "To clean the bill", "To play a game"],
+      "answer_index": 0,
+      "hint": "Chicks are always hungry!",
+      "explanation": "Chicks peck at the bill with its red spot, and then the parent feeds them.",
+      "source_name": "Audubon: Why do gulls have a red spot on their bills?",
+      "source_url": "https://www.audubon.org/news/why-do-gulls-have-red-spot-their-bills"
+    },
+    {
+      "question": "Why does a herring gull patter its feet on wet grass?",
+      "choices": ["To keep its feet warm", "To scare away foxes", "To trick earthworms into coming up"],
+      "answer_index": 2,
+      "hint": "The pattering sounds a bit like rain.",
+      "explanation": "Pattering like rain tempts earthworms up to the surface, where the gull grabs them.",
+      "source_name": "RSPB: Herring gull",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/herring-gull"
+    },
+    {
+      "question": "When did herring gulls start moving from cliffs to town rooftops?",
+      "choices": ["In the 1600s", "In the 1920s", "Just last year"],
+      "answer_index": 1,
+      "hint": "It was about a hundred years ago.",
+      "explanation": "Herring gulls began moving from cliff ledges to town rooftops in the 1920s.",
+      "source_name": "RSPB: Herring gull",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/herring-gull"
+    }
+  ]
+}

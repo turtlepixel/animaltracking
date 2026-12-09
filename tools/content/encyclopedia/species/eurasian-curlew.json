@@ -1,0 +1,64 @@
+{
+  "species": "Eurasian curlew",
+  "cards": [
+    {
+      "title": "Europe's biggest wader",
+      "body": "The curlew is the largest wading bird in Europe. Look for its long legs and its very long bill, which curves downwards like a sickle.",
+      "source_name": "RSPB: Curlew",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/curlew"
+    },
+    {
+      "title": "A bill for digging deep",
+      "body": "In winter a curlew pokes its curved bill deep into soft mud to find worms, shellfish and shrimps. In summer it also eats insects, such as beetle and fly larvae.",
+      "source_name": "RSPB: Curlew",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/curlew"
+    },
+    {
+      "title": "A bubbling song",
+      "body": "Curlews have a lovely bubbling call. Bird watchers listen out for it to know a curlew is near, even when they can't see one.",
+      "source_name": "RSPB: Curlew",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/curlew"
+    },
+    {
+      "title": "Mudflats in winter, moors in summer",
+      "body": "In winter curlews feed in flocks on muddy shores and saltmarshes by the sea. In spring they move inland to moors and grassy fields and nest on the ground.",
+      "source_name": "RSPB: Curlew",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/curlew"
+    },
+    {
+      "title": "A bird that needs help",
+      "body": "Curlews are Near Threatened worldwide. In the UK, the number of nesting pairs fell by about half between 1995 and 2024.",
+      "source_name": "BTO BirdFacts: Curlew",
+      "source_url": "https://www.bto.org/understanding-birds/birdfacts/curlew"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What makes the curlew special in Europe?",
+      "choices": ["It is the biggest wading bird", "It can swim underwater", "It has the shortest bill"],
+      "answer_index": 0,
+      "hint": "Think about its size, and its long legs and bill.",
+      "explanation": "The curlew is the largest wading bird in Europe.",
+      "source_name": "RSPB: Curlew",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/curlew"
+    },
+    {
+      "question": "Where do curlews make their nests?",
+      "choices": ["In tall trees", "On muddy beaches", "On the ground on moors and fields"],
+      "answer_index": 2,
+      "hint": "In spring they leave the seaside and head inland.",
+      "explanation": "In spring curlews move inland to moors and grassy fields and nest on the ground.",
+      "source_name": "RSPB: Curlew",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/curlew"
+    },
+    {
+      "question": "How does a curlew find worms and shrimps?",
+      "choices": ["By diving into the sea", "By poking its curved bill into mud", "By hunting at night with sharp claws"],
+      "answer_index": 1,
+      "hint": "Its long, curved bill is the perfect tool.",
+      "explanation": "A curlew pokes its long, curved bill deep into soft mud to find worms, shellfish and shrimps.",
+      "source_name": "RSPB: Curlew",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/curlew"
+    }
+  ]
+}

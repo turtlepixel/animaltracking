@@ -1,0 +1,64 @@
+{
+  "species": "Eurasian spoonbill",
+  "cards": [
+    {
+      "title": "A spoon for a bill",
+      "body": "Spoonbills are tall white waterbirds with a long, broad black bill. They wade through shallow water, sweeping the bill gracefully from side to side.",
+      "source_name": "RSPB: Spoonbill",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/spoonbill"
+    },
+    {
+      "title": "Feeling for food",
+      "body": "A spoonbill finds its food by touch. As it swings its spoon-shaped bill through the water, it feels for sticklebacks, dragonfly larvae, shrimps and little flatfish.",
+      "source_name": "Vogelbescherming Nederland: Lepelaar (spoonbill)",
+      "source_url": "https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/lepelaar"
+    },
+    {
+      "title": "Nesting together",
+      "body": "Spoonbills nest in colonies, often with herons, cormorants and greylag geese. Nests are usually on the ground in reedbeds or saltmarsh, and more and more in bushes and trees.",
+      "source_name": "Vogelbescherming Nederland: Lepelaar (spoonbill)",
+      "source_url": "https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/lepelaar"
+    },
+    {
+      "title": "A big comeback",
+      "body": "Around 1970 only about 170 pairs nested in the Netherlands. Better protection of their wetlands helped them return, and today there are thousands of pairs.",
+      "source_name": "Vogelbescherming Nederland: Lepelaar (spoonbill)",
+      "source_url": "https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/lepelaar"
+    },
+    {
+      "title": "Hopping to Africa",
+      "body": "In autumn spoonbills fly south in hops of a few hundred kilometres, from marsh to marsh. Most Dutch spoonbills spend the winter at the Banc d'Arguin, on the coast of West Africa.",
+      "source_name": "Vogelbescherming Nederland: Lepelaar (spoonbill)",
+      "source_url": "https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/lepelaar"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "How does a spoonbill find its food?",
+      "choices": ["By smell", "By listening", "By touch"],
+      "answer_index": 2,
+      "hint": "It swings its bill through the water until it bumps into something.",
+      "explanation": "A spoonbill feels for its food as it sweeps its bill from side to side.",
+      "source_name": "Vogelbescherming Nederland: Lepelaar (spoonbill)",
+      "source_url": "https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/lepelaar"
+    },
+    {
+      "question": "About how many spoonbill pairs nested in the Netherlands around 1970?",
+      "choices": ["About 170", "About 17,000", "About 170,000"],
+      "answer_index": 0,
+      "hint": "It was a very low number, before their big comeback.",
+      "explanation": "Only about 170 pairs were left around 1970. Today there are thousands.",
+      "source_name": "Vogelbescherming Nederland: Lepelaar (spoonbill)",
+      "source_url": "https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/lepelaar"
+    },
+    {
+      "question": "Where do most Dutch spoonbills spend the winter?",
+      "choices": ["In the Arctic", "At the Banc d'Arguin in West Africa", "In Australia"],
+      "answer_index": 1,
+      "hint": "They hop from marsh to marsh, heading south.",
+      "explanation": "Most Dutch spoonbills winter at the Banc d'Arguin on the coast of West Africa.",
+      "source_name": "Vogelbescherming Nederland: Lepelaar (spoonbill)",
+      "source_url": "https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/lepelaar"
+    }
+  ]
+}

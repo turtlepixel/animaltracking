@@ -1,0 +1,64 @@
+{
+  "species": "Eurasian oystercatcher",
+  "cards": [
+    {
+      "title": "Easy to spot",
+      "body": "Oystercatchers are black on top and white underneath, with pink legs and a long, bright orange bill. Their call is a loud, sharp \"kleep, kleep!\"",
+      "source_name": "RSPB: Oystercatcher",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/oystercatcher"
+    },
+    {
+      "title": "Shell cracker",
+      "body": "Despite the name, their main food is shellfish such as mussels and cockles. They prise the shells open or hammer them with their strong bill.",
+      "source_name": "RSPB: Oystercatcher",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/oystercatcher"
+    },
+    {
+      "title": "Every bird has its trick",
+      "body": "Oystercatchers use different tricks to open shells, and the trick can change from bird to bird. Using the bill like a chisel wears it down and makes it blunter.",
+      "source_name": "Vogelbescherming Nederland: Scholekster (oystercatcher)",
+      "source_url": "https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/scholekster"
+    },
+    {
+      "title": "Rooftop nesters",
+      "body": "Most nest on the ground near the coast. But over the last 50 years more have moved inland, and some even nest on low roofs and in factory yards.",
+      "source_name": "RSPB: Oystercatcher",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/oystercatcher"
+    },
+    {
+      "title": "Long lives, fewer birds",
+      "body": "One ringed oystercatcher lived to over 41 years old. Yet their numbers are falling, and the species is now Near Threatened worldwide.",
+      "source_name": "BTO BirdFacts: Oystercatcher",
+      "source_url": "https://www.bto.org/understanding-birds/birdfacts/oystercatcher"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is an oystercatcher's main food?",
+      "choices": ["Oysters only", "Mussels and cockles", "Seaweed"],
+      "answer_index": 1,
+      "hint": "Its name is a bit of a trick!",
+      "explanation": "Despite the name, its main food is shellfish such as mussels and cockles.",
+      "source_name": "RSPB: Oystercatcher",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/oystercatcher"
+    },
+    {
+      "question": "What happens to the bill when it is used like a chisel?",
+      "choices": ["It gets blunter", "It turns black", "It grows longer"],
+      "answer_index": 0,
+      "hint": "Think about what happens to a pencil you use a lot.",
+      "explanation": "Chiselling at shells wears the bill down and makes it blunter.",
+      "source_name": "Vogelbescherming Nederland: Scholekster (oystercatcher)",
+      "source_url": "https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/scholekster"
+    },
+    {
+      "question": "How old was the oldest known ringed oystercatcher?",
+      "choices": ["About 5 years", "About 15 years", "Over 41 years"],
+      "answer_index": 2,
+      "hint": "It is much older than you might guess for a bird.",
+      "explanation": "One ringed oystercatcher lived to over 41 years old.",
+      "source_name": "BTO BirdFacts: Oystercatcher",
+      "source_url": "https://www.bto.org/understanding-birds/birdfacts/oystercatcher"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "species": "Lesser black-backed gull",
+  "cards": [
+    {
+      "title": "The dark-backed gull",
+      "body": "Lesser black-backed gulls are a little smaller than herring gulls. Adults have a dark grey to black back and wings, a yellow bill and yellow legs.",
+      "source_name": "RSPB: Lesser black-backed gull",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/lesser-black-backed-gull"
+    },
+    {
+      "title": "Followed by GPS",
+      "body": "Scientists fit these gulls with light, solar-powered GPS trackers. In nesting season the birds look for food over the North Sea, the English Channel, northern France, Belgium and the Netherlands.",
+      "source_name": "Stienen et al. 2016, ZooKeys: GPS tracking of gulls on the southern North Sea coast",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4740824/"
+    },
+    {
+      "title": "Winter in the south",
+      "body": "In autumn many of them fly south to spend the winter on the coasts of Spain, Portugal and north and west Africa. Others stay closer to home all year.",
+      "source_name": "BTO BirdFacts: Lesser black-backed gull",
+      "source_url": "https://www.bto.org/understanding-birds/birdfacts/lesser-black-backed-gull"
+    },
+    {
+      "title": "Island and rooftop homes",
+      "body": "They nest on remote islands along the coast, but also on the flat roofs of city buildings and factories. Most start nesting when they are about four years old.",
+      "source_name": "BTO BirdFacts: Lesser black-backed gull",
+      "source_url": "https://www.bto.org/understanding-birds/birdfacts/lesser-black-backed-gull"
+    },
+    {
+      "title": "A long life",
+      "body": "Gulls can live a long time. The oldest known lesser black-backed gull, recognised by the ring on its leg, lived to nearly 35 years old.",
+      "source_name": "BTO BirdFacts: Lesser black-backed gull",
+      "source_url": "https://www.bto.org/understanding-birds/birdfacts/lesser-black-backed-gull"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What colour are an adult lesser black-backed gull's legs?",
+      "choices": ["Pink", "Yellow", "Blue"],
+      "answer_index": 1,
+      "hint": "They match its bill.",
+      "explanation": "Adults have a yellow bill and yellow legs.",
+      "source_name": "RSPB: Lesser black-backed gull",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/lesser-black-backed-gull"
+    },
+    {
+      "question": "Where do GPS-tracked gulls look for food in nesting season?",
+      "choices": ["In the Amazon rainforest", "On Arctic sea ice", "Over the North Sea and nearby land"],
+      "answer_index": 2,
+      "hint": "Think of the sea next to Belgium and the Netherlands.",
+      "explanation": "Trackers show them feeding over the North Sea, the English Channel, northern France, Belgium and the Netherlands.",
+      "source_name": "Stienen et al. 2016, ZooKeys: GPS tracking of gulls on the southern North Sea coast",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4740824/"
+    },
+    {
+      "question": "Where do many of them fly for the winter?",
+      "choices": ["Spain, Portugal and Africa", "Greenland and Iceland", "The North Pole"],
+      "answer_index": 0,
+      "hint": "They head south, to warmer coasts.",
+      "explanation": "Many spend the winter on the coasts of Spain, Portugal and north and west Africa.",
+      "source_name": "BTO BirdFacts: Lesser black-backed gull",
+      "source_url": "https://www.bto.org/understanding-birds/birdfacts/lesser-black-backed-gull"
+    }
+  ]
+}

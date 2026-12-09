@@ -1,0 +1,79 @@
+{
+  "topic": {
+    "id": "plastic-in-the-sea",
+    "title": "Plastic in the sea",
+    "summary": "How plastic ends up in the ocean, and why it matters to sea animals.",
+    "biome": "ocean",
+    "icon": "eye",
+    "tone": "ocean",
+    "species": ["Loggerhead sea turtle", "Humpback whale"],
+    "position": 2
+  },
+  "cards": [
+    {
+      "title": "Is it a jellyfish?",
+      "body": "Sea turtles most often try to eat plastic bags and sheets, which can look like the jellyfish they hunt. Plastic inside a turtle can make it feel full, so it stops eating enough.",
+      "source_name": "NOAA Marine Debris Program: Ingestion",
+      "source_url": "https://marinedebris.noaa.gov/why-marine-debris-problem/ingestion"
+    },
+    {
+      "title": "Tiny pieces",
+      "body": "Big plastic slowly breaks into smaller and smaller bits. Pieces smaller than 5 millimetres, about the size of a pencil eraser, are called microplastics.",
+      "source_name": "NOAA Ocean Service: What are microplastics?",
+      "source_url": "https://oceanservice.noaa.gov/facts/microplastics.html"
+    },
+    {
+      "title": "Not an island",
+      "body": "Ocean 'garbage patches' are not floating islands of rubbish you could walk on. Much of the plastic in them is small floating pieces that are hard to see with your eyes.",
+      "source_name": "NOAA Ocean Service: How big is the Great Pacific Garbage Patch?",
+      "source_url": "https://oceanservice.noaa.gov/facts/garbagepatch.html"
+    },
+    {
+      "title": "Ghost fishing",
+      "body": "When fishing nets and traps are lost at sea, they can keep on 'fishing' by themselves. This ghost gear can trap and tangle sea animals for a long time.",
+      "source_name": "NOAA Ocean Service: What is ghost fishing?",
+      "source_url": "https://oceanservice.noaa.gov/facts/ghostfishing.html"
+    },
+    {
+      "title": "Tangled whales",
+      "body": "Humpback whales can get tangled in ropes, nets and other debris. Most humpbacks get caught at some point in their lives, though they are often able to shake the gear off.",
+      "source_name": "NOAA Fisheries: Humpback whale",
+      "source_url": "https://www.fisheries.noaa.gov/species/humpback-whale"
+    },
+    {
+      "title": "Bring your own",
+      "body": "Plastic bag handles can tangle animals, and thin plastic looks like prey in the water. Taking reusable bags and a reusable bottle when you go out helps keep plastic out of the sea.",
+      "source_name": "NOAA Marine Debris Program: At the store",
+      "source_url": "https://marinedebris.noaa.gov/how-help/store"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Why might a sea turtle try to eat a plastic bag?",
+      "choices": ["It smells like seaweed", "It looks like a jellyfish", "It is warm to touch"],
+      "answer_index": 1,
+      "hint": "Think about what a floating, see-through bag looks like underwater.",
+      "explanation": "Plastic bags and sheets can look like the jellyfish that sea turtles hunt.",
+      "source_name": "NOAA Marine Debris Program: Ingestion",
+      "source_url": "https://marinedebris.noaa.gov/why-marine-debris-problem/ingestion"
+    },
+    {
+      "question": "What are microplastics?",
+      "choices": ["Plastic pieces smaller than 5 millimetres", "Islands of plastic", "Toy fish made of plastic"],
+      "answer_index": 0,
+      "hint": "The word 'micro' means very small.",
+      "explanation": "Microplastics are plastic pieces smaller than 5 millimetres, about the size of a pencil eraser.",
+      "source_name": "NOAA Ocean Service: What are microplastics?",
+      "source_url": "https://oceanservice.noaa.gov/facts/microplastics.html"
+    },
+    {
+      "question": "What is 'ghost fishing'?",
+      "choices": ["Fishing at night", "Fishing with a see-through rod", "Lost nets and traps still catching animals"],
+      "answer_index": 2,
+      "hint": "Nobody is holding the net any more, but it keeps working.",
+      "explanation": "Ghost fishing is when lost nets and traps keep trapping and tangling sea animals.",
+      "source_name": "NOAA Ocean Service: What is ghost fishing?",
+      "source_url": "https://oceanservice.noaa.gov/facts/ghostfishing.html"
+    }
+  ]
+}

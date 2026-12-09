@@ -1,0 +1,64 @@
+{
+  "species": "Gray wolf",
+  "cards": [
+    {
+      "title": "A family called a pack",
+      "body": "Most wolf packs have five to eight wolves. A pack is really a family: a parent pair and their young.",
+      "source_name": "Smithsonian's National Zoo: Gray wolf",
+      "source_url": "https://nationalzoo.si.edu/animals/gray-wolf"
+    },
+    {
+      "title": "Every voice is different",
+      "body": "Each wolf has its own howl. Howling keeps the pack together and can lead a lost wolf back home. Other wolves can hear it about 10 kilometres away.",
+      "source_name": "Smithsonian's National Zoo: Gray wolf",
+      "source_url": "https://nationalzoo.si.edu/animals/gray-wolf"
+    },
+    {
+      "title": "Teamwork at dinner time",
+      "body": "Wolves hunt together as a team. Working as a pack, they can catch animals much bigger than a wolf, like moose, deer and bison.",
+      "source_name": "Smithsonian's National Zoo: Gray wolf",
+      "source_url": "https://nationalzoo.si.edu/animals/gray-wolf"
+    },
+    {
+      "title": "Tiny pups in a den",
+      "body": "A mother wolf usually has about six pups in a den. They are born blind and deaf, and their eyes open when they are about two weeks old.",
+      "source_name": "Smithsonian's National Zoo: Gray wolf",
+      "source_url": "https://nationalzoo.si.edu/animals/gray-wolf"
+    },
+    {
+      "title": "The biggest wild dog",
+      "body": "Gray wolves are the largest wild members of the dog family. Sharp senses of smell, hearing and sight help them find their food and each other.",
+      "source_name": "U.S. Fish & Wildlife Service: Gray wolf",
+      "source_url": "https://www.fws.gov/species/gray-wolf-canis-lupus"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Who usually makes up a wolf pack?",
+      "choices": ["A family of parents and their young", "Wolves who just met", "Only grown-up brothers"],
+      "answer_index": 0,
+      "hint": "Think about who you live with at home.",
+      "explanation": "A pack is a family: a parent pair and their young, usually five to eight wolves.",
+      "source_name": "Smithsonian's National Zoo: Gray wolf",
+      "source_url": "https://nationalzoo.si.edu/animals/gray-wolf"
+    },
+    {
+      "question": "Why do wolves howl?",
+      "choices": ["To scare away birds", "To clear their throats", "To keep the pack together"],
+      "answer_index": 2,
+      "hint": "It helps a wolf that has wandered off.",
+      "explanation": "Howling keeps the pack together and can lead a lost wolf back home.",
+      "source_name": "Smithsonian's National Zoo: Gray wolf",
+      "source_url": "https://nationalzoo.si.edu/animals/gray-wolf"
+    },
+    {
+      "question": "What are wolf pups like when they are born?",
+      "choices": ["Able to run fast", "Blind and deaf", "Already able to howl"],
+      "answer_index": 1,
+      "hint": "Their eyes stay closed for the first couple of weeks.",
+      "explanation": "Wolf pups are born blind and deaf. Their eyes open when they are about two weeks old.",
+      "source_name": "Smithsonian's National Zoo: Gray wolf",
+      "source_url": "https://nationalzoo.si.edu/animals/gray-wolf"
+    }
+  ]
+}

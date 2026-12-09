@@ -1,0 +1,73 @@
+{
+  "topic": {
+    "id": "losing-a-home",
+    "title": "Losing a home",
+    "summary": "Why wild places are shrinking, and how animals can be helped.",
+    "biome": "forest",
+    "icon": "pine",
+    "tone": "forest",
+    "species": ["Gray wolf", "Eurasian curlew"],
+    "position": 2
+  },
+  "cards": [
+    {
+      "title": "A place to live",
+      "body": "A habitat is an animal's home: where it finds food, water and shelter. Losing habitat, along with hunting and overfishing, is one of the biggest threats to wild animals.",
+      "source_name": "Our World in Data: The 2024 Living Planet Index",
+      "source_url": "https://ourworldindata.org/2024-living-planet-index"
+    },
+    {
+      "title": "Forests cut down",
+      "body": "From 2015 to 2025, about 10.9 million hectares of forest were cut down each year. That is over 100,000 square kilometres a year. It is slower than before, but still a lot.",
+      "source_name": "FAO: Global deforestation slows, but forests remain under pressure (2025)",
+      "source_url": "https://www.fao.org/newsroom/detail/global-deforestation-slows--but-forests-remain-under-pressure--fao-report-shows/en"
+    },
+    {
+      "title": "Making room for farms",
+      "body": "The main reason forests are cleared is to make more room for farming.",
+      "source_name": "FAO: The State of the World's Forests 2020",
+      "source_url": "https://www.fao.org/interactive/state-of-forests/2020/en/"
+    },
+    {
+      "title": "Curlews lose their meadows",
+      "body": "The UK has lost around half of its breeding curlews since the mid-1990s. Changes in farming have left fewer of the meadows where curlews nest and raise chicks.",
+      "source_name": "RSPB: Priority Species Spotlight – Curlew",
+      "source_url": "https://www.rspb.org.uk/helping-nature/what-we-do/protecting-species-and-habitats/species-spotlight/species-spotlight-curlew"
+    },
+    {
+      "title": "Bridges for wildlife",
+      "body": "In Banff National Park, Canada, 44 bridges and tunnels help animals cross a busy highway. Wolves and grizzly bears like wide bridges. Crashes with wildlife have dropped by over 80%.",
+      "source_name": "Parks Canada: Wildlife crossing structures (Banff)",
+      "source_url": "https://parks.canada.ca/pn-np/ab/banff/nature/conservation/transport/tch-rtc/passages-crossings"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is the main reason forests are cleared?",
+      "choices": ["To make room for farms", "Because the trees get too old", "To make space for zoos"],
+      "answer_index": 0,
+      "hint": "Think about where much of our food is grown.",
+      "explanation": "Most forest is cleared to make more room for farming.",
+      "source_name": "FAO: The State of the World's Forests 2020",
+      "source_url": "https://www.fao.org/interactive/state-of-forests/2020/en/"
+    },
+    {
+      "question": "Why are curlews in trouble in the UK?",
+      "choices": ["There are too many curlews", "Winters are too cold", "Fewer meadows to nest in"],
+      "answer_index": 2,
+      "hint": "Curlews raise their chicks on the ground in grassy places.",
+      "explanation": "Changes in farming have left fewer of the meadows where curlews nest.",
+      "source_name": "RSPB: Priority Species Spotlight – Curlew",
+      "source_url": "https://www.rspb.org.uk/helping-nature/what-we-do/protecting-species-and-habitats/species-spotlight/species-spotlight-curlew"
+    },
+    {
+      "question": "What helps wolves and bears cross a busy highway in Banff?",
+      "choices": ["Traffic lights for animals", "Wildlife bridges and tunnels", "Ferries"],
+      "answer_index": 1,
+      "hint": "They go over or under the road instead of across it.",
+      "explanation": "Banff has 44 wildlife bridges and tunnels, and crashes with wildlife have dropped by more than 80%.",
+      "source_name": "Parks Canada: Wildlife crossing structures (Banff)",
+      "source_url": "https://parks.canada.ca/pn-np/ab/banff/nature/conservation/transport/tch-rtc/passages-crossings"
+    }
+  ]
+}

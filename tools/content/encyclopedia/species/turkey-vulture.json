@@ -1,0 +1,64 @@
+{
+  "species": "Turkey vulture",
+  "cards": [
+    {
+      "title": "A nose for food",
+      "body": "Most birds have a poor sense of smell, but the turkey vulture has a very good one. It sniffs out animals that have died, and it prefers them fresh.",
+      "source_name": "Audubon Guide to North American Birds: Turkey vulture",
+      "source_url": "https://www.audubon.org/field-guide/bird/turkey-vulture"
+    },
+    {
+      "title": "Gas leak detectives",
+      "body": "Since the 1930s a strong-smelling chemical has been added to gas pipelines. Turkey vultures notice the smell, so vultures gathering over a pipeline can help engineers find a leak.",
+      "source_name": "Buffalo Bill Center of the West: Exploring the turkey vulture's sense of smell",
+      "source_url": "https://centerofthewest.org/2026/06/19/exploring-the-turkey-vultures-sense-of-smell/"
+    },
+    {
+      "title": "Finding food under the trees",
+      "body": "In thick tropical forests, turkey vultures find food almost only by smell, even under the trees. Black vultures follow them down through the leaves to feed too.",
+      "source_name": "Buffalo Bill Center of the West: Exploring the turkey vulture's sense of smell",
+      "source_url": "https://centerofthewest.org/2026/06/19/exploring-the-turkey-vultures-sense-of-smell/"
+    },
+    {
+      "title": "Wings in a V",
+      "body": "Turkey vultures soar high over the land on long wings held up in a shallow V shape. When they take off, they flap with deep, heavy wingbeats.",
+      "source_name": "Audubon Guide to North American Birds: Turkey vulture",
+      "source_url": "https://www.audubon.org/field-guide/bird/turkey-vulture"
+    },
+    {
+      "title": "Travelling in flocks",
+      "body": "Turkey vultures migrate in flocks and can travel long distances without eating. Birds from the north may fly all the way to South America.",
+      "source_name": "Audubon Guide to North American Birds: Turkey vulture",
+      "source_url": "https://www.audubon.org/field-guide/bird/turkey-vulture"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which sense does a turkey vulture use to find food?",
+      "choices": ["Smell", "Hearing", "Touch"],
+      "answer_index": 0,
+      "hint": "Most birds are not very good at this one.",
+      "explanation": "Unlike most birds, the turkey vulture has a very good sense of smell.",
+      "source_name": "Audubon Guide to North American Birds: Turkey vulture",
+      "source_url": "https://www.audubon.org/field-guide/bird/turkey-vulture"
+    },
+    {
+      "question": "How can turkey vultures help engineers?",
+      "choices": ["By digging up pipes", "By gathering over gas leaks", "By chasing away other birds"],
+      "answer_index": 1,
+      "hint": "Gas companies add a strong smell to the gas.",
+      "explanation": "Turkey vultures notice the smell added to gas, so they can gather over a leaking pipeline.",
+      "source_name": "Buffalo Bill Center of the West: Exploring the turkey vulture's sense of smell",
+      "source_url": "https://centerofthewest.org/2026/06/19/exploring-the-turkey-vultures-sense-of-smell/"
+    },
+    {
+      "question": "How does a turkey vulture hold its wings when it soars?",
+      "choices": ["Flat and straight", "Folded tight to its body", "Held up in a shallow V"],
+      "answer_index": 2,
+      "hint": "Think of a letter of the alphabet.",
+      "explanation": "Turkey vultures soar with their long wings held up in a shallow V shape.",
+      "source_name": "Audubon Guide to North American Birds: Turkey vulture",
+      "source_url": "https://www.audubon.org/field-guide/bird/turkey-vulture"
+    }
+  ]
+}

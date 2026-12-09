@@ -1,0 +1,73 @@
+{
+  "topic": {
+    "id": "how-satellite-tags-work",
+    "title": "How satellite tags work",
+    "summary": "How scientists follow wild animals from space.",
+    "biome": null,
+    "icon": "satellite",
+    "tone": "coral",
+    "species": ["Loggerhead sea turtle"],
+    "position": 2
+  },
+  "cards": [
+    {
+      "title": "A tag that knows where it is",
+      "body": "A GPS collar or tag works with satellites high above Earth. Scientists can set it to record where the animal is several times a day, then read the data online.",
+      "source_name": "Missouri Department of Conservation: Nature Lab (GPS collars)",
+      "source_url": "https://mdc.mo.gov/magazines/missouri-conservationist/2025-07/nature-lab"
+    },
+    {
+      "title": "Messages to space",
+      "body": "Argos tags send short messages, less than a second long, to satellites passing 650 to 850 km overhead. The satellites pass the messages down to stations on the ground.",
+      "source_name": "Argos (CLS): How Argos works",
+      "source_url": "https://www.argos-system.org/about-argos/how-argos-works/"
+    },
+    {
+      "title": "Small and solar-powered",
+      "body": "Some bird tags weigh just over 4 grams and have a tiny solar panel to recharge the battery. As a satellite passes, a change in the tag's signal lets the system work out where the bird is.",
+      "source_name": "BTO: Cuckoo Tracking Project – tracking technology",
+      "source_url": "https://www.bto.org/get-involved/volunteer/projects/cuckoo-tracking/tracking-technology"
+    },
+    {
+      "title": "Made to fall off",
+      "body": "On sea turtles, a tag is fixed to the shell. It does not harm the turtle. In the end it falls off, when the glue wears out or the turtle sheds that part of its shell as it grows.",
+      "source_name": "NOAA Fisheries: Tagging sea turtles",
+      "source_url": "https://www.fisheries.noaa.gov/feature-story/tagging-sea-turtles"
+    },
+    {
+      "title": "Shared with the world",
+      "body": "Many researchers keep their tracking data on Movebank, which holds over 12 billion animal locations from more than 10,000 studies. Each researcher decides if and when to share data publicly.",
+      "source_name": "Movebank: About Movebank",
+      "source_url": "https://www.movebank.org/cms/movebank-content/about-movebank"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Where does an Argos tag send its messages?",
+      "choices": ["To the nearest lighthouse", "To satellites passing overhead", "To other animals"],
+      "answer_index": 1,
+      "hint": "Look up – very far up.",
+      "explanation": "Argos tags send short messages to satellites, which pass them down to stations on the ground.",
+      "source_name": "Argos (CLS): How Argos works",
+      "source_url": "https://www.argos-system.org/about-argos/how-argos-works/"
+    },
+    {
+      "question": "What happens to a sea turtle's tag in the end?",
+      "choices": ["It falls off", "It stays on forever", "It turns into shell"],
+      "answer_index": 0,
+      "hint": "The glue does not last for ever, and turtles shed bits of shell as they grow.",
+      "explanation": "The tag falls off when the glue wears out or the turtle sheds that part of its shell.",
+      "source_name": "NOAA Fisheries: Tagging sea turtles",
+      "source_url": "https://www.fisheries.noaa.gov/feature-story/tagging-sea-turtles"
+    },
+    {
+      "question": "What is Movebank?",
+      "choices": ["A bank for animals' money", "A kind of tag", "An online home for tracking data"],
+      "answer_index": 2,
+      "hint": "It holds billions of animal locations.",
+      "explanation": "Movebank is an online place where researchers keep and share animal tracking data.",
+      "source_name": "Movebank: About Movebank",
+      "source_url": "https://www.movebank.org/cms/movebank-content/about-movebank"
+    }
+  ]
+}

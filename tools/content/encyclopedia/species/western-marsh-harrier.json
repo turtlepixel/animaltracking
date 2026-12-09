@@ -1,0 +1,64 @@
+{
+  "species": "Western marsh harrier",
+  "cards": [
+    {
+      "title": "The biggest harrier",
+      "body": "The marsh harrier is the largest of the harriers, with wings about 1.2 metres across. In the air it holds its wings up in a V shape.",
+      "source_name": "The Wildlife Trusts: Marsh harrier",
+      "source_url": "https://www.wildlifetrusts.org/wildlife-explorer/birds/birds-prey/marsh-harrier"
+    },
+    {
+      "title": "Low over the reeds",
+      "body": "It hunts by flying slowly and low over reedbeds, then dropping down onto small birds, rodents and even frogs.",
+      "source_name": "RSPB: Marsh harrier",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/marsh-harrier"
+    },
+    {
+      "title": "Different outfits",
+      "body": "Females are bigger than males. They are dark brown with a creamy crown and throat. Adult males have grey in their wings, black wingtips and a grey tail.",
+      "source_name": "Vogelbescherming Nederland: Bruine kiekendief (marsh harrier)",
+      "source_url": "https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/bruine-kiekendief"
+    },
+    {
+      "title": "The sky dance",
+      "body": "Marsh harriers nest in large reedbeds. To court a mate, the male climbs high and tumbles down through the sky. Sometimes a female joins in and they grab talons in mid-air.",
+      "source_name": "The Wildlife Trusts: Marsh harrier",
+      "source_url": "https://www.wildlifetrusts.org/wildlife-explorer/birds/birds-prey/marsh-harrier"
+    },
+    {
+      "title": "Back from the brink",
+      "body": "In 1971 just one pair was left nesting in the UK. With protection they came back, and now around 700 pairs breed there. Most fly to Africa for the winter.",
+      "source_name": "RSPB: Marsh harrier",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/marsh-harrier"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What shape do a marsh harrier's wings make in the air?",
+      "choices": ["A V shape", "Flat like a plank", "Bent like an M"],
+      "answer_index": 0,
+      "hint": "It holds its wings up, not flat.",
+      "explanation": "Marsh harriers hold their wings up in a V shape as they fly.",
+      "source_name": "The Wildlife Trusts: Marsh harrier",
+      "source_url": "https://www.wildlifetrusts.org/wildlife-explorer/birds/birds-prey/marsh-harrier"
+    },
+    {
+      "question": "How many marsh harrier pairs were nesting in the UK in 1971?",
+      "choices": ["About 700", "Just one", "About 10,000"],
+      "answer_index": 1,
+      "hint": "They nearly disappeared completely.",
+      "explanation": "In 1971 just one pair was left. Now around 700 pairs breed in the UK.",
+      "source_name": "RSPB: Marsh harrier",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/marsh-harrier"
+    },
+    {
+      "question": "Which marsh harrier is bigger?",
+      "choices": ["The male", "They are the same size", "The female"],
+      "answer_index": 2,
+      "hint": "Think about the card on their different outfits.",
+      "explanation": "Female marsh harriers are bigger than males.",
+      "source_name": "Vogelbescherming Nederland: Bruine kiekendief (marsh harrier)",
+      "source_url": "https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/bruine-kiekendief"
+    }
+  ]
+}

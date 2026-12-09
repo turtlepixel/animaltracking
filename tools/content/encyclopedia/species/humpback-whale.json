@@ -1,0 +1,64 @@
+{
+  "species": "Humpback whale",
+  "cards": [
+    {
+      "title": "The big-winged whale",
+      "body": "A humpback's scientific name means \"big-winged New Englander\". The \"wings\" are its very long front flippers.",
+      "source_name": "NOAA Fisheries: Humpback whale",
+      "source_url": "https://www.fisheries.noaa.gov/species/humpback-whale"
+    },
+    {
+      "title": "Songs of the sea",
+      "body": "Scientists think only male humpbacks sing. A singing session can last from five minutes to more than a whole day, and the males in one area all sing the same song.",
+      "source_name": "NOAA Office of National Marine Sanctuaries: Unravelling mysteries of humpback whale song",
+      "source_url": "https://sanctuaries.noaa.gov/news/sep22/mysteries-of-humpback-whale-song.html"
+    },
+    {
+      "title": "Nets made of bubbles",
+      "body": "Humpbacks can work as a team, blowing curtains of bubbles to trap krill and small fish. Then they lunge up through the bubbles with their mouths wide open.",
+      "source_name": "NOAA Fisheries: Humpback whale",
+      "source_url": "https://www.fisheries.noaa.gov/species/humpback-whale"
+    },
+    {
+      "title": "Ocean road trips",
+      "body": "Some humpbacks swim about 8,000 kilometres between warm tropical waters, where they breed, and colder waters full of food.",
+      "source_name": "NOAA Fisheries: Humpback whale",
+      "source_url": "https://www.fisheries.noaa.gov/species/humpback-whale"
+    },
+    {
+      "title": "A tail like a fingerprint",
+      "body": "The patterns, shape and scars on every humpback's tail are different. Scientists use them like fingerprints to tell one whale from another.",
+      "source_name": "NOAA Fisheries: Humpback whale",
+      "source_url": "https://www.fisheries.noaa.gov/species/humpback-whale"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What do humpbacks use bubbles for?",
+      "choices": ["Keeping warm", "Talking to boats", "Trapping krill and small fish"],
+      "answer_index": 2,
+      "hint": "Think about dinner time.",
+      "explanation": "Humpbacks blow curtains of bubbles to trap krill and small fish, then lunge up to gulp them.",
+      "source_name": "NOAA Fisheries: Humpback whale",
+      "source_url": "https://www.fisheries.noaa.gov/species/humpback-whale"
+    },
+    {
+      "question": "How do scientists tell one humpback from another?",
+      "choices": ["By the patterns on its tail", "By counting its teeth", "By the colour of its eyes"],
+      "answer_index": 0,
+      "hint": "It works a bit like your fingerprints.",
+      "explanation": "The patterns, shape and scars on each humpback's tail are different, so they work like fingerprints.",
+      "source_name": "NOAA Fisheries: Humpback whale",
+      "source_url": "https://www.fisheries.noaa.gov/species/humpback-whale"
+    },
+    {
+      "question": "Which humpbacks do scientists think sing?",
+      "choices": ["Only the babies", "The males", "Only the mothers"],
+      "answer_index": 1,
+      "hint": "Not the calves, and not their mums.",
+      "explanation": "Scientists think only male humpbacks sing, and the males in one area all sing the same song.",
+      "source_name": "NOAA Office of National Marine Sanctuaries: Unravelling mysteries of humpback whale song",
+      "source_url": "https://sanctuaries.noaa.gov/news/sep22/mysteries-of-humpback-whale-song.html"
+    }
+  ]
+}

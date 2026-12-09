@@ -1,0 +1,64 @@
+{
+  "species": "Galápagos giant tortoise",
+  "cards": [
+    {
+      "title": "Islands named after tortoises",
+      "body": "Spanish sailors who reached these islands in 1535 found so many giant tortoises that they named the islands after them. \"Galápago\" is Spanish for tortoise.",
+      "source_name": "National Geographic: Galápagos tortoise",
+      "source_url": "https://www.nationalgeographic.com/animals/reptiles/facts/galapagos-tortoise"
+    },
+    {
+      "title": "More than 100 birthdays",
+      "body": "Galápagos tortoises are among the longest-living land animals. On average they live more than 100 years, and the oldest on record reached 175.",
+      "source_name": "National Geographic: Galápagos tortoise",
+      "source_url": "https://www.nationalgeographic.com/animals/reptiles/facts/galapagos-tortoise"
+    },
+    {
+      "title": "A year without a meal",
+      "body": "A slow body and lots of stored water mean a giant tortoise can survive up to a year without eating or drinking.",
+      "source_name": "National Geographic: Galápagos tortoise",
+      "source_url": "https://www.nationalgeographic.com/animals/reptiles/facts/galapagos-tortoise"
+    },
+    {
+      "title": "Domes and saddles",
+      "body": "Tortoises in cooler, greener places have dome-shaped shells. In dry places, many have saddle-shaped shells that let them stretch their necks up to reach tall cacti.",
+      "source_name": "National Geographic: Galápagos tortoise",
+      "source_url": "https://www.nationalgeographic.com/animals/reptiles/facts/galapagos-tortoise"
+    },
+    {
+      "title": "Up the mountain and back",
+      "body": "In the dry season, grown-up tortoises walk up to 10 kilometres into the highlands, where fog keeps plants growing. Young tortoises stay in the lowlands all year.",
+      "source_name": "Max Planck Society: Galapagos tortoises are a migrating species",
+      "source_url": "https://www.mpg.de/6640569/galapagos-tortoises"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "How long do Galápagos tortoises live on average?",
+      "choices": ["About 10 years", "More than 100 years", "About 30 years"],
+      "answer_index": 1,
+      "hint": "They are among the longest-living land animals in the world.",
+      "explanation": "On average they live more than 100 years, and the oldest on record reached 175.",
+      "source_name": "National Geographic: Galápagos tortoise",
+      "source_url": "https://www.nationalgeographic.com/animals/reptiles/facts/galapagos-tortoise"
+    },
+    {
+      "question": "Which tortoises walk up into the highlands in the dry season?",
+      "choices": ["Only the grown-ups", "Only the young ones", "Every tortoise, young and old"],
+      "answer_index": 0,
+      "hint": "The little ones stay behind in the lowlands.",
+      "explanation": "Only grown-up tortoises make the trip. Young tortoises stay in the lowlands all year.",
+      "source_name": "Max Planck Society: Galapagos tortoises are a migrating species",
+      "source_url": "https://www.mpg.de/6640569/galapagos-tortoises"
+    },
+    {
+      "question": "What does a saddle-shaped shell help a tortoise reach?",
+      "choices": ["Deep water", "Shady caves", "Tall cacti"],
+      "answer_index": 2,
+      "hint": "The shell lets it stretch its neck up high.",
+      "explanation": "A saddle-shaped shell lets a tortoise stretch its neck up to reach tall cacti.",
+      "source_name": "National Geographic: Galápagos tortoise",
+      "source_url": "https://www.nationalgeographic.com/animals/reptiles/facts/galapagos-tortoise"
+    }
+  ]
+}

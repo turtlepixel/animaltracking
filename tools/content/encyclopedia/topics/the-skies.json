@@ -1,0 +1,79 @@
+{
+  "topic": {
+    "id": "the-skies",
+    "title": "The skies",
+    "summary": "Birds that fish, sniff, sweep and dance their way through life.",
+    "biome": "skies",
+    "icon": "bird",
+    "tone": "skies",
+    "species": ["Osprey", "Turkey vulture", "Eurasian spoonbill", "Eurasian oystercatcher", "European herring gull", "Western marsh harrier"],
+    "position": 1
+  },
+  "cards": [
+    {
+      "title": "The fishing hawk",
+      "body": "An osprey eats almost nothing but fish. It hovers over the water, then plunges in feet-first and grabs a fish with its sharp talons.",
+      "source_name": "Audubon Guide to North American Birds: Osprey",
+      "source_url": "https://www.audubon.org/field-guide/bird/osprey"
+    },
+    {
+      "title": "A nose for dinner",
+      "body": "Most birds have a poor sense of smell, but the turkey vulture can find food by its smell. It soars high with its wings held in a shallow V.",
+      "source_name": "Audubon Guide to North American Birds: Turkey vulture",
+      "source_url": "https://www.audubon.org/field-guide/bird/turkey-vulture"
+    },
+    {
+      "title": "Sweeping for supper",
+      "body": "Spoonbills are tall white water birds with long, broad black bills. They feed by sweeping their bills from side to side through shallow water.",
+      "source_name": "RSPB: Spoonbill",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/spoonbill"
+    },
+    {
+      "title": "A bill like a tool",
+      "body": "The oystercatcher has a long, bright orange bill. It uses its strong bill to prise open or hammer mussels and cockles to get at the food inside.",
+      "source_name": "RSPB: Oystercatcher",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/oystercatcher"
+    },
+    {
+      "title": "Making rain",
+      "body": "Herring gulls patter their feet on the ground like falling rain to bring worms up to the surface. Their chicks peck the red spot on a parent's beak to say they are hungry.",
+      "source_name": "RSPB: Herring gull",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/herring-gull"
+    },
+    {
+      "title": "A dance in the air",
+      "body": "Marsh harriers fly low over reedbeds with their wings in a V. In spring, a male may perform a sky dance, and a female can flip upside down and lock talons with him in mid-air.",
+      "source_name": "RSPB: Marsh harrier",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/marsh-harrier"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does an osprey eat?",
+      "choices": ["Berries", "Almost only fish", "Mostly mice"],
+      "answer_index": 1,
+      "hint": "It plunges into the water to catch its dinner.",
+      "explanation": "Ospreys eat almost nothing but fish, which they grab with their talons.",
+      "source_name": "Audubon Guide to North American Birds: Osprey",
+      "source_url": "https://www.audubon.org/field-guide/bird/osprey"
+    },
+    {
+      "question": "How does a turkey vulture find its food?",
+      "choices": ["By smell", "By listening for squeaks", "By following ships"],
+      "answer_index": 0,
+      "hint": "Most birds are not good at this, but the turkey vulture is.",
+      "explanation": "Unlike most birds, the turkey vulture can find food by its smell.",
+      "source_name": "Audubon Guide to North American Birds: Turkey vulture",
+      "source_url": "https://www.audubon.org/field-guide/bird/turkey-vulture"
+    },
+    {
+      "question": "How does a herring gull bring worms up from the ground?",
+      "choices": ["By singing to them", "By digging with its beak", "By pattering its feet like rain"],
+      "answer_index": 2,
+      "hint": "Worms come up when the ground gets wet.",
+      "explanation": "Herring gulls patter their feet like falling rain to bring worms to the surface.",
+      "source_name": "RSPB: Herring gull",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/herring-gull"
+    }
+  ]
+}

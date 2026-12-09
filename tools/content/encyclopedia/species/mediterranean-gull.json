@@ -1,0 +1,64 @@
+{
+  "species": "Mediterranean gull",
+  "cards": [
+    {
+      "title": "A truly black head",
+      "body": "In summer an adult has a jet-black head with a white ring around each eye, a thick blood-red bill and red legs. In winter the black fades to a dark smudge behind the eye.",
+      "source_name": "Vogelbescherming Nederland: Zwartkopmeeuw (Mediterranean gull)",
+      "source_url": "https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/zwartkopmeeuw"
+    },
+    {
+      "title": "Not very Mediterranean",
+      "body": "Despite its name, this gull is quite scarce on Mediterranean coasts. Its main nesting area is around the Black Sea.",
+      "source_name": "BTO BirdFacts: Mediterranean gull",
+      "source_url": "https://www.bto.org/understanding-birds/birdfacts/mediterranean-gull"
+    },
+    {
+      "title": "Bug hunter",
+      "body": "It eats mostly insects, such as leatherjackets, beetles and caterpillars. It walks across fields and mudflats to find them, and sometimes catches insects in mid-air.",
+      "source_name": "Vogelbescherming Nederland: Zwartkopmeeuw (Mediterranean gull)",
+      "source_url": "https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/zwartkopmeeuw"
+    },
+    {
+      "title": "Moving in with the neighbours",
+      "body": "When Mediterranean gulls start a new colony in western Europe, it often begins with just a few pairs nesting among black-headed gulls.",
+      "source_name": "Vogelbescherming Nederland: Zwartkopmeeuw (Mediterranean gull)",
+      "source_url": "https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/zwartkopmeeuw"
+    },
+    {
+      "title": "A newcomer",
+      "body": "The first pair of Mediterranean gulls nested in the UK in 1968. Their numbers have grown a lot since then, and they have spread to Ireland too.",
+      "source_name": "BTO BirdFacts: Mediterranean gull",
+      "source_url": "https://www.bto.org/understanding-birds/birdfacts/mediterranean-gull"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Where is the Mediterranean gull's main nesting area?",
+      "choices": ["All around the Mediterranean Sea", "Around the Black Sea", "In the Arctic"],
+      "answer_index": 1,
+      "hint": "Its name is a bit of a trick!",
+      "explanation": "Despite its name, it is scarce on Mediterranean coasts. Its main nesting area is around the Black Sea.",
+      "source_name": "BTO BirdFacts: Mediterranean gull",
+      "source_url": "https://www.bto.org/understanding-birds/birdfacts/mediterranean-gull"
+    },
+    {
+      "question": "What does a Mediterranean gull mostly eat?",
+      "choices": ["Seaweed", "Big fish", "Insects"],
+      "answer_index": 2,
+      "hint": "Think of beetles and caterpillars.",
+      "explanation": "It eats mostly insects, such as leatherjackets, beetles and caterpillars.",
+      "source_name": "Vogelbescherming Nederland: Zwartkopmeeuw (Mediterranean gull)",
+      "source_url": "https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/zwartkopmeeuw"
+    },
+    {
+      "question": "What colour is an adult's bill in summer?",
+      "choices": ["Blood red", "Yellow", "Black"],
+      "answer_index": 0,
+      "hint": "Its legs are the same colour.",
+      "explanation": "In summer an adult has a thick, blood-red bill and red legs.",
+      "source_name": "Vogelbescherming Nederland: Zwartkopmeeuw (Mediterranean gull)",
+      "source_url": "https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/zwartkopmeeuw"
+    }
+  ]
+}

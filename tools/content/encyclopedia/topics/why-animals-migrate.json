@@ -1,0 +1,73 @@
+{
+  "topic": {
+    "id": "why-animals-migrate",
+    "title": "Why animals migrate",
+    "summary": "Long journeys to find food, warmth and a safe place to raise young.",
+    "biome": null,
+    "icon": "route",
+    "tone": "gold",
+    "species": ["Humpback whale", "Osprey", "Loggerhead sea turtle", "Western marsh harrier"],
+    "position": 1
+  },
+  "cards": [
+    {
+      "title": "Food here, babies there",
+      "body": "Humpback whales feed in cold waters that are full of food. They breed in warm tropical waters. Some swim about 8,000 km (5,000 miles) between the two.",
+      "source_name": "NOAA Fisheries: Humpback whale",
+      "source_url": "https://www.fisheries.noaa.gov/species/humpback-whale"
+    },
+    {
+      "title": "Winter in Africa",
+      "body": "Most ospreys that nest in the UK fly south to spend the winter in West Africa. They come back in spring, arriving around March.",
+      "source_name": "RSPB: Osprey",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/osprey"
+    },
+    {
+      "title": "Back to the beach",
+      "body": "A female loggerhead turtle usually returns to lay her eggs near the beach where she hatched, decades earlier.",
+      "source_name": "NOAA Fisheries: Loggerhead turtle",
+      "source_url": "https://www.fisheries.noaa.gov/species/loggerhead-turtle"
+    },
+    {
+      "title": "Finding the way",
+      "body": "Birds use many clues to find their way: landmarks below them, the sun by day and the stars at night. Many seem to sense Earth's magnetic field too.",
+      "source_name": "American Bird Conservancy: How do birds navigate during migration?",
+      "source_url": "https://abcbirds.org/news/bhow-do-birds-navigate-migration/"
+    },
+    {
+      "title": "Changing plans",
+      "body": "Marsh harriers usually come to the UK in spring to breed, then fly back to Africa in autumn. But many now stay in the UK for the winter instead.",
+      "source_name": "RSPB: Marsh harrier",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/marsh-harrier"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Why do humpback whales swim to warm tropical waters?",
+      "choices": ["To find more krill", "To breed", "To get away from ice"],
+      "answer_index": 1,
+      "hint": "They do their feeding in the cold waters.",
+      "explanation": "Humpbacks feed in cold waters and breed in warm tropical waters.",
+      "source_name": "NOAA Fisheries: Humpback whale",
+      "source_url": "https://www.fisheries.noaa.gov/species/humpback-whale"
+    },
+    {
+      "question": "Where do most UK ospreys spend the winter?",
+      "choices": ["Iceland", "Antarctica", "West Africa"],
+      "answer_index": 2,
+      "hint": "They fly south, somewhere warm.",
+      "explanation": "Most ospreys that nest in the UK spend the winter in West Africa.",
+      "source_name": "RSPB: Osprey",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/osprey"
+    },
+    {
+      "question": "Which of these helps birds find their way when they migrate?",
+      "choices": ["The sun and the stars", "Road signs", "Following boats"],
+      "answer_index": 0,
+      "hint": "Look up – by day and by night.",
+      "explanation": "Birds use the sun by day, the stars at night, landmarks and Earth's magnetic field.",
+      "source_name": "American Bird Conservancy: How do birds navigate during migration?",
+      "source_url": "https://abcbirds.org/news/bhow-do-birds-navigate-migration/"
+    }
+  ]
+}

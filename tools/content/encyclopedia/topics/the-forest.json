@@ -1,0 +1,73 @@
+{
+  "topic": {
+    "id": "the-forest",
+    "title": "The forest",
+    "summary": "Forests are home to most of the animals that live on land.",
+    "biome": "forest",
+    "icon": "tree",
+    "tone": "forest",
+    "species": ["Gray wolf"],
+    "position": 1
+  },
+  "cards": [
+    {
+      "title": "A third of the land",
+      "body": "Forests cover about 32 percent of all the land on Earth – roughly one third.",
+      "source_name": "FAO: Global deforestation slows, but forests remain under pressure (2025)",
+      "source_url": "https://www.fao.org/newsroom/detail/global-deforestation-slows--but-forests-remain-under-pressure--fao-report-shows/en"
+    },
+    {
+      "title": "Full of life",
+      "body": "Forests are home to about 80 percent of all known kinds of amphibians, such as frogs, 75 percent of bird species and 68 percent of mammal species.",
+      "source_name": "FAO: The State of the World's Forests 2020",
+      "source_url": "https://www.fao.org/interactive/state-of-forests/2020/en/"
+    },
+    {
+      "title": "60,000 kinds of tree",
+      "body": "Scientists have counted more than 60,000 different species of tree in the world.",
+      "source_name": "FAO: The State of the World's Forests 2020",
+      "source_url": "https://www.fao.org/interactive/state-of-forests/2020/en/"
+    },
+    {
+      "title": "Wolf families",
+      "body": "Wolves live in family groups called packs. A pack guards its home area from other packs by howling and by leaving scent marks.",
+      "source_name": "US National Park Service: Wolf ecology (Yellowstone)",
+      "source_url": "https://www.nps.gov/yell/learn/nature/wolf.htm"
+    },
+    {
+      "title": "Forest hunters",
+      "body": "Wolves hunt many kinds of prey, large and small. In Yellowstone National Park, elk are most of what wolves eat in winter, along with bison and deer.",
+      "source_name": "US National Park Service: Wolf ecology (Yellowstone)",
+      "source_url": "https://www.nps.gov/yell/learn/nature/wolf.htm"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "About how much of Earth's land is covered by forest?",
+      "choices": ["One tenth", "Almost all of it", "About one third"],
+      "answer_index": 2,
+      "hint": "It is about 32 percent.",
+      "explanation": "Forests cover about 32 percent of Earth's land, roughly one third.",
+      "source_name": "FAO: Global deforestation slows, but forests remain under pressure (2025)",
+      "source_url": "https://www.fao.org/newsroom/detail/global-deforestation-slows--but-forests-remain-under-pressure--fao-report-shows/en"
+    },
+    {
+      "question": "Forests are home to about 8 in every 10 kinds of which animal group?",
+      "choices": ["Amphibians, such as frogs", "Fish", "Penguins"],
+      "answer_index": 0,
+      "hint": "These animals often need damp places and many start life in water.",
+      "explanation": "About 80 percent of all known amphibian species live in forests.",
+      "source_name": "FAO: The State of the World's Forests 2020",
+      "source_url": "https://www.fao.org/interactive/state-of-forests/2020/en/"
+    },
+    {
+      "question": "How does a wolf pack keep other packs away?",
+      "choices": ["By building fences", "By howling and leaving scent marks", "By climbing trees"],
+      "answer_index": 1,
+      "hint": "One way you can hear, the other way you can smell.",
+      "explanation": "Packs guard their home area by howling and leaving scent marks.",
+      "source_name": "US National Park Service: Wolf ecology (Yellowstone)",
+      "source_url": "https://www.nps.gov/yell/learn/nature/wolf.htm"
+    }
+  ]
+}

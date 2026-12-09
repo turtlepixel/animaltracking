@@ -1,0 +1,64 @@
+{
+  "species": "Osprey",
+  "cards": [
+    {
+      "title": "A fish-only menu",
+      "body": "Ospreys eat almost nothing but fish. They usually catch fish about 10 to 30 centimetres long, from lakes, rivers and the sea.",
+      "source_name": "Audubon Guide to North American Birds: Osprey",
+      "source_url": "https://www.audubon.org/field-guide/bird/osprey"
+    },
+    {
+      "title": "Feet-first splash",
+      "body": "An osprey soars high above the water. When it spots a fish, it dives feet first at full speed, often going right under the water to grab its catch.",
+      "source_name": "US National Park Service, Everglades: Osprey",
+      "source_url": "https://www.nps.gov/ever/learn/nature/osprey.htm"
+    },
+    {
+      "title": "Built-in fish grippers",
+      "body": "Barbed pads on its feet hold slippery fish. Its outer toe can swing backwards, so it grips with two toes in front and two behind, then carries the fish head first.",
+      "source_name": "US National Park Service, Everglades: Osprey",
+      "source_url": "https://www.nps.gov/ever/learn/nature/osprey.htm"
+    },
+    {
+      "title": "Off to Africa",
+      "body": "Ospreys had vanished as nesting birds in the UK until a pair returned to Scotland in 1954. Most ospreys that nest in the UK now spend the winter in West Africa.",
+      "source_name": "RSPB: Osprey",
+      "source_url": "https://www.rspb.org.uk/birds-and-wildlife/osprey"
+    },
+    {
+      "title": "A worldwide comeback",
+      "body": "Ospreys live on every continent except Antarctica. A pesticide called DDT once harmed them badly, but after it was banned in 1972 they made a strong comeback.",
+      "source_name": "Audubon: 10 fun facts about the Osprey",
+      "source_url": "https://www.audubon.org/magazine/10-fun-facts-about-osprey"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does an osprey eat?",
+      "choices": ["Mice and rabbits", "Berries and seeds", "Almost only fish"],
+      "answer_index": 2,
+      "hint": "It hunts over lakes, rivers and the sea.",
+      "explanation": "Ospreys eat almost nothing but fish.",
+      "source_name": "Audubon Guide to North American Birds: Osprey",
+      "source_url": "https://www.audubon.org/field-guide/bird/osprey"
+    },
+    {
+      "question": "What helps an osprey hold on to a slippery fish?",
+      "choices": ["Sticky feathers", "Barbed pads on its feet", "A pouch under its beak"],
+      "answer_index": 1,
+      "hint": "Look at what it grabs the fish with.",
+      "explanation": "Barbed pads on its feet, and an outer toe that swings backwards, help it grip slippery fish.",
+      "source_name": "US National Park Service, Everglades: Osprey",
+      "source_url": "https://www.nps.gov/ever/learn/nature/osprey.htm"
+    },
+    {
+      "question": "Which continent has no ospreys?",
+      "choices": ["Antarctica", "Africa", "Europe"],
+      "answer_index": 0,
+      "hint": "Think of the coldest, iciest place on Earth.",
+      "explanation": "Ospreys live on every continent except Antarctica.",
+      "source_name": "Audubon: 10 fun facts about the Osprey",
+      "source_url": "https://www.audubon.org/magazine/10-fun-facts-about-osprey"
+    }
+  ]
+}
