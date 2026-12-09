@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getProductForSpecies } from '@/api';
+import { getProductForSpecies, getTopics } from '@/api';
 import { Button } from '@/components/Button';
 import { speciesInSet } from '@/cardCatalog';
 import { fillArt, SCENES } from '@/components/art/assets';
@@ -13,6 +13,9 @@ import { ProgressBar } from '@/components/ProgressBar';
 import { RoundButton } from '@/components/RoundButton';
 import { Skeleton } from '@/components/Skeleton';
 import { SpeciesTile } from '@/components/SpeciesTile';
+import { TopicTile } from '@/components/learn/TopicTile';
+import { topicsForHabitat, type Topic } from '@/learn';
+import { useQuizPasses } from '@/useQuizPasses';
 import { colors, font } from '@/theme';
 import { useCatalog } from '@/useCatalog';
 
@@ -31,7 +34,14 @@ export default function SetScreen() {
   const collected = set?.cards.filter((c) => c.owned) ?? [];
   const toFind = set ? speciesInSet(set).filter((s) => s.firstMissingId) : [];
   const [opening, setOpening] = useState(false);
+  const [topics, setTopics] = useState<Topic[]>([]);
+  const { passes } = useQuizPasses();
+  const habitatTopics = set && set.id !== 'other' ? topicsForHabitat(topics, set.id) : [];
   const back = () => (router.canGoBack() ? router.back() : router.replace('/cards'));
+
+  useEffect(() => {
+    getTopics().then(setTopics);
+  }, []);
 
   // Open the keepsake for the first species you're still missing here.
   async function getKeepsake() {
@@ -63,7 +73,12 @@ export default function SetScreen() {
         <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
           {set && set.id !== 'other' ? <Image source={SCENES[set.id]} style={fillArt} resizeMode="cover" /> : null}
           <View style={[StyleSheet.absoluteFill, styles.shade]} />
-          <RoundButton icon="back" accessibilityLabel="Back" onPress={back} style={{ position: 'absolute', left: 16, top: insets.top + 10, zIndex: 2 }} />
+          <RoundButton
+            icon="back"
+            accessibilityLabel="Back"
+            onPress={back}
+            style={{ position: 'absolute', left: 16, top: insets.top + 10, zIndex: 2 }}
+          />
           <Text style={styles.title}>{st ? `${st.label} set` : ' '}</Text>
           {set ? (
             <>
@@ -87,12 +102,31 @@ export default function SetScreen() {
           </View>
         ) : null}
 
+        {st && habitatTopics.length > 0 ? (
+          <>
+            <Text style={styles.h2}>Learn about the {st.label.toLowerCase()}</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.topicRow}>
+              {habitatTopics.map((t) => (
+                <TopicTile key={t.id} topic={t} passed={passes.topics.has(t.id)} width={150} onPress={() => router.push(`/topic/${t.id}`)} />
+              ))}
+            </ScrollView>
+          </>
+        ) : null}
+
         {collected.length > 0 ? (
           <>
             <Text style={styles.h2}>Collected</Text>
             <View style={styles.grid}>
               {collected.map((entry) => (
-                <AnimalCard key={entry.animal.id} entry={entry} size="mini" detail="species" width={cardW} onPress={() => router.push(`/card/${entry.animal.id}`)} />
+                <AnimalCard
+                  key={entry.animal.id}
+                  entry={entry}
+                  size="mini"
+                  detail="species"
+                  width={cardW}
+                  expert={passes.species.has(entry.animal.species_id)}
+                  onPress={() => router.push(`/card/${entry.animal.id}`)}
+                />
               ))}
             </View>
           </>
@@ -103,7 +137,14 @@ export default function SetScreen() {
             <Text style={styles.h2}>Still to find</Text>
             <View style={styles.grid}>
               {toFind.map((s) => (
-                <SpeciesTile key={s.speciesId} species={s} set={st} width={cardW} onPress={() => router.push(`/card/${s.firstMissingId}`)} />
+                <SpeciesTile
+                  key={s.speciesId}
+                  species={s}
+                  set={st}
+                  width={cardW}
+                  expert={passes.species.has(s.speciesId)}
+                  onPress={() => router.push(`/species/${s.speciesId}`)}
+                />
               ))}
             </View>
           </>
@@ -124,6 +165,7 @@ export default function SetScreen() {
 }
 
 const styles = StyleSheet.create({
+  topicRow: { gap: 12, paddingHorizontal: PAD, paddingBottom: 4 },
   fill: { flex: 1, backgroundColor: colors.cream },
   header: { alignItems: 'center', paddingBottom: 22, gap: 10, overflow: 'hidden', backgroundColor: colors.night3 },
   shade: { backgroundColor: 'rgba(10,31,51,0.18)' },

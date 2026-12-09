@@ -3,11 +3,25 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { SetSpecies } from '@/cardCatalog';
 import type { SetStyle } from '@/components/card/cardStyle';
 import { Icon } from '@/components/Icon';
+import { ExpertSeal } from '@/components/learn/ExpertSeal';
 import { SpeciesPicture } from '@/components/SpeciesAvatars';
 import { colors, font } from '@/theme';
 
 /** A species with animals you haven't met yet, on the habitat page. */
-export function SpeciesTile({ species, set, width, onPress }: { species: SetSpecies; set: SetStyle; width: number; onPress: () => void }) {
+export function SpeciesTile({
+  species,
+  set,
+  width,
+  onPress,
+  expert = false,
+}: {
+  species: SetSpecies;
+  set: SetStyle;
+  width: number;
+  onPress: () => void;
+  /** You passed this species' quiz. */
+  expert?: boolean;
+}) {
   const left = species.total - species.owned;
   const status = species.owned > 0 ? `${left} more to meet` : `${left} to meet`;
   return (
@@ -15,7 +29,11 @@ export function SpeciesTile({ species, set, width, onPress }: { species: SetSpec
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${species.name}, ${status}`}
-      style={({ pressed }) => [styles.tile, { width, borderColor: `${set.main}88`, backgroundColor: set.tint }, pressed && { transform: [{ scale: 0.98 }] }]}
+      style={({ pressed }) => [
+        styles.tile,
+        { width, borderColor: `${set.main}88`, backgroundColor: set.tint },
+        pressed && { transform: [{ scale: 0.98 }] },
+      ]}
     >
       <View style={[styles.picture, { height: width * 0.66 }]}>
         <View style={[StyleSheet.absoluteFill, styles.center, styles.faded]}>
@@ -24,6 +42,11 @@ export function SpeciesTile({ species, set, width, onPress }: { species: SetSpec
         <View style={styles.lock}>
           <Icon name="lock" size={15} color={colors.ink} />
         </View>
+        {expert ? (
+          <View style={styles.seal}>
+            <ExpertSeal size={28} />
+          </View>
+        ) : null}
       </View>
       <View style={styles.plate}>
         <Text style={styles.name} numberOfLines={2}>
@@ -51,6 +74,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  seal: { position: 'absolute', top: 8, left: 8 },
   // Two lines are reserved so tiles side by side stay the same height.
   plate: { backgroundColor: colors.card, padding: 10, minHeight: 78, justifyContent: 'center' },
   name: { fontFamily: font.display, fontSize: 16, lineHeight: 19, color: colors.ink },

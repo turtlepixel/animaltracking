@@ -19,6 +19,7 @@ import { haptic } from '@/haptics';
 import { colors, font } from '@/theme';
 import type { Animal, JourneyPoint, Partner } from '@/types';
 import { useCatalog } from '@/useCatalog';
+import { useQuizPasses } from '@/useQuizPasses';
 
 /**
  * One card, big, over its habitat painting. Owned cards flip to a documentary
@@ -30,6 +31,7 @@ export default function CardScreen() {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const { catalog, loaded } = useCatalog();
+  const { passes } = useQuizPasses();
   const entry = catalog.byId.get(String(id)) ?? null;
   // Fit the card between the top bar and the button on short phones too.
   const cardW = Math.min(width - 48, 360, (height - insets.top - insets.bottom - 220) / CARD_RATIO);
@@ -47,9 +49,15 @@ export default function CardScreen() {
   useEffect(() => {
     if (!flipped || !entry || extraRequested.current) return;
     extraRequested.current = true;
-    getAnimal(entry.animal.id).then(setFull).catch(() => {});
-    getPartnerForSpecies(entry.animal.species_id).then(setPartner).catch(() => {});
-    getJourney(entry.animal.id, 120).then((j) => setRoute(j?.points ?? [])).catch(() => {});
+    getAnimal(entry.animal.id)
+      .then(setFull)
+      .catch(() => {});
+    getPartnerForSpecies(entry.animal.species_id)
+      .then(setPartner)
+      .catch(() => {});
+    getJourney(entry.animal.id, 120)
+      .then((j) => setRoute(j?.points ?? []))
+      .catch(() => {});
   }, [flipped, entry]);
 
   // A freshly revealed card arrives with a little flourish.
@@ -131,6 +139,7 @@ export default function CardScreen() {
               onPress={entry.owned ? () => setFlipped((f) => !f) : undefined}
               onOpen={open}
               onRoute={() => router.push(`/journey/${entry.animal.id}`)}
+              expert={passes.species.has(entry.animal.species_id)}
             />
           </Animated.View>
         )}
@@ -147,7 +156,9 @@ export default function CardScreen() {
         ) : entry ? (
           <View style={styles.lockedFoot}>
             <Text style={styles.lockedText}>
-              {inSpecies > 1 ? `Each ${speciesName} keepsake introduces you to one of ${inSpecies} real animals.` : `A keepsake introduces you to a real ${speciesName}.`}
+              {inSpecies > 1
+                ? `Each ${speciesName} keepsake introduces you to one of ${inSpecies} real animals.`
+                : `A keepsake introduces you to a real ${speciesName}.`}
             </Text>
             <Button label={`See the ${speciesName} keepsake`} loading={opening} onPress={getIt} />
           </View>

@@ -1,13 +1,17 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { getTopics } from '@/api';
 import { Button } from '@/components/Button';
 import { AnimalCard } from '@/components/card/AnimalCard';
 import { MINI_RATIO } from '@/components/card/cardStyle';
 import { Icon } from '@/components/Icon';
 import { SetRow } from '@/components/SetRow';
 import { Skeleton } from '@/components/Skeleton';
+import { TopicTile } from '@/components/learn/TopicTile';
+import { bigIdeas, type Topic } from '@/learn';
+import { useQuizPasses } from '@/useQuizPasses';
 import { colors, font, layout, line } from '@/theme';
 import { useCatalog } from '@/useCatalog';
 
@@ -24,6 +28,13 @@ export default function Cards() {
   const cardW = Math.floor((width - PAD * 2 - GAP) / 2);
   const { catalog, loaded, failed } = useCatalog();
   const owned = catalog.sets.flatMap((s) => s.cards.filter((c) => c.owned));
+  const [topics, setTopics] = useState<Topic[]>([]);
+  const { passes } = useQuizPasses();
+  const ideas = bigIdeas(topics);
+
+  useEffect(() => {
+    getTopics().then(setTopics);
+  }, []);
 
   return (
     <ScrollView style={styles.fill} contentContainerStyle={{ paddingTop: insets.top + 14, paddingBottom: insets.bottom + layout.tabBarSpace + 24 }}>
@@ -59,6 +70,17 @@ export default function Cards() {
         </View>
       ) : null}
 
+      {ideas.length > 0 ? (
+        <>
+          <Text style={styles.h2}>Big ideas</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.ideas}>
+            {ideas.map((t) => (
+              <TopicTile key={t.id} topic={t} passed={passes.topics.has(t.id)} width={150} onPress={() => router.push(`/topic/${t.id}`)} />
+            ))}
+          </ScrollView>
+        </>
+      ) : null}
+
       {loaded && !failed && catalog.total > 0 && owned.length === 0 ? (
         <View style={styles.start}>
           <View style={styles.startIcon}>
@@ -75,7 +97,15 @@ export default function Cards() {
           <Text style={styles.h2}>Collected</Text>
           <View style={styles.grid}>
             {owned.map((entry) => (
-              <AnimalCard key={entry.animal.id} entry={entry} size="mini" detail="stats" width={cardW} onPress={() => router.push(`/card/${entry.animal.id}`)} />
+              <AnimalCard
+                key={entry.animal.id}
+                entry={entry}
+                size="mini"
+                detail="stats"
+                width={cardW}
+                expert={passes.species.has(entry.animal.species_id)}
+                onPress={() => router.push(`/card/${entry.animal.id}`)}
+              />
             ))}
           </View>
         </>
@@ -96,7 +126,15 @@ const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: PAD },
   h1: { fontFamily: font.display, fontSize: 38, color: colors.ink },
-  countPill: { backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 14, height: 34, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: colors.primaryDark },
+  countPill: {
+    backgroundColor: colors.primary,
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    height: 34,
+    justifyContent: 'center',
+    borderBottomWidth: 3,
+    borderBottomColor: colors.primaryDark,
+  },
   countText: { fontFamily: font.display, fontSize: 17, color: colors.onDark },
   sub: { fontFamily: font.semibold, fontSize: 15.5, color: colors.inkSoft, paddingHorizontal: PAD, marginTop: 2 },
   sets: { paddingHorizontal: PAD, gap: 10, marginTop: 18 },
@@ -117,4 +155,5 @@ const styles = StyleSheet.create({
   startSub: { fontFamily: font.semibold, fontSize: 15, color: colors.inkSoft, textAlign: 'center', lineHeight: 21, marginBottom: 8 },
   h2: { fontFamily: font.display, fontSize: 30, color: colors.ink, paddingHorizontal: PAD, marginTop: 28, marginBottom: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP, paddingHorizontal: PAD },
+  ideas: { gap: 12, paddingHorizontal: PAD, paddingBottom: 4 },
 });

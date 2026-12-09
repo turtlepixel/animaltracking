@@ -48,7 +48,7 @@ export function SpeciesNotes({ animal }: { animal: Animal }) {
           • {f}
         </Text>
       ))}
-      <Button label={`${sp.common_name} guide`} variant="secondary" onPress={() => router.push(`/species/${sp.id}`)} />
+      <Button label={`Learn about the ${sp.common_name}`} variant="secondary" onPress={() => router.push(`/species/${sp.id}`)} />
     </>
   );
 }

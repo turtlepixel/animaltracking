@@ -7,6 +7,7 @@ import { usePrefs } from '@/prefs';
 import { colors, font, habitat, line as hairline } from '@/theme';
 import { formatDistance } from '@/units';
 import { CardArt } from './CardArt';
+import { ExpertSeal } from '@/components/learn/ExpertSeal';
 import { CardShell, HabitatTag, Medallion } from './cardParts';
 import { HoloSweep } from './HoloSweep';
 import { CARD_RATIO, MINI_RATIO, RARITY_STYLE, SET_STYLE } from './cardStyle';
@@ -21,19 +22,35 @@ export type MiniDetail = 'stats' | 'species';
  * three stat chips and the collector number. Mini (grids): art with the habitat
  * tag and rarity medallion, then a name plate.
  */
-export function CardFront({ entry, width, size, detail = 'stats' }: { entry: CardEntry; width: number; size: CardSize; detail?: MiniDetail }) {
-  return size === 'full' ? <FullFront entry={entry} width={width} /> : <MiniFront entry={entry} width={width} detail={detail} />;
+export function CardFront({
+  entry,
+  width,
+  size,
+  detail = 'stats',
+  expert = false,
+}: {
+  entry: CardEntry;
+  width: number;
+  size: CardSize;
+  detail?: MiniDetail;
+  /** You passed this species' quiz: show the expert sticker on the art. */
+  expert?: boolean;
+}) {
+  return size === 'full' ? (
+    <FullFront entry={entry} width={width} expert={expert} />
+  ) : (
+    <MiniFront entry={entry} width={width} detail={detail} expert={expert} />
+  );
 }
 
-function FullFront({ entry, width }: { entry: CardEntry; width: number }) {
+function FullFront({ entry, width, expert }: { entry: CardEntry; width: number; expert: boolean }) {
   const { units } = usePrefs();
   const { animal } = entry;
   const set = SET_STYLE[entry.set];
   const rarity = RARITY_STYLE[animal.rarity ?? 'common'];
   const s = width / 300; // designed at 300 wide
   const active = liveStatus(animal) === 'active';
-  const story =
-    cardLine(animal) ?? `Tracked by satellite since ${animal.tagged_on ? new Date(animal.tagged_on).getFullYear() : 'its tagging'}.`;
+  const story = cardLine(animal) ?? `Tracked by satellite since ${animal.tagged_on ? new Date(animal.tagged_on).getFullYear() : 'its tagging'}.`;
 
   return (
     <CardShell set={set} rarity={rarity} width={width} height={width * CARD_RATIO} s={s} border={11}>
@@ -43,6 +60,11 @@ function FullFront({ entry, width }: { entry: CardEntry; width: number }) {
           <HabitatTag set={set} s={s} name={animal.name} starred={rarity.starred} />
         </View>
         {animal.rarity === 'legendary' ? <HoloSweep width={width} /> : null}
+        {expert ? (
+          <View style={{ position: 'absolute', bottom: 10 * s, right: 10 * s }}>
+            <ExpertSeal size={40 * s} />
+          </View>
+        ) : null}
       </View>
 
       <View style={[styles.panel, { flex: 44, paddingHorizontal: 12 * s, paddingTop: 10 * s, paddingBottom: 8 * s, gap: 6 * s }]}>
@@ -81,7 +103,7 @@ function StatChip({ s, icon, value, bg }: { s: number; icon: 'pin' | 'calendar' 
   );
 }
 
-function MiniFront({ entry, width, detail }: { entry: CardEntry; width: number; detail: MiniDetail }) {
+function MiniFront({ entry, width, detail, expert }: { entry: CardEntry; width: number; detail: MiniDetail; expert: boolean }) {
   const { units } = usePrefs();
   const { animal } = entry;
   const set = SET_STYLE[entry.set];
@@ -96,6 +118,11 @@ function MiniFront({ entry, width, detail }: { entry: CardEntry; width: number; 
             <HabitatTag set={set} s={s * 0.92} />
           </View>
           {animal.rarity === 'legendary' ? <HoloSweep width={width} /> : null}
+          {expert ? (
+            <View style={{ position: 'absolute', bottom: 5 * s, right: 5 * s }}>
+              <ExpertSeal size={24 * s} />
+            </View>
+          ) : null}
         </View>
         <View style={[styles.plate, { paddingTop: 5 * s, paddingBottom: 6 * s, paddingHorizontal: 6 * s, gap: 4 * s }]}>
           <Text style={[styles.miniName, { fontSize: 17 * s }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
@@ -147,6 +174,15 @@ const styles = StyleSheet.create({
   miniName: { fontFamily: font.display, color: colors.ink, textAlign: 'center' },
   miniSpecies: { fontFamily: font.semibold, fontStyle: 'italic', color: colors.inkSoft },
   miniStats: { flexDirection: 'row', alignSelf: 'stretch' },
-  miniStat: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: 999, backgroundColor: colors.tan, borderWidth: 1, borderColor: hairline },
+  miniStat: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 999,
+    backgroundColor: colors.tan,
+    borderWidth: 1,
+    borderColor: hairline,
+  },
   miniStatText: { fontFamily: font.extrabold, color: colors.ink, flexShrink: 1 },
 });

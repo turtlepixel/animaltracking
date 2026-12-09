@@ -21,6 +21,8 @@ interface Props {
   onOpen?: (section: BackSection) => void;
   onRoute?: () => void;
   onPress?: () => void;
+  /** You passed this species' quiz: the front shows the expert sticker. */
+  expert?: boolean;
 }
 
 /**
@@ -28,7 +30,7 @@ interface Props {
  * the front, and at full size flip in 3D to the back. The faces swap at 90°
  * by opacity, as in the reveal, because Android ignores backfaceVisibility.
  */
-export function AnimalCard({ entry, size, width, detail, flipped = false, route, onOpen, onRoute, onPress }: Props) {
+export function AnimalCard({ entry, size, width, detail, flipped = false, route, onOpen, onRoute, onPress, expert = false }: Props) {
   const flip = useRef(new Animated.Value(flipped ? 1 : 0)).current;
   useEffect(() => {
     Animated.timing(flip, { toValue: flipped ? 1 : 0, duration: 520, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start();
@@ -37,7 +39,7 @@ export function AnimalCard({ entry, size, width, detail, flipped = false, route,
   const body = !entry.owned ? (
     <LockedCard entry={entry} width={width} />
   ) : size === 'mini' ? (
-    <CardFront entry={entry} width={width} size="mini" detail={detail} />
+    <CardFront entry={entry} width={width} size="mini" detail={detail} expert={expert} />
   ) : (
     <View style={{ width, height: width * CARD_RATIO }}>
       <Animated.View
@@ -49,7 +51,7 @@ export function AnimalCard({ entry, size, width, detail, flipped = false, route,
           },
         ]}
       >
-        <CardFront entry={entry} width={width} size="full" />
+        <CardFront entry={entry} width={width} size="full" expert={expert} />
       </Animated.View>
       <Animated.View
         pointerEvents={flipped ? 'box-none' : 'none'}
