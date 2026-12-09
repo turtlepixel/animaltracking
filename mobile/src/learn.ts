@@ -46,11 +46,17 @@ export function toLearnCard(row: Row): LearnCard {
   return { id: str(row.id), title: str(row.title), body: str(row.body), image: strOrNull(row.image), sourceName: str(row.source_name) };
 }
 
+/** Every choice must be a non-blank string; otherwise none are kept, so the question is dropped rather than its answer shifting. */
+function validChoices(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  return v.every((c) => typeof c === 'string' && c.trim() !== '') ? (v as string[]) : [];
+}
+
 export function toQuizQuestion(row: Row): QuizQuestion {
   return {
     id: str(row.id),
     question: str(row.question),
-    choices: Array.isArray(row.choices) ? row.choices.filter((c): c is string => typeof c === 'string') : [],
+    choices: validChoices(row.choices),
     answerIndex: num(row.answer_index, -1),
     hint: str(row.hint),
     explanation: str(row.explanation),
@@ -101,9 +107,13 @@ export function sourceNames(cards: LearnCard[], questions: QuizQuestion[]): stri
 
 export type QuizAccess = 'none' | 'locked' | 'open' | 'passed';
 
-/** Facts are open to everyone; a species quiz needs the keepsake, a topic quiz doesn't. */
-export function quizAccess(o: { hasQuiz: boolean; owned: boolean; passed: boolean; needsOwnership: boolean }): QuizAccess {
-  if (!o.hasQuiz) return 'none';
+/**
+ * Facts are open to everyone; a species quiz needs the keepsake, a topic quiz
+ * doesn't. `null` means not known yet (still loading, or offline): show
+ * nothing rather than a wrong "collect it first" or "take the quiz".
+ */
+export function quizAccess(o: { hasQuiz: boolean; owned: boolean | null; passed: boolean | null; needsOwnership: boolean }): QuizAccess {
+  if (!o.hasQuiz || o.passed === null || (o.needsOwnership && o.owned === null)) return 'none';
   if (o.passed) return 'passed';
   if (o.needsOwnership && !o.owned) return 'locked';
   return 'open';

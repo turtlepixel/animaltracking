@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { FadeImage } from '@/components/FadeImage';
 import { RoundButton } from '@/components/RoundButton';
@@ -16,8 +17,18 @@ export function FactCards({ cards, fallbackImage, tone }: { cards: LearnCard[]; 
   const [speaking, setSpeaking] = useState(false);
   const voice = canSpeak();
 
-  // Never keep talking once the cards are gone.
+  // Never keep talking once the cards are gone, or once the child moves on to
+  // another screen (stack screens stay mounted underneath the next one).
   useEffect(() => () => stopSpeaking(), []);
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        stopSpeaking();
+        setSpeaking(false);
+      },
+      [],
+    ),
+  );
 
   function onScroll(e: NativeSyntheticEvent<NativeScrollEvent>) {
     if (!width) return;

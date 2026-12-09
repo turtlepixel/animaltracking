@@ -30,8 +30,11 @@ test('toQuizQuestion maps snake_case and tolerates a missing choices array', () 
   expect(toQuizQuestion(row)).toEqual({ id: 'q1', question: 'Q?', choices: [], answerIndex: 1, hint: 'h', explanation: 'e', sourceName: 'IUCN' });
 });
 
-test('toQuizQuestion keeps only string choices', () => {
-  expect(toQuizQuestion({ id: 'q', choices: ['A', 2, 'B'], answer_index: 0 }).choices).toEqual(['A', 'B']);
+test('a non-string or blank choice empties the choices so the question is dropped, never shifting the answer', () => {
+  // [null, 'Fish', 'Seeds'] with answer 1 must not become ['Fish', 'Seeds'] with 'Seeds' marked right.
+  expect(toQuizQuestion({ id: 'q', choices: [null, 'Fish', 'Seeds'], answer_index: 1 }).choices).toEqual([]);
+  expect(toQuizQuestion({ id: 'q', choices: ['Fish', ' ', 'Seeds'], answer_index: 0 }).choices).toEqual([]);
+  expect(toQuizQuestion({ id: 'q', choices: ['Fish', 'Seeds'], answer_index: 0 }).choices).toEqual(['Fish', 'Seeds']);
 });
 
 test('toTopic defaults species_ids to [] and biome to null', () => {
@@ -97,4 +100,12 @@ test('quizAccess: no quiz → none; unowned species → locked; owned → open; 
 test('quizAccess: a topic quiz is open without ownership', () => {
   expect(quizAccess({ hasQuiz: true, owned: false, passed: false, needsOwnership: false })).toBe('open');
   expect(quizAccess({ hasQuiz: true, owned: false, passed: true, needsOwnership: false })).toBe('passed');
+});
+
+test('quizAccess shows nothing while ownership or stickers are unknown (loading or offline)', () => {
+  expect(quizAccess({ hasQuiz: true, owned: null, passed: false, needsOwnership: true })).toBe('none');
+  expect(quizAccess({ hasQuiz: true, owned: true, passed: null, needsOwnership: true })).toBe('none');
+  expect(quizAccess({ hasQuiz: true, owned: null, passed: null, needsOwnership: false })).toBe('none');
+  // A topic quiz doesn't care about ownership, only about knowing the stickers.
+  expect(quizAccess({ hasQuiz: true, owned: null, passed: false, needsOwnership: false })).toBe('open');
 });

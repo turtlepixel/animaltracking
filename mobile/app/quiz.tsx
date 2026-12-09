@@ -122,7 +122,7 @@ export default function QuizScreen() {
             ) : save === 'notOwner' ? (
               <>
                 <Text style={styles.title}>Nice work!</Text>
-                <Text style={styles.text}>{`Collect a ${name || 'keepsake for this animal'} to earn its expert sticker.`}</Text>
+                <Text style={styles.text}>Collect this animal to earn its expert sticker.</Text>
                 <Button label="Close" onPress={close} style={styles.button} />
               </>
             ) : (

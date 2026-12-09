@@ -29,7 +29,7 @@ export default function TopicPage() {
   const [cards, setCards] = useState<LearnCard[]>([]);
   const [quiz, setQuiz] = useState<QuizQuestion[]>([]);
   const [all, setAll] = useState<Species[]>([]);
-  const { passes } = useQuizPasses();
+  const { passes, loaded: passesLoaded } = useQuizPasses();
 
   useEffect(() => {
     const topicId = String(id);
@@ -52,7 +52,12 @@ export default function TopicPage() {
     return <FullScreenError title="We couldn't open this page" detail="Check your connection and try again." onOk={back} okLabel="Back" />;
 
   const t = toneColors(topic.tone);
-  const access = quizAccess({ hasQuiz: quiz.length > 0, owned: false, passed: passes.topics.has(topic.id), needsOwnership: false });
+  const access = quizAccess({
+    hasQuiz: quiz.length > 0,
+    owned: false,
+    passed: passesLoaded ? passes.topics.has(topic.id) : null,
+    needsOwnership: false,
+  });
   const openQuiz = () => router.push(`/quiz?topic=${topic.id}`);
 
   return (

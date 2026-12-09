@@ -37,8 +37,8 @@ export default function SpeciesGuide() {
   const [quiz, setQuiz] = useState<QuizQuestion[]>([]);
   const [all, setAll] = useState<Species[]>([]);
   const [opening, setOpening] = useState(false);
-  const { catalog } = useCatalog();
-  const { passes } = useQuizPasses();
+  const { catalog, loaded: catalogLoaded, failed: catalogFailed } = useCatalog();
+  const { passes, loaded: passesLoaded } = useQuizPasses();
 
   useEffect(() => {
     const speciesId = String(id);
@@ -59,7 +59,13 @@ export default function SpeciesGuide() {
 
   const t = habitat[sp.biome ?? 'other'];
   const threats = [...(sp.threats ?? [])].sort((a, b) => b.severity - a.severity);
-  const access = quizAccess({ hasQuiz: quiz.length > 0, owned: !!mine, passed: passes.species.has(sp.id), needsOwnership: true });
+  // Ownership and stickers are unknown until loaded (or when offline): show no quiz block rather than a wrong one.
+  const access = quizAccess({
+    hasQuiz: quiz.length > 0,
+    owned: catalogLoaded && !catalogFailed ? !!mine : null,
+    passed: passesLoaded ? passes.species.has(sp.id) : null,
+    needsOwnership: true,
+  });
   const openQuiz = () => router.push(`/quiz?species=${sp.id}`);
 
   async function keepsake() {
@@ -102,7 +108,7 @@ export default function SpeciesGuide() {
             <View style={styles.passed}>
               <ExpertSeal size={44} />
               <View style={{ flex: 1 }}>
-                <Text style={styles.passedTitle}>You're a {sp.common_name} expert</Text>
+                <Text style={styles.passedTitle}>{sp.common_name} expert</Text>
                 <Text style={styles.passedText}>You passed the quiz and earned its sticker.</Text>
               </View>
               <Button label="Again" size="sm" variant="secondary" onPress={openQuiz} />
@@ -111,7 +117,7 @@ export default function SpeciesGuide() {
           {access === 'locked' ? (
             <View style={styles.locked}>
               <Icon name="lock" size={20} color={colors.inkSoft} />
-              <Text style={styles.lockedText}>Collect a {sp.common_name} to take its quiz and earn the expert sticker.</Text>
+              <Text style={styles.lockedText}>Collect this animal to take its quiz and earn the expert sticker.</Text>
             </View>
           ) : null}
 
