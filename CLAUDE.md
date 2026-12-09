@@ -41,6 +41,13 @@ Supabase project ref: **`ylieimszldbvcqvggwoy`** (hosted; there is no local DB).
   partners you support, your species' status; no money figures until a donation
   ledger exists) opens from Ranger's kit. Each habitat's relics are on `app/biome/[id].tsx`.
   Settings (gear on Ranger) holds only account, preferences and help.
+  **Encyclopedia** (spec `docs/superpowers/specs/2026-12-09-encyclopedia-design.md`):
+  `app/species/[id].tsx` is each animal's page (fact cards, then a quiz for animals you
+  own, field notes, neighbours); `app/topic/[id].tsx` are topic pages; `app/quiz.tsx` is
+  the quiz modal (a wrong answer shows a hint and stays on the question). Topic rows sit
+  on each habitat page and in Cards home's "Big ideas". Passing a species quiz puts an
+  expert seal on its card. Facts are open to everyone; content is written for about
+  age 9, and every fact carries a checked source.
 - **State:** `src/prefs.tsx` (units, hide-inactive, map skin) and `src/cart.tsx`
   (cart lines, no prices) persist to AsyncStorage. Every distance/speed shown goes
   through `formatDistance`/`formatSpeed` in `src/units.ts`.
@@ -99,11 +106,14 @@ switch `PAYMENT_PROVIDER=paysera`, and replace the three fabricated seed animals
 (Lola, Kai, Luna — invented data among otherwise real published studies).
 Also replace the AI concept bracelet photos (`tools/photos/assets/products/`) with
 real photos of the stock actually sold, and update the "woven cord" product copy.
+Also before launch: a children's-privacy check (COPPA in the US, GDPR parental
+consent in the EU) of sign-in, the shop and invites, now that the app is aimed at
+families with children.
 
 ## Backend pieces the app now expects
 
-Migrations `0008`–`0015` (tracking/profile, biomes, shop, accounts, referrals,
-stores, atomic reward claim, self-hosted product images) must be applied in order, and these Edge Functions
+Migrations `0008`–`0017` (tracking/profile, biomes, shop, accounts, referrals,
+stores, atomic reward claim, self-hosted product images, card paintings, encyclopedia) must be applied in order, and these Edge Functions
 deployed: `quote-cart`, `delete-account`, `claim-referral-reward`, plus a redeploy
 of `create-payment` (shared pricing changed: free shipping from €40, colours
 validated, reward-only products refused). **Deploy the functions before applying
@@ -117,6 +127,12 @@ validated, reward-only products refused). **Deploy the functions before applying
 - **Stores** ship empty: load real retailers with
   `cd tools/content && node import-stores.mjs stores.csv`.
 - **Stories:** `cd tools/content && node write-stories.mjs` (dry run), then `--write`.
+- **Encyclopedia content** lives in `tools/content/encyclopedia/` (one JSON per species
+  or topic, checked by `node --test`). `node write-encyclopedia.mjs > encyclopedia/REVIEW.md`
+  (dry run, readable), then `--write` after the content is approved. Topic paintings:
+  `tools/photos/set-topic-art.mjs` (Batch F in `docs/ASSET_PROMPTS.md`).
+- **Read-aloud** uses `expo-speech` (native): it appears only in a dev build made after
+  it was added; older builds hide the speaker button.
 - **Assumptions to confirm before launch:** free-shipping threshold
   (`supabase/functions/_shared/shipping.ts`), the support/legal links in
   `mobile/src/config.ts`, and `PARTNER_PLEDGE` there (kept general until the

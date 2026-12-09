@@ -132,6 +132,39 @@ loads them with `tools/photos/set-card-paintings.mjs`. That needs migration
 
 ---
 
+## Batch F — topic paintings for the encyclopedia (6 images)
+
+The encyclopedia's "Big ideas" and two habitat topics have no picture yet, so
+their tiles show a coloured block with an icon until these arrive. The four
+plain habitat topics (the ocean, savanna, forest, skies) already use the
+habitat scenes, so they need nothing.
+
+Paste as **one** message, attaching the seven Batch D banners
+(`tools/photos/assets/banners/*.jpg`) as the style reference:
+
+```text
+Using Higgsfield with my unlimited trial, generate 6 wide illustrations with GPT Image 2.6, 16:9, 2k, matching the style of the 7 attached paintings exactly, so they look like one set.
+
+Style (all 6): flat layered storybook painting: soft paper grain, smooth layered bands of colour, gentle light rays, warm palette (cream, sand, coral, gold) with deep navy for silhouettes and shadows. No outlines, no photorealism, no text, no letters or numbers, no logos, no frames. Friendly and hopeful for a family audience, never scary or sad.
+
+Composition (all 6, important): one clear idea in the centre with space around it on every side (these are cropped into tiles and page headers, so nothing important may touch the edges).
+
+1. Why animals migrate: a long dotted path arcing across a map-like landscape from cold northern hills to a warm southern coast, with a flock of birds and a whale following it.
+2. How satellite tags work: a sea turtle swimming near the surface with a small tag on its shell, a satellite high in a starry sky above, a faint signal arc between them.
+3. What endangered means: a gentle staircase of seven rounded steps from green to red, with a small sea turtle and an elephant standing together on a middle step.
+4. Plastic in the sea: an underwater scene with a loggerhead turtle swimming past a drifting plastic bag that looks like a jellyfish, real jellyfish further away, sunlight from above.
+5. Losing a home: a forest edge where half the trees have been cut to stumps and the other half stands tall, a wolf looking back from the standing forest.
+6. How people protect animals: two rangers (seen from behind, small, no faces) planting young trees by a wetland where spoonbills wade, a rising sun.
+```
+
+Save as: `why-animals-migrate`, `how-satellite-tags-work`,
+`what-endangered-means`, `plastic-in-the-sea`, `losing-a-home` and
+`how-people-protect-animals` (jpg). Claude Code then sizes them and loads them
+with `tools/photos/set-topic-art.mjs`, which needs migration
+`0017_encyclopedia.sql` and the encyclopedia content loaded first.
+
+---
+
 ## Batch C — promo video (later)
 
 An app-store / social promo needs real screen recordings of the finished app
