@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getProductForSpecies, getSpecies } from '@/api';
+import { getAllSpecies, getLearnCards, getProductForSpecies, getQuiz, getSpecies } from '@/api';
 import { biomeLabel } from '@/biomes';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
@@ -12,27 +12,55 @@ import { IucnScale } from '@/components/IucnScale';
 import { ProgressBar } from '@/components/ProgressBar';
 import { RoundButton } from '@/components/RoundButton';
 import { DetailSkeleton } from '@/components/Skeleton';
+import { ExpertSeal } from '@/components/learn/ExpertSeal';
+import { FactCards } from '@/components/learn/FactCards';
+import { SourcesList } from '@/components/learn/SourcesList';
+import { firstOwnedOf } from '@/cardCatalog';
 import { normalizeIucn } from '@/iucn';
+import { neighbours, quizAccess, sourceNames, type LearnCard } from '@/learn';
+import type { QuizQuestion } from '@/quiz';
+import { useCatalog } from '@/useCatalog';
+import { useQuizPasses } from '@/useQuizPasses';
 import { colors, font, habitat, line } from '@/theme';
 import type { Species } from '@/types';
 
-/** The field guide to one species: where it lives, what it eats, how it's doing and what threatens it. */
+/**
+ * One animal's encyclopedia page: learn (fact cards), prove it (the quiz, for
+ * animals you've collected), then the field notes and neighbours to discover.
+ * Facts are open to everyone.
+ */
 export default function SpeciesGuide() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const [sp, setSp] = useState<Species | null>(null);
+  const [cards, setCards] = useState<LearnCard[]>([]);
+  const [quiz, setQuiz] = useState<QuizQuestion[]>([]);
+  const [all, setAll] = useState<Species[]>([]);
   const [opening, setOpening] = useState(false);
+  const { catalog } = useCatalog();
+  const { passes } = useQuizPasses();
 
   useEffect(() => {
-    getSpecies(String(id))
+    const speciesId = String(id);
+    getSpecies(speciesId)
       .then(setSp)
       .catch(() => {});
+    getLearnCards({ speciesId }).then(setCards);
+    getQuiz({ speciesId }).then(setQuiz);
+    getAllSpecies()
+      .then(setAll)
+      .catch(() => {});
   }, [id]);
+
+  const mine = useMemo(() => (sp ? firstOwnedOf(catalog, sp.id) : null), [catalog, sp]);
+  const nearby = useMemo(() => (sp ? neighbours(all, sp) : []), [all, sp]);
 
   if (!sp) return <DetailSkeleton />;
 
   const t = habitat[sp.biome ?? 'other'];
   const threats = [...(sp.threats ?? [])].sort((a, b) => b.severity - a.severity);
+  const access = quizAccess({ hasQuiz: quiz.length > 0, owned: !!mine, passed: passes.species.has(sp.id), needsOwnership: true });
+  const openQuiz = () => router.push(`/quiz?species=${sp.id}`);
 
   async function keepsake() {
     if (!sp) return;
@@ -67,6 +95,27 @@ export default function SpeciesGuide() {
           {sp.scientific_name ? <Text style={styles.sci}>{sp.scientific_name}</Text> : null}
           {sp.biome ? <Chip tone={sp.biome} icon="leaf" label={biomeLabel(sp.biome)} style={{ marginTop: 10 }} /> : null}
 
+          {cards.length > 0 ? <FactCards cards={cards} fallbackImage={sp.card_painting ?? sp.hero_image} tone={t} /> : null}
+
+          {access === 'open' ? <Button label={`Take the ${sp.common_name} quiz`} onPress={openQuiz} /> : null}
+          {access === 'passed' ? (
+            <View style={styles.passed}>
+              <ExpertSeal size={44} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.passedTitle}>You're a {sp.common_name} expert</Text>
+                <Text style={styles.passedText}>You passed the quiz and earned its sticker.</Text>
+              </View>
+              <Button label="Again" size="sm" variant="secondary" onPress={openQuiz} />
+            </View>
+          ) : null}
+          {access === 'locked' ? (
+            <View style={styles.locked}>
+              <Icon name="lock" size={20} color={colors.inkSoft} />
+              <Text style={styles.lockedText}>Collect a {sp.common_name} to take its quiz and earn the expert sticker.</Text>
+            </View>
+          ) : null}
+
+          <Text style={styles.h2}>Field notes</Text>
           <View style={styles.facts}>
             <Fact icon="wave" label="Lives in" value={sp.habitat} bg={habitat.ocean.tint} ink={habitat.ocean.ink} />
             <Fact icon="leaf" label="Eats" value={sp.diet} bg={habitat.forest.tint} ink={habitat.forest.ink} />
@@ -82,7 +131,7 @@ export default function SpeciesGuide() {
             </Card>
           ) : null}
 
-          {sp.fun_facts?.length ? (
+          {cards.length === 0 && sp.fun_facts?.length ? (
             <View style={styles.fun}>
               <View style={styles.cardHead}>
                 <Icon name="bulb" size={22} color={colors.goldInk} />
@@ -119,7 +168,43 @@ export default function SpeciesGuide() {
             </View>
           ) : null}
 
-          <Button label={`See the ${sp.common_name} keepsake`} loading={opening} onPress={keepsake} style={{ marginTop: 8 }} />
+          {nearby.length > 0 && sp.biome ? (
+            <>
+              <Text style={styles.h2}>{biomeLabel(sp.biome)} neighbours</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14 }} style={{ marginHorizontal: -18 }}>
+                <View style={{ width: 4 }} />
+                {nearby.map((n) => (
+                  <Pressable
+                    key={n.id}
+                    onPress={() => router.push(`/species/${n.id}`)}
+                    accessibilityRole="button"
+                    accessibilityLabel={n.common_name}
+                    style={({ pressed }) => [styles.neighbour, pressed && { transform: [{ scale: 0.96 }] }]}
+                  >
+                    <View style={[styles.circle, { borderColor: t.main, backgroundColor: t.tint }]}>
+                      {n.hero_image ? <FadeImage source={{ uri: n.hero_image }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+                    </View>
+                    <Text style={styles.neighbourName} numberOfLines={2}>
+                      {n.common_name}
+                    </Text>
+                  </Pressable>
+                ))}
+                <View style={{ width: 4 }} />
+              </ScrollView>
+            </>
+          ) : null}
+
+          <SourcesList names={sourceNames(cards, quiz)} />
+
+          {mine ? (
+            <Button
+              label={`Follow ${mine.animal.name}'s journey`}
+              onPress={() => router.push(`/journey/${mine.animal.id}`)}
+              style={{ marginTop: 8 }}
+            />
+          ) : (
+            <Button label={`See the ${sp.common_name} keepsake`} loading={opening} onPress={keepsake} style={{ marginTop: 8 }} />
+          )}
         </View>
       </ScrollView>
     </View>
@@ -153,7 +238,15 @@ function Card({ title, icon, children }: { title: string; icon: IconName; childr
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
   hero: { overflow: 'hidden' },
-  body: { marginTop: -26, borderTopLeftRadius: 30, borderTopRightRadius: 30, backgroundColor: colors.cream, paddingHorizontal: 18, paddingTop: 22, gap: 14 },
+  body: {
+    marginTop: -26,
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    backgroundColor: colors.cream,
+    paddingHorizontal: 18,
+    paddingTop: 22,
+    gap: 14,
+  },
   kicker: { fontFamily: font.extrabold, fontSize: 14, color: colors.primaryDark },
   name: { fontFamily: font.display, fontSize: 32, lineHeight: 36, color: colors.ink, marginTop: -12 },
   sci: { fontFamily: font.semibold, fontSize: 16, fontStyle: 'italic', color: colors.inkSoft, marginTop: -12 },
@@ -169,4 +262,13 @@ const styles = StyleSheet.create({
   fun: { borderRadius: 24, backgroundColor: colors.goldTint, padding: 18, gap: 10 },
   threatName: { fontFamily: font.title, fontSize: 15.5, color: colors.ink },
   notes: { borderRadius: 24, padding: 18, gap: 10, borderBottomWidth: 4 },
+  h2: { fontFamily: font.display, fontSize: 22, color: colors.ink, marginTop: 10 },
+  passed: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.goldTint, borderRadius: 22, padding: 14 },
+  passedTitle: { fontFamily: font.display, fontSize: 17, lineHeight: 21, color: colors.ink },
+  passedText: { fontFamily: font.semibold, fontSize: 13.5, lineHeight: 18, color: colors.inkSoft },
+  locked: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.tan, borderRadius: 20, padding: 14 },
+  lockedText: { flex: 1, fontFamily: font.semibold, fontSize: 15, lineHeight: 21, color: colors.inkSoft },
+  neighbour: { width: 84, alignItems: 'center' },
+  circle: { width: 72, height: 72, borderRadius: 36, borderWidth: 3, overflow: 'hidden' },
+  neighbourName: { fontFamily: font.title, fontSize: 13.5, lineHeight: 16, color: colors.ink, textAlign: 'center', marginTop: 6 },
 });

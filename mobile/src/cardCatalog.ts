@@ -160,3 +160,9 @@ export function nextToCollect(catalog: Catalog): { set: CardSet; species: SetSpe
   const species = speciesInSet(best).find((s) => s.firstMissingId);
   return species ? { set: best, species } : null;
 }
+
+/** Your first animal of a species, in catalog order, or null when you own none. */
+export function firstOwnedOf(catalog: Catalog, speciesId: string): CardEntry | null {
+  for (const set of catalog.sets) for (const e of set.cards) if (e.owned && e.animal.species_id === speciesId) return e;
+  return null;
+}

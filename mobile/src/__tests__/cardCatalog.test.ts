@@ -1,8 +1,8 @@
-import { buildCatalog, cardLine, formatCardNo, liveStatus, nextToCollect, speciesInSet } from '@/cardCatalog';
+import { buildCatalog, cardLine, firstOwnedOf, formatCardNo, liveStatus, nextToCollect, speciesInSet } from '@/cardCatalog';
 import type { Adoption, Animal, Species } from '@/types';
 
 const sp = (id: string, name: string, biome: Species['biome'], extra: Partial<Species> = {}) =>
-  ({ id, common_name: name, biome, fun_facts: [], ...extra } as Species);
+  ({ id, common_name: name, biome, fun_facts: [], ...extra }) as Species;
 const turtle = sp('s-turtle', 'Loggerhead sea turtle', 'ocean');
 const whale = sp('s-whale', 'Humpback whale', 'ocean');
 const wolf = sp('s-wolf', 'Gray wolf', 'forest');
@@ -10,7 +10,18 @@ const gull = sp('s-gull', 'Herring gull', 'skies');
 const odd = sp('s-odd', 'Mystery newt', null);
 
 const an = (id: string, name: string, species: Species, extra: Partial<Animal> = {}) =>
-  ({ id, name, species_id: species.id, species, rarity: 'common', status: 'active', is_assignable: true, total_km: 0, total_days: 0, ...extra } as Animal);
+  ({
+    id,
+    name,
+    species_id: species.id,
+    species,
+    rarity: 'common',
+    status: 'active',
+    is_assignable: true,
+    total_km: 0,
+    total_days: 0,
+    ...extra,
+  }) as Animal;
 
 const animals = [
   an('a-wolf', 'Ash', wolf),
@@ -21,7 +32,7 @@ const animals = [
   an('a-gull', 'Gil', gull),
   an('a-gone', 'Gone', gull, { is_assignable: false }),
 ];
-const own = (animal: Animal, id = `ad-${animal.id}`) => ({ id, animal_id: animal.id, animal } as Adoption);
+const own = (animal: Animal, id = `ad-${animal.id}`) => ({ id, animal_id: animal.id, animal }) as Adoption;
 
 test('orders by habitat, species, rarity, then name and numbers 1..N', () => {
   const c = buildCatalog(animals, [], new Map());
@@ -62,10 +73,14 @@ test('a species without a habitat goes into "other", shown only when it has card
 
 test('art prefers the species painting, then the product banner', () => {
   const painted = sp('s-p', 'Painted', 'skies', { card_painting: 'https://x/card.jpg' });
-  const c = buildCatalog([an('a-p', 'P', painted), an('a-kai', 'Kai', turtle)], [], new Map([
-    ['s-p', 'https://x/banner-p.jpg'],
-    ['s-turtle', 'https://x/banner-turtle.jpg'],
-  ]));
+  const c = buildCatalog(
+    [an('a-p', 'P', painted), an('a-kai', 'Kai', turtle)],
+    [],
+    new Map([
+      ['s-p', 'https://x/banner-p.jpg'],
+      ['s-turtle', 'https://x/banner-turtle.jpg'],
+    ]),
+  );
   expect(c.byId.get('a-p')?.art).toBe('https://x/card.jpg');
   expect(c.byId.get('a-kai')?.art).toBe('https://x/banner-turtle.jpg');
   expect(buildCatalog([an('a-gil', 'Gil', gull)], [], new Map()).byId.get('a-gil')?.art).toBeNull();
@@ -90,7 +105,12 @@ test('card line: first sentence of the story, else a fun fact', () => {
 });
 
 describe('speciesInSet', () => {
-  const ocean = (owned: Animal[]) => buildCatalog(animals, owned.map((a) => own(a)), new Map([['s-whale', 'whale.jpg']])).sets[0];
+  const ocean = (owned: Animal[]) =>
+    buildCatalog(
+      animals,
+      owned.map((a) => own(a)),
+      new Map([['s-whale', 'whale.jpg']]),
+    ).sets[0];
   const [, kai, luna, bea, ola] = animals;
 
   test('one entry per species, by name when nothing is collected', () => {
@@ -128,7 +148,14 @@ describe('speciesInSet', () => {
 
 describe('nextToCollect', () => {
   const [ash, kai, , bea, ola, gil] = animals;
-  const next = (owned: Animal[]) => nextToCollect(buildCatalog(animals, owned.map((a) => own(a)), new Map()));
+  const next = (owned: Animal[]) =>
+    nextToCollect(
+      buildCatalog(
+        animals,
+        owned.map((a) => own(a)),
+        new Map(),
+      ),
+    );
 
   test('with nothing collected, the first species of the first habitat', () => {
     expect(next([])).toMatchObject({ set: { id: 'ocean' }, species: { name: 'Humpback whale' } });
@@ -153,4 +180,15 @@ describe('nextToCollect', () => {
   test('null once everything is collected', () => {
     expect(next(animals.filter((a) => a.is_assignable !== false))).toBeNull();
   });
+});
+
+test('firstOwnedOf finds your animal of a species, in catalog order', () => {
+  const c = buildCatalog(animals, [own(animals[2]), own(animals[1])], new Map());
+  // Luna (rare) comes before Kai (legendary) in the catalog.
+  expect(firstOwnedOf(c, turtle.id)?.animal.name).toBe('Luna');
+});
+
+test('firstOwnedOf is null when you own none of that species', () => {
+  const c = buildCatalog(animals, [own(animals[0])], new Map());
+  expect(firstOwnedOf(c, turtle.id)).toBeNull();
 });

@@ -5,14 +5,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import {
-  useFonts,
-  Nunito_400Regular,
-  Nunito_600SemiBold,
-  Nunito_700Bold,
-  Nunito_800ExtraBold,
-  Nunito_900Black,
-} from '@expo-google-fonts/nunito';
+import { useFonts, Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black } from '@expo-google-fonts/nunito';
 import { Fredoka_600SemiBold, Fredoka_700Bold } from '@expo-google-fonts/fredoka';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { AuthProvider } from '@/auth';
@@ -41,34 +34,36 @@ export default function RootLayout() {
       <PrefsProvider>
         <SafeAreaProvider>
           <BottomSheetModalProvider>
-          <AuthProvider>
-            <CartProvider>
-              <StatusBar style="auto" />
-              <Stack
-                screenOptions={{
-                  headerShown: false,
-                  contentStyle: { backgroundColor: colors.cream },
-                }}
-              >
-                <Stack.Screen name="index" />
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen name="scan" options={{ presentation: 'modal' }} />
-                <Stack.Screen name="reveal" options={{ gestureEnabled: false }} />
-                <Stack.Screen name="checkout" />
-                <Stack.Screen name="pay" options={{ gestureEnabled: false }} />
-                <Stack.Screen name="order/[id]" />
-                <Stack.Screen name="orders" />
-                <Stack.Screen name="my-animals" />
-                <Stack.Screen name="card/[id]" />
-                <Stack.Screen name="set/[id]" />
-                <Stack.Screen name="impact" />
-                <Stack.Screen name="relic" options={{ presentation: 'modal' }} />
-                <Stack.Screen name="cart" options={{ presentation: 'modal' }} />
-                <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
-              </Stack>
-              <DialogHost />
-            </CartProvider>
-          </AuthProvider>
+            <AuthProvider>
+              <CartProvider>
+                <StatusBar style="auto" />
+                <Stack
+                  screenOptions={{
+                    headerShown: false,
+                    contentStyle: { backgroundColor: colors.cream },
+                  }}
+                >
+                  <Stack.Screen name="index" />
+                  <Stack.Screen name="(tabs)" />
+                  <Stack.Screen name="scan" options={{ presentation: 'modal' }} />
+                  <Stack.Screen name="reveal" options={{ gestureEnabled: false }} />
+                  <Stack.Screen name="checkout" />
+                  <Stack.Screen name="pay" options={{ gestureEnabled: false }} />
+                  <Stack.Screen name="order/[id]" />
+                  <Stack.Screen name="orders" />
+                  <Stack.Screen name="my-animals" />
+                  <Stack.Screen name="card/[id]" />
+                  <Stack.Screen name="set/[id]" />
+                  <Stack.Screen name="impact" />
+                  <Stack.Screen name="relic" options={{ presentation: 'modal' }} />
+                  <Stack.Screen name="quiz" options={{ presentation: 'modal' }} />
+                  <Stack.Screen name="topic/[id]" />
+                  <Stack.Screen name="cart" options={{ presentation: 'modal' }} />
+                  <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
+                </Stack>
+                <DialogHost />
+              </CartProvider>
+            </AuthProvider>
           </BottomSheetModalProvider>
         </SafeAreaProvider>
       </PrefsProvider>
