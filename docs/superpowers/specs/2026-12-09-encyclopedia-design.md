@@ -59,9 +59,12 @@ Ocean neighbours             other species of this habitat, each opens its page
 - **Read-aloud:** a speaker button on each card, using the phone's built-in
   voice (`expo-speech`). Nothing is recorded or sent. **This is a native
   module, so it needs one new dev build**; until then the button is hidden.
-- **Quiz:** 3 questions, 3 choices each. A wrong answer shows the explanation
-  and lets you try again; you pass by getting all 3 right, with unlimited
-  tries. Passing saves the sticker and plays a small celebration.
+- **Quiz:** 3 questions, 3 choices each. A wrong answer shows that question's
+  `hint` and the child retries **the same question** (no restart; the wrong
+  choice is greyed out). A right answer shows the `explanation`, then the
+  next question. Answering all 3 passes, with unlimited tries. Passing saves
+  the sticker and plays a small celebration. (My call after review: a restart
+  would punish mistakes, an anti-goal.)
 - **Sticker:** cosmetic only. It shows as a small seal on your card front and
   on the species' tile. How stickers add up into achievements is project 2.
 
@@ -84,12 +87,12 @@ Proposed topics (10):
   impact) keep working and land on the new page.
 
 ### Data: migration `0017_encyclopedia.sql` (safe to re-run)
-- `topics` (slug id, title, summary, biome nullable, hero image path,
-  species_ids, position).
+- `topics` (slug id, title, summary, biome nullable, hero image path, icon,
+  tone, species_ids, position).
 - `learn_cards` (species_id or topic_id, position, title, body, image path,
-  source).
+  source_name, source_url).
 - `quiz_questions` (species_id or topic_id, position, question, choices,
-  answer index, explanation, source).
+  answer index, hint, explanation, source_name, source_url).
 - `quiz_passes` (user, species_id or topic_id, passed_at; unique per user and
   subject). Readable by its owner only. Written through an RPC
   `record_quiz_pass` that checks you own that species; topic quizzes need only
@@ -99,14 +102,30 @@ Proposed topics (10):
   attach a real reward to quizzes, answer checking moves to the server.
 - Images are self-hosted in Storage, never hotlinked (existing rule).
 
+### Pictures (decided by the user after review)
+- **Species fact cards:** reuse the species' existing photo or card painting.
+  No new art; a card without its own picture shows the species picture.
+- **The four habitat topics:** the bundled painted scenes (`BiomeScene`).
+- **The six general topics:** new paintings the user generates outside Claude
+  Code. Six prompts are added to `docs/ASSET_PROMPTS.md` in the existing
+  painted style, with an upload script modelled on
+  `tools/photos/set-card-paintings.mjs`. **The feature ships before the art
+  arrives:** a topic without a hero shows a coloured tile with its icon
+  (`topics.icon`, an `Icon.tsx` name, and `topics.tone`, a habitat or accent
+  colour key).
+
 ### Content: written by me, checked by the user
 - Source files in `tools/content/encyclopedia/` (one JSON per species and
   topic), loaded by `write-encyclopedia.mjs`: dry run by default, `--write`
   saves to the live database (same pattern as `write-stories.mjs`).
-- **Every fact card and question carries a `source`** (IUCN, the tracking
-  study, a named reference). A validation test fails on a missing source, the
-  wrong number of cards or choices, an answer index out of range, or a body
-  over the length limit.
+- **Every fact card and question carries a source: `source_name` and
+  `source_url`** (IUCN, the tracking study, a named reference), so each fact
+  can be checked in the dry run. A validation test fails on a missing source
+  name or URL, the wrong number of cards or choices, an answer index out of
+  range, a missing hint or explanation, or a body over the length limit.
+- **Sources on screen** (my call after review): nothing on the cards
+  themselves. Each species and topic page ends with a small "Sources" list of
+  the distinct source names, as plain text with no outbound links.
 - I draft all 14 species and 10 topics; the user reads the dry run before
   anything is written.
 
