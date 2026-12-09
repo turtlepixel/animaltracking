@@ -1,0 +1,64 @@
+{
+  "species": "Loggerhead sea turtle",
+  "cards": [
+    {
+      "title": "Named for its big head",
+      "body": "A loggerhead has a huge head and super-strong jaws. It uses them like nutcrackers to crunch open crabs, conchs and other hard-shelled food.",
+      "source_name": "NOAA Fisheries: Loggerhead turtle",
+      "source_url": "https://www.fisheries.noaa.gov/species/loggerhead-turtle"
+    },
+    {
+      "title": "The sand picks boy or girl",
+      "body": "A turtle egg has no fixed sex. The warmth of the sand decides it: warmer nests hatch more girls, cooler nests hatch more boys.",
+      "source_name": "NOAA Fisheries: Loggerhead turtle",
+      "source_url": "https://www.fisheries.noaa.gov/species/loggerhead-turtle"
+    },
+    {
+      "title": "Home again to lay eggs",
+      "body": "Years after hatching, a female swims back to the same stretch of coast where she was born to dig her own nest on the beach at night.",
+      "source_name": "NOAA Fisheries: Loggerhead turtle",
+      "source_url": "https://www.fisheries.noaa.gov/species/loggerhead-turtle"
+    },
+    {
+      "title": "Ocean-crossing travellers",
+      "body": "Loggerheads swim across whole oceans. Some that hatch in Japan cross the Pacific to feed near Mexico before swimming all the way back.",
+      "source_name": "NOAA Fisheries: Loggerhead turtle",
+      "source_url": "https://www.fisheries.noaa.gov/species/loggerhead-turtle"
+    },
+    {
+      "title": "Caught by mistake",
+      "body": "Loggerheads are Vulnerable. Their biggest danger is getting caught by accident in fishing nets and on hooks meant for fish.",
+      "source_name": "NOAA Fisheries: Loggerhead turtle",
+      "source_url": "https://www.fisheries.noaa.gov/species/loggerhead-turtle"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does a loggerhead use its strong jaws for?",
+      "choices": ["Digging nests", "Crunching crabs and shells", "Talking to other turtles"],
+      "answer_index": 1,
+      "hint": "Think about the hard-shelled food it likes to eat.",
+      "explanation": "Its huge head and strong jaws crunch open crabs, conchs and other hard-shelled animals.",
+      "source_name": "NOAA Fisheries: Loggerhead turtle",
+      "source_url": "https://www.fisheries.noaa.gov/species/loggerhead-turtle"
+    },
+    {
+      "question": "What decides if a baby turtle will be a boy or a girl?",
+      "choices": ["The warmth of the sand", "The size of the egg", "The colour of the shell"],
+      "answer_index": 0,
+      "hint": "It has to do with the nest on the beach.",
+      "explanation": "Warmer sand hatches more girls and cooler sand hatches more boys.",
+      "source_name": "NOAA Fisheries: Loggerhead turtle",
+      "source_url": "https://www.fisheries.noaa.gov/species/loggerhead-turtle"
+    },
+    {
+      "question": "What is the biggest danger for loggerheads?",
+      "choices": ["Sharks", "Cold water", "Getting caught in fishing gear"],
+      "answer_index": 2,
+      "hint": "It happens by accident, when people are trying to catch something else.",
+      "explanation": "Loggerheads often get caught by mistake in fishing nets and on hooks meant for fish.",
+      "source_name": "NOAA Fisheries: Loggerhead turtle",
+      "source_url": "https://www.fisheries.noaa.gov/species/loggerhead-turtle"
+    }
+  ]
+}
