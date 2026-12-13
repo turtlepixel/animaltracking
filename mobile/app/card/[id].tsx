@@ -147,7 +147,15 @@ export default function CardScreen() {
 
       <View style={{ paddingBottom: insets.bottom + 18, paddingHorizontal: 22 }}>
         {entry?.owned ? (
-          <Button label="Follow the journey" onPress={() => router.push(`/journey/${entry.animal.id}`)} />
+          <View style={styles.ownedFoot}>
+            <Button label="Follow the journey" onPress={() => router.push(`/journey/${entry.animal.id}`)} style={{ flex: 1 }} />
+            <RoundButton
+              icon="camera"
+              accessibilityLabel="Camera mode: put this card in your room"
+              onPress={() => router.push(`/camera/${entry.animal.id}`)}
+              size={52}
+            />
+          </View>
         ) : entry ? (
           <View style={styles.lockedFoot}>
             <Text style={styles.lockedText}>
@@ -203,6 +211,7 @@ const styles = StyleSheet.create({
     textShadowRadius: 6,
   },
   missing: { fontFamily: font.bold, fontSize: 15, color: colors.onDark, textAlign: 'center', paddingHorizontal: 40 },
+  ownedFoot: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   lockedFoot: { gap: 12 },
   lockedText: {
     fontFamily: font.bold,
