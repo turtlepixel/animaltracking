@@ -1,12 +1,15 @@
-import React from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Button } from '@/components/Button';
-import { FadeImage } from '@/components/FadeImage';
 import { Icon, type IconName } from '@/components/Icon';
 import { IUCN_LABEL, normalizeIucn } from '@/iucn';
 import { colors, font, habitat, line } from '@/theme';
-import type { Animal, DataSource, Partner } from '@/types';
+import { cardStats, STATS } from '@/battle';
+import { usePrefs } from '@/prefs';
+import type { Animal } from '@/types';
+import { formatDistance } from '@/units';
+import type { ReplayInfo } from '@/useReplays';
 
 /** A soft tinted fact that wraps, so long habitat or diet text is never cut off. */
 function Fact({ icon, text, bg, fg }: { icon: IconName; text: string; bg: string; fg: string }) {
@@ -54,35 +57,26 @@ export function SpeciesNotes({ animal }: { animal: Animal }) {
 }
 
 /** Drawer content: who collects the tracking data, and who your keepsake supports. */
-export function TrackedBy({ animal, source, partner }: { animal: Animal; source: DataSource | null; partner: Partner | null }) {
+/** The card's three Head to head numbers, measured from its tag up to today's replay day. */
+export function BattleStats({ animal, info, onPlay }: { animal: Animal; info: ReplayInfo; onPlay: () => void }) {
+  const { units } = usePrefs();
+  const stats = useMemo(() => cardStats(info.journey.points, info.replay.trackTime), [info]);
   return (
-    <>
-      <View style={styles.block}>
-        <Text style={styles.label}>TRACKING DATA</Text>
-        <Text style={styles.big}>{source?.attribution_text ?? 'A wildlife research team'}</Text>
-        <Text style={styles.body}>
-          {animal.name} wears a small GPS tag. Each position it sends comes from a real research study, shared under the
-          {source ? ` ${source.license.toUpperCase()}` : ''} licence.
-        </Text>
-        {source && source.delay_days > 0 ? (
-          <Text style={styles.body}>
-            To keep {animal.name} safe, positions appear {source.delay_days} days late, so nobody can use the map to find them.
-          </Text>
-        ) : null}
-        {source?.study_url ? <Button label="View the study" variant="secondary" onPress={() => Linking.openURL(source.study_url!)} /> : null}
-      </View>
-      {partner ? (
-        <View style={styles.block}>
-          <Text style={styles.label}>YOUR KEEPSAKE SUPPORTS</Text>
-          <View style={styles.partnerRow}>
-            {partner.logo_url ? <FadeImage source={{ uri: partner.logo_url }} style={styles.logo} resizeMode="contain" /> : null}
-            <Text style={[styles.big, { flex: 1 }]}>{partner.name}</Text>
-          </View>
-          {partner.description ? <Text style={styles.body}>{partner.description}</Text> : null}
-          {partner.url ? <Button label="Visit their website" variant="secondary" onPress={() => Linking.openURL(partner.url!)} /> : null}
+    <View style={styles.block}>
+      <Text style={styles.label}>
+        AFTER {info.replay.day} DAY{info.replay.day === 1 ? '' : 'S'}
+      </Text>
+      {STATS.map((s) => (
+        <View key={s.id} style={styles.statRow}>
+          <Text style={[styles.big, { flex: 1 }]}>{s.label}</Text>
+          <Text style={styles.statValue}>{formatDistance(stats[s.id], units)}</Text>
         </View>
-      ) : null}
-    </>
+      ))}
+      <Text style={styles.body}>
+        Real numbers from {animal.name}'s tag. They grow as you follow the journey, so {animal.name} gets stronger every day.
+      </Text>
+      <Button label="Play Head to head" onPress={onPlay} />
+    </View>
   );
 }
 
@@ -100,6 +94,6 @@ const styles = StyleSheet.create({
   block: { gap: 10, backgroundColor: colors.card, borderRadius: 22, padding: 18, borderWidth: 1.5, borderColor: line },
   label: { fontFamily: font.black, fontSize: 12, letterSpacing: 1.2, color: colors.muted },
   big: { fontFamily: font.display, fontSize: 20, color: colors.ink },
-  partnerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  logo: { width: 56, height: 56 },
+  statRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  statValue: { fontFamily: font.extrabold, fontSize: 18, color: colors.primary },
 });

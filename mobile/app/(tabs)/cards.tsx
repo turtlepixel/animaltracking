@@ -138,6 +138,24 @@ export default function Cards() {
         {stars > 0 ? <Stars n={Math.min(3, badgesEarned.length)} size={18} /> : <Icon name="chevron" size={18} color={colors.muted} />}
       </Pressable>
 
+      {owned.length > 0 ? (
+        <Pressable
+          onPress={() => router.push('/battle')}
+          style={[styles.play, { marginTop: 10 }]}
+          accessibilityRole="button"
+          accessibilityLabel="Play Head to head"
+        >
+          <View style={[styles.playIcon, { backgroundColor: colors.gold }]}>
+            <Icon name="crown" size={30} color={colors.ink} />
+          </View>
+          <View style={{ flex: 1, gap: 3 }}>
+            <Text style={styles.playTitle}>Head to head</Text>
+            <Text style={styles.playSub}>Your cards against wild ones, with real tag numbers</Text>
+          </View>
+          <Icon name="chevron" size={18} color={colors.muted} />
+        </Pressable>
+      ) : null}
+
       {loaded && !failed && catalog.total > 0 && owned.length === 0 ? (
         <View style={styles.start}>
           <View style={styles.startIcon}>

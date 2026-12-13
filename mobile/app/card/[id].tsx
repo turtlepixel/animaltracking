@@ -3,12 +3,12 @@ import { Animated, Image, Pressable, Share, StyleSheet, Text, useWindowDimension
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { getAnimal, getJourney, getPartnerForSpecies, getProductForSpecies } from '@/api';
+import { getJourney, getProductForSpecies } from '@/api';
 import { formatCardNo } from '@/cardCatalog';
 import { Button } from '@/components/Button';
 import { fillArt, SCENES } from '@/components/art/assets';
 import { AnimalCard } from '@/components/card/AnimalCard';
-import { SpeciesNotes, TrackedBy } from '@/components/card/BackDrawers';
+import { BattleStats, SpeciesNotes } from '@/components/card/BackDrawers';
 import type { BackSection } from '@/components/card/CardBack';
 import { CARD_RATIO, SET_STYLE } from '@/components/card/cardStyle';
 import { Drawer } from '@/components/Drawer';
@@ -17,7 +17,7 @@ import { RoundButton } from '@/components/RoundButton';
 import { Skeleton } from '@/components/Skeleton';
 import { haptic } from '@/haptics';
 import { colors, font } from '@/theme';
-import type { Animal, JourneyPoint, Partner } from '@/types';
+import type { JourneyPoint } from '@/types';
 import { useCatalog } from '@/useCatalog';
 import { useQuizPasses } from '@/useQuizPasses';
 
@@ -41,20 +41,12 @@ export default function CardScreen() {
   const [section, setSection] = useState<BackSection | null>(null);
   const drawer = useRef<BottomSheetModal>(null);
 
-  // The full record (data source), partner and route, loaded the first time the card is turned over.
-  const [full, setFull] = useState<Animal | null>(null);
-  const [partner, setPartner] = useState<Partner | null>(null);
+  // The route of a card you don't own, loaded the first time the card is turned over.
   const [route, setRoute] = useState<JourneyPoint[]>([]);
   const extraRequested = useRef(false);
   useEffect(() => {
     if (!flipped || !entry || extraRequested.current) return;
     extraRequested.current = true;
-    getAnimal(entry.animal.id)
-      .then(setFull)
-      .catch(() => {});
-    getPartnerForSpecies(entry.animal.species_id)
-      .then(setPartner)
-      .catch(() => {});
     // Your own animal's route is its path so far in the replay (set below), never the whole record.
     if (!entry.owned) {
       getJourney(entry.animal.id, 120)
@@ -171,11 +163,20 @@ export default function CardScreen() {
       {a ? (
         <Drawer
           ref={drawer}
-          title={section === 'tracked' ? 'Tracked by' : section === 'photo' ? a.name : 'Species notes'}
+          title={section === 'stats' ? 'Battle stats' : section === 'photo' ? a.name : 'Species notes'}
           onDismiss={() => setSection(null)}
         >
           {section === 'notes' ? <SpeciesNotes animal={a} /> : null}
-          {section === 'tracked' ? <TrackedBy animal={a} source={full?.data_source ?? null} partner={partner} /> : null}
+          {section === 'stats' && replays.get(a.id) ? (
+            <BattleStats
+              animal={a}
+              info={replays.get(a.id)!}
+              onPlay={() => {
+                drawer.current?.dismiss();
+                router.push('/battle');
+              }}
+            />
+          ) : null}
           {section === 'photo' && photo ? (
             <View style={[styles.photoBox, { height: Math.min(width - 44, 420) }]}>
               <FadeImage source={{ uri: photo }} style={StyleSheet.absoluteFill} resizeMode="cover" />

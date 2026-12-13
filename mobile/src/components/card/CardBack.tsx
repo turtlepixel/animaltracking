@@ -12,11 +12,12 @@ import { formatDistance } from '@/units';
 import { CardShell, HabitatTag, Medallion } from './cardParts';
 import { CARD_RATIO, RARITY_STYLE, SET_STYLE } from './cardStyle';
 
-export type BackSection = 'notes' | 'tracked' | 'photo';
+export type BackSection = 'notes' | 'stats' | 'photo';
 
 /**
  * The documentary side: the real photo, then three rows that open the details
- * in a drawer (species notes, who tracks it) or jump to the journey. Kept short
+ * in a drawer (species notes, battle stats) or jump to the journey. The
+ * study's credit lives on the tracking screen's About tab. Kept short
  * on purpose: the long text lives in the drawers, so nothing gets cut off.
  */
 export function CardBack({
@@ -42,7 +43,12 @@ export function CardBack({
 
   return (
     <CardShell set={set} rarity={rarity} width={width} height={width * CARD_RATIO} s={s} border={11}>
-      <Pressable style={{ flex: 55 }} onPress={() => onOpen?.('photo')} accessibilityRole="imagebutton" accessibilityLabel={`Photo of ${animal.name}`}>
+      <Pressable
+        style={{ flex: 55 }}
+        onPress={() => onOpen?.('photo')}
+        accessibilityRole="imagebutton"
+        accessibilityLabel={`Photo of ${animal.name}`}
+      >
         <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.night3 }]} />
         {photo ? <FadeImage source={{ uri: photo }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
         <View style={{ position: 'absolute', top: 10 * s, left: 10 * s }}>
@@ -55,8 +61,14 @@ export function CardBack({
 
       <View style={[styles.rows, { flex: 45, padding: 8 * s, gap: 7 * s }]}>
         <Row s={s} icon="book" label="Species notes" onPress={() => onOpen?.('notes')} />
-        <Row s={s} icon="route" label={`Route · ${formatDistance(animal.total_km ?? 0, units)}`} onPress={onRoute} extra={<RouteSketch points={route ?? []} s={s} />} />
-        <Row s={s} icon="satellite" label="Tracked by" onPress={() => onOpen?.('tracked')} />
+        <Row
+          s={s}
+          icon="route"
+          label={`Route · ${formatDistance(animal.total_km ?? 0, units)}`}
+          onPress={onRoute}
+          extra={<RouteSketch points={route ?? []} s={s} />}
+        />
+        <Row s={s} icon="crown" label="Battle stats" onPress={() => onOpen?.('stats')} />
       </View>
     </CardShell>
   );
@@ -68,7 +80,10 @@ function RouteSketch({ points, s }: { points: JourneyPoint[]; s: number }) {
   const h = 28 * s;
   const d = routeSketchPath(points, w, h, 4 * s);
   if (!d) return null;
-  const [x, y] = d.slice(d.lastIndexOf('L') + 1).split(' ').map(Number);
+  const [x, y] = d
+    .slice(d.lastIndexOf('L') + 1)
+    .split(' ')
+    .map(Number);
   return (
     <Svg width={w} height={h}>
       <Path d={d} fill="none" stroke={colors.primary} strokeWidth={2 * s} strokeLinecap="round" strokeLinejoin="round" />
