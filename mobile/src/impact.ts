@@ -52,7 +52,11 @@ function biomeRules(biome: BiomeId): RelicRule[] {
   ];
 }
 
-export function computeBiomeProgress(adoptions: Adoption[], species: Species[]): BiomeProgress[] {
+/**
+ * `kmByAnimal` holds the distance each of your animals has travelled so far in
+ * its replay (see replay.ts); without an entry the whole recorded distance counts.
+ */
+export function computeBiomeProgress(adoptions: Adoption[], species: Species[], kmByAnimal?: Map<string, number>): BiomeProgress[] {
   const biomeOf = new Map(species.map((s) => [s.id, s.biome ?? null]));
 
   return BIOMES.map(({ id: biome }) => {
@@ -62,7 +66,7 @@ export function computeBiomeProgress(adoptions: Adoption[], species: Species[]):
       .filter(({ speciesId }) => speciesId != null && biomeOf.get(speciesId) === biome)
       .sort((a, b) => Date.parse(a.ad.adopted_at) - Date.parse(b.ad.adopted_at));
 
-    const km = mine.reduce((sum, { ad }) => sum + (Number(ad.animal?.total_km) || 0), 0);
+    const km = mine.reduce((sum, { ad }) => sum + (kmByAnimal?.get(ad.animal_id) ?? (Number(ad.animal?.total_km) || 0)), 0);
 
     const relics = biomeRules(biome).map<RelicProgress>((rule) => {
       const current = rule.kind === 'km' ? km : mine.length;
@@ -84,8 +88,7 @@ export function computeBiomeProgress(adoptions: Adoption[], species: Species[]):
     const relicsEarned = relics.filter((r) => r.earned).length;
     const level = Math.min(MAX_LEVEL, 1 + relicsEarned);
     const unearned = relics.filter((r) => !r.earned);
-    const nextLevelProgress =
-      level >= MAX_LEVEL ? 1 : unearned.reduce((best, r) => Math.max(best, Math.min(1, r.current / r.rule.target)), 0);
+    const nextLevelProgress = level >= MAX_LEVEL ? 1 : unearned.reduce((best, r) => Math.max(best, Math.min(1, r.current / r.rule.target)), 0);
 
     return {
       biome,

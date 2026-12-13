@@ -1,4 +1,4 @@
-import type { JourneyMilestone, JourneyPoint } from './types';
+import type { Animal, JourneyMilestone, JourneyPoint } from './types';
 
 // The journey replay: an animal's real, recorded track plays back from the
 // day you collected it, one day of track per real day. Everything the app
@@ -122,4 +122,10 @@ export function replayBadges(points: JourneyPoint[], adoptedAt: number, now: num
       const when = adoptedAt + (d.t - first);
       return { id: d.id, title: d.title, due: when, at: when <= now ? when : null };
     });
+}
+
+/** An owned animal's card numbers: distance and days so far instead of the whole record. */
+export function withReplayStats<A extends Pick<Animal, 'total_km' | 'total_days'>>(animal: A, replay: Replay | null): A {
+  if (!replay) return animal;
+  return { ...animal, total_km: Math.round(replay.km), total_days: replay.day };
 }

@@ -1,3 +1,4 @@
+import { withReplayStats, type Replay } from './replay';
 import { BIOMES, type BiomeId } from './biomes';
 import type { Rarity } from './rarity';
 import type { Adoption, Animal, SpeciesCategory } from './types';
@@ -43,7 +44,8 @@ const SET_ORDER: CardSetId[] = [...BIOMES.map((b) => b.id), 'other'];
  * (from the shop products), used when the species has no card painting yet.
  * Animals retired from new claims are left out, except ones you own.
  */
-export function buildCatalog(animals: Animal[], adoptions: Adoption[], paintings: Map<string, string>): Catalog {
+/** `replays`: today's replay per owned animal, so owned cards show distance and days so far. */
+export function buildCatalog(animals: Animal[], adoptions: Adoption[], paintings: Map<string, string>, replays?: Map<string, Replay>): Catalog {
   const ownedBy = new Map<string, string>();
   const pool = new Map<string, Animal>();
   for (const a of animals) if (a.is_assignable !== false) pool.set(a.id, a);
@@ -68,12 +70,13 @@ export function buildCatalog(animals: Animal[], adoptions: Adoption[], paintings
   const total = sorted.length;
   const byId = new Map<string, CardEntry>();
   const entries = sorted.map((animal, i) => {
+    const owned = ownedBy.has(animal.id);
     const entry: CardEntry = {
-      animal,
+      animal: owned ? withReplayStats(animal, replays?.get(animal.id) ?? null) : animal,
       no: i + 1,
       total,
       set: setOf(animal),
-      owned: ownedBy.has(animal.id),
+      owned,
       adoptionId: ownedBy.get(animal.id) ?? null,
       art: animal.species?.card_painting ?? paintings.get(animal.species_id) ?? null,
     };

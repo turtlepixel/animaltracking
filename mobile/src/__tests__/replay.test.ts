@@ -1,4 +1,5 @@
-import { DAY_MS, replayAt, replayBadges, replayDate, visibleMilestones } from '@/replay';
+import { DAY_MS, replayAt, replayBadges, replayDate, visibleMilestones, withReplayStats } from '@/replay';
+import type { Animal } from '@/types';
 import type { JourneyMilestone, JourneyPoint } from '@/types';
 
 const T0 = Date.UTC(2019, 4, 1); // tag day of the recorded track
@@ -66,7 +67,13 @@ const ms = (day: number, title: string): JourneyMilestone => ({
 });
 
 test('spoiler milestones stay hidden until the journey is complete; others appear once reached', () => {
-  const list = [ms(0, 'Tagged'), ms(1, 'Fastest stretch'), ms(2, 'Halfway point'), ms(11, 'Furthest from home — 900 km away'), ms(12, 'Last recorded position')];
+  const list = [
+    ms(0, 'Tagged'),
+    ms(1, 'Fastest stretch'),
+    ms(2, 'Halfway point'),
+    ms(11, 'Furthest from home — 900 km away'),
+    ms(12, 'Last recorded position'),
+  ];
   const early = replayAt(track, ADOPTED, ADOPTED + 3 * DAY_MS)!;
   expect(visibleMilestones(list, early).map((m) => m.title)).toEqual(['Tagged']);
   const done = replayAt(track, ADOPTED, ADOPTED + 20 * DAY_MS)!;
@@ -84,4 +91,11 @@ test('replay badges are reached on the right replay dates; km badges need a long
   expect(b.find((x) => x.id === 'complete')!.due).toBe(ADOPTED + 12 * DAY_MS);
   const short = replayBadges([pt(0, 0, 0, 0), pt(1, 0, 1, 50)], ADOPTED, ADOPTED);
   expect(short.map((x) => x.id)).toEqual(['complete']);
+});
+
+test('an owned animal shows the distance and days so far, not the whole record', () => {
+  const animal = { id: 'a', name: 'Tortuga', total_km: 1200, total_days: 13 } as Animal;
+  const r = replayAt(track, ADOPTED, ADOPTED + 5 * DAY_MS)!;
+  expect(withReplayStats(animal, r)).toMatchObject({ name: 'Tortuga', total_km: 120, total_days: 6 });
+  expect(withReplayStats(animal, null)).toBe(animal);
 });

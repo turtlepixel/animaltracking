@@ -192,3 +192,11 @@ test('firstOwnedOf is null when you own none of that species', () => {
   const c = buildCatalog(animals, [own(animals[0])], new Map());
   expect(firstOwnedOf(c, turtle.id)).toBeNull();
 });
+
+test('owned cards show the distance and days so far in their replay; others keep the record', () => {
+  const mine = animals[0];
+  const replay = { day: 4, km: 321.4 } as import('@/replay').Replay;
+  const c = buildCatalog(animals, [own(mine)], new Map(), new Map([[mine.id, replay]]));
+  expect(c.byId.get(mine.id)!.animal).toMatchObject({ total_km: 321, total_days: 4 });
+  expect(c.byId.get(animals[1].id)!.animal).toBe(animals[1]);
+});
