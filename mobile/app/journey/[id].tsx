@@ -14,7 +14,11 @@ import Mapbox, {
   StyleImport,
   Terrain,
 } from '@rnmapbox/maps';
-import { getAdoption, getAnimal, getFollowerRank, getJourney, getPartnerForSpecies, setAnimalNotify } from '@/api';
+import { getAdoption, getAnimal, getFollowerRank, getPartnerForSpecies, setAnimalNotify } from '@/api';
+import { getLastVisits, markVisited, newSince } from '@/lastVisit';
+import { DAY_MS, replayAt, replayDate, visibleMilestones, withReplayStats } from '@/replay';
+import { formatDistance } from '@/units';
+import { loadJourney } from '@/useReplays';
 import { AboutTab } from '@/components/AboutTab';
 import { TrackingSheet, type TrackingTab } from '@/components/TrackingSheet';
 import { UpdatesTab } from '@/components/UpdatesTab';
@@ -44,6 +48,8 @@ export default function JourneyMap() {
   const [journey, setJourney] = useState<Journey | null>(null);
   const [animal, setAnimal] = useState<Animal | null>(null);
   const [adoption, setAdoption] = useState<Adoption | null>(null);
+  // Until we know whether you own it, draw nothing: the full track would spoil the replay.
+  const [ownershipKnown, setOwnershipKnown] = useState(false);
   const [rank, setRank] = useState<{ rank: number | null; total: number } | null>(null);
   const [partner, setPartner] = useState<Partner | null>(null);
   const [tab, setTab] = useState<TrackingTab>('updates');
@@ -54,25 +60,57 @@ export default function JourneyMap() {
   const [selected, setSelected] = useState<number | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const camera = useRef<Camera>(null);
-  const { mapSkin } = usePrefs();
+  const { mapSkin, units } = usePrefs();
+  const [since, setSince] = useState<number | null>(null);
   const { progress: impact } = useImpactProgress();
   const skin = MAP_SKINS[effectiveSkin(mapSkin, unlockedSkins(impact))];
 
   useEffect(() => {
-    getJourney(animalId).then(setJourney).catch(() => {});
-    getAnimal(animalId).then(setAnimal).catch(() => {});
-    getAdoption(animalId).then(setAdoption).catch(() => {});
-    getFollowerRank(animalId).then(setRank).catch(() => {});
+    loadJourney(animalId).then((j) => j && setJourney(j));
+    getAnimal(animalId)
+      .then(setAnimal)
+      .catch(() => {});
+    getAdoption(animalId)
+      .then(setAdoption)
+      .catch(() => {})
+      .finally(() => setOwnershipKnown(true));
+    getFollowerRank(animalId)
+      .then(setRank)
+      .catch(() => {});
   }, [animalId]);
 
   const speciesId = animal?.species_id;
   useEffect(() => {
     if (!speciesId) return;
-    getPartnerForSpecies(speciesId).then(setPartner).catch(() => {});
+    getPartnerForSpecies(speciesId)
+      .then(setPartner)
+      .catch(() => {});
   }, [speciesId]);
 
-  const pts = journey?.points ?? [];
+  // An animal you own replays from the day you collected it: only the path so
+  // far is ever drawn, so nothing beyond today reaches the screen. Animals you
+  // don't own show the whole recorded track.
+  const adoptedAt = adoption ? Date.parse(adoption.adopted_at) : NaN;
+  const replay = useMemo(
+    () => (journey && Number.isFinite(adoptedAt) ? replayAt(journey.points, adoptedAt, Date.now()) : null),
+    [journey, adoptedAt],
+  );
+  const pts = useMemo(() => (!ownershipKnown ? [] : replay ? replay.path : (journey?.points ?? [])), [ownershipKnown, replay, journey]);
+  const milestones = useMemo(
+    () => (!ownershipKnown ? [] : replay && journey ? visibleMilestones(journey.milestones, replay) : (journey?.milestones ?? [])),
+    [ownershipKnown, replay, journey],
+  );
   const n = pts.length;
+
+  // "38 km since your last visit": compared with where it was last time, then remembered.
+  const replayKm = replay?.km ?? null;
+  useEffect(() => {
+    if (replayKm == null) return;
+    getLastVisits().then((v) => {
+      setSince(newSince(v[animalId], replayKm));
+      markVisited(animalId, replayKm);
+    });
+  }, [animalId, replayKm]);
 
   // Interpolate the current position (and time) at `progress`.
   const cursor = n > 0 ? progress * (n - 1) : 0;
@@ -83,16 +121,11 @@ export default function JourneyMap() {
     const a = pts[Math.min(idx, n - 1)];
     const b = pts[Math.min(idx + 1, n - 1)];
     return { lng: lerp(a.lng, b.lng, frac), lat: lerp(a.lat, b.lat, frac), t: lerp(a.t, b.t, frac) };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [journey, idx, frac, n]);
+  }, [pts, idx, frac, n]);
 
   // Full track (faint) and the travelled portion (solid accent) — the split
   // only shows while replaying.
-  const fullLine = useMemo(
-    () => lineFeature(pts.map((p) => [p.lng, p.lat])),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [journey],
-  );
+  const fullLine = useMemo(() => lineFeature(pts.map((p) => [p.lng, p.lat])), [pts]);
   const doneLine = useMemo(() => {
     if (n === 0 || !cur) return lineFeature([]);
     const coords = pts.slice(0, idx + 1).map((p) => [p.lng, p.lat] as [number, number]);
@@ -102,10 +135,11 @@ export default function JourneyMap() {
 
   // Milestones become numbered stops, each placed where it happened on the
   // track. The same numbers label the map pins and the Updates timeline.
-  const stops = useMemo<Stop[]>(
-    () => buildStops(pts, journey?.milestones ?? []),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [journey],
+  const stops = useMemo<Stop[]>(() => buildStops(pts, milestones), [pts, milestones]);
+  // In a replay the Updates timeline dates each stop on the day it happens for you.
+  const timelineStops = useMemo<Stop[]>(
+    () => (replay && journey ? stops.map((st) => ({ ...st, t: replayDate(st.t, journey.points, adoptedAt) })) : stops),
+    [stops, replay, journey, adoptedAt],
   );
 
   // Bounding box of the whole track (memoized so it doesn't recompute each frame).
@@ -117,8 +151,7 @@ export default function JourneyMap() {
       ne: [Math.max(...lngs), Math.max(...lats)] as [number, number],
       sw: [Math.min(...lngs), Math.min(...lats)] as [number, number],
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [journey]);
+  }, [pts, n]);
 
   // Fit the camera to this animal's track once BOTH the map and the track are
   // ready. defaultSettings only applies at mount (before the track loads), so we
@@ -126,6 +159,11 @@ export default function JourneyMap() {
   // The bottom padding keeps the track clear of the collapsed sheet.
   useEffect(() => {
     if (!mapReady || !bounds) return;
+    // Day 1 of a replay is a single spot: centre on it instead of fitting a box.
+    if (bounds.ne[0] === bounds.sw[0] && bounds.ne[1] === bounds.sw[1]) {
+      camera.current?.setCamera({ centerCoordinate: bounds.ne, zoomLevel: 5, animationDuration: 700 });
+      return;
+    }
     camera.current?.fitBounds(bounds.ne, bounds.sw, [insets.top + 90, 70, height * 0.3 + 30, 70], 700);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapReady, bounds]);
@@ -188,6 +226,8 @@ export default function JourneyMap() {
   }
 
   const start = n > 0 ? pts[0] : null;
+  const dayOf = (t: number) => (start ? Math.floor((t - start.t) / DAY_MS) + 1 : 1);
+  const recordedYear = journey?.points.length ? new Date(journey.points[0].t).getFullYear() : null;
 
   return (
     <View style={styles.fill}>
@@ -198,8 +238,8 @@ export default function JourneyMap() {
         compassEnabled={false}
         rotateEnabled
         pitchEnabled
-        logoPosition={{ top: insets.top + 58, left: 16 }}
-        attributionPosition={{ top: insets.top + 58, left: 98 }}
+        logoPosition={{ top: insets.top + (replay ? 150 : 58), left: 16 }}
+        attributionPosition={{ top: insets.top + (replay ? 150 : 58), left: 98 }}
         onDidFinishLoadingMap={() => setMapReady(true)}
         onPress={() => setSelected(null)}
       >
@@ -229,7 +269,7 @@ export default function JourneyMap() {
           <MarkerView coordinate={[start.lng, start.lat]} anchor={{ x: 0.5, y: 0.5 }}>
             <View style={styles.startTag}>
               <View style={styles.startDot} />
-              <Text style={styles.startText}>Start · {shortDate(start.t)}</Text>
+              <Text style={styles.startText}>{replay ? 'Day 1' : `Start · ${shortDate(start.t)}`}</Text>
             </View>
           </MarkerView>
         ) : null}
@@ -256,7 +296,7 @@ export default function JourneyMap() {
                 )}
               </View>
               <View style={styles.dateTag}>
-                <Text style={styles.dateTagText}>{shortDate(cur.t)}</Text>
+                <Text style={styles.dateTagText}>{replay ? (progress >= 1 ? 'Today' : `Day ${dayOf(cur.t)}`) : shortDate(cur.t)}</Text>
               </View>
             </View>
           </MarkerView>
@@ -268,7 +308,11 @@ export default function JourneyMap() {
         <View style={styles.headerRight} pointerEvents="box-none">
           {n > 0 ? (
             <>
-              <RoundButton icon={playing ? 'pause' : 'play'} accessibilityLabel={playing ? 'Pause replay' : 'Replay journey'} onPress={togglePlay} />
+              <RoundButton
+                icon={playing ? 'pause' : 'play'}
+                accessibilityLabel={playing ? 'Pause replay' : replay ? 'Replay the trip so far' : 'Replay journey'}
+                onPress={togglePlay}
+              />
               <RoundButton label="3D" accessibilityLabel="Toggle 3D" active={tilted} onPress={toggle3D} />
             </>
           ) : null}
@@ -278,13 +322,41 @@ export default function JourneyMap() {
         </View>
       </View>
 
+      {replay && animal ? (
+        <View style={[styles.today, { top: insets.top + 64 }]} pointerEvents="none">
+          <Text style={styles.todayTitle}>
+            Day {replay.day} of {replay.totalDays} · {formatDistance(replay.km, units)} so far
+          </Text>
+          <Text style={styles.todayLine}>
+            {replay.complete
+              ? `Journey complete! Every stop of ${animal.name}'s record is on the map now.`
+              : replay.silent
+                ? "No signal for now: tags go quiet when the battery is low or the animal dives deep. It'll pick up again."
+                : since
+                  ? `Since your last visit: ${formatDistance(since, units)}`
+                  : `Come back tomorrow to see where ${animal.name} goes next.`}
+          </Text>
+          {recordedYear ? (
+            <Text style={styles.todayNote}>
+              Replaying {animal.name}'s real journey, recorded in {recordedYear}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+
       {animal ? (
-        <TrackingSheet animal={animal} rank={rank} tab={tab} onTabChange={setTab} onOpenCard={() => router.push(`/card/${animal.id}`)}>
+        <TrackingSheet
+          animal={withReplayStats(animal, replay)}
+          rank={rank}
+          tab={tab}
+          onTabChange={setTab}
+          onOpenCard={() => router.push(`/card/${animal.id}`)}
+        >
           {tab === 'about' ? (
             <AboutTab
               animal={animal}
               species={animal.species ?? null}
-              journey={journey}
+              journey={replay && journey ? { ...journey, points: pts, milestones } : journey}
               partner={partner}
               adoptionId={adoption?.id ?? null}
               onShare={onShare}
@@ -293,7 +365,7 @@ export default function JourneyMap() {
             <UpdatesTab
               animalName={animal.name}
               adoptedAt={adoption?.adopted_at ?? null}
-              stops={stops}
+              stops={timelineStops}
               selected={selected}
               onSelect={focusStop}
               funFacts={animal.species?.fun_facts ?? []}
@@ -364,4 +436,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   headerRight: { flexDirection: 'row', gap: 10 },
+  today: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    backgroundColor: colors.card,
+    borderRadius: 18,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    gap: 2,
+    borderBottomWidth: 3,
+    borderBottomColor: line,
+  },
+  todayTitle: { fontFamily: font.display, fontSize: 17, color: colors.ink },
+  todayLine: { fontFamily: font.semibold, fontSize: 14, color: colors.inkSoft, lineHeight: 19 },
+  todayNote: { fontFamily: font.semibold, fontSize: 12, color: colors.muted },
 });
