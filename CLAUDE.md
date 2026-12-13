@@ -48,6 +48,26 @@ Supabase project ref: **`ylieimszldbvcqvggwoy`** (hosted; there is no local DB).
   on each habitat page and in Cards home's "Big ideas". Passing a species quiz puts an
   expert seal on its card. Facts are open to everyone; content is written for about
   age 9, and every fact carries a checked source.
+- **Journey replay** (spec `docs/superpowers/specs/2026-12-13-journey-replay-design.md`):
+  an owned animal's recorded track plays back at real speed from the day you got it
+  (`src/replay.ts`: `trackTime = first fix + (now − adopted_at)`). Everything an owned
+  animal shows — map path, cards' km/days, km relics, Atlas position, Ranger moments —
+  is "so far"; places, paths, distances and speeds past today are spoilers and never
+  shown (spoiler milestones stay hidden until the journey is complete). Animals you
+  don't own keep their full track. Replay badges (first week, 100 / 1,000 km, complete)
+  are keepsakes and don't count toward habitat level or skins. Tracks load once through
+  `loadJourney` in `src/useReplays.ts`. Cards home's "Today" strip comes from `src/todayStrip.ts`.
+- **Journey alerts** are scheduled by the phone (`src/notifyPlan.ts` → `src/notifications.ts`,
+  asked once from Cards home by `src/useJourneyNotices.ts`): 5 pm local, at most two per
+  seven days, only for animals whose bell (`adoptions.notify`) is on. No server push.
+- **Games:** "Where next?" (`app/play.tsx` quick play with animals you don't own,
+  `app/predict/[id].tsx` a week-ahead guess about your own animal, checked when the
+  replay gets there; logic `src/guess.ts`, stars on the phone in `src/guessStore.ts`).
+  "Head to head" (`app/battle.tsx`, `src/battle.ts`): your cards against wild ones with
+  stats measured from the tags, both at the same journey day. The card back's third row
+  is "Battle stats" (the study credit lives on the tracking screen's About tab).
+  Camera mode (`app/camera/[id].tsx`) puts your card over the live camera to photograph
+  and share; nothing is uploaded. True AR is deferred (no 3D models or AR library).
 - **State:** `src/prefs.tsx` (units, hide-inactive, map skin) and `src/cart.tsx`
   (cart lines, no prices) persist to AsyncStorage. Every distance/speed shown goes
   through `formatDistance`/`formatSpeed` in `src/units.ts`.
@@ -132,7 +152,9 @@ validated, reward-only products refused). **Deploy the functions before applying
   (dry run, readable), then `--write` after the content is approved. Topic paintings:
   `tools/photos/set-topic-art.mjs` (Batch F in `docs/ASSET_PROMPTS.md`).
 - **Read-aloud** uses `expo-speech` (native): it appears only in a dev build made after
-  it was added; older builds hide the speaker button.
+  it was added; older builds hide the speaker button. The same goes for journey alerts
+  (`expo-notifications`) and camera mode's shutter (`react-native-view-shot`,
+  `expo-sharing`): a new dev build is needed, older ones skip them quietly.
 - **Assumptions to confirm before launch:** free-shipping threshold
   (`supabase/functions/_shared/shipping.ts`), the support/legal links in
   `mobile/src/config.ts`, and `PARTNER_PLEDGE` there (kept general until the
