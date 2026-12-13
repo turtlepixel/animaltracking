@@ -1,4 +1,15 @@
-import { bigIdeas, neighbours, quizAccess, sourceNames, toLearnCard, toQuizQuestion, toTopic, topicsForHabitat, type Topic } from '../learn';
+import {
+  bigIdeas,
+  neighbours,
+  quizAccess,
+  quizzesToTry,
+  sourceNames,
+  toLearnCard,
+  toQuizQuestion,
+  toTopic,
+  topicsForHabitat,
+  type Topic,
+} from '../learn';
 import type { Species } from '../types';
 
 const topic = (id: string, biome: Topic['biome'], position: number): Topic => ({
@@ -108,4 +119,17 @@ test('quizAccess shows nothing while ownership or stickers are unknown (loading 
   expect(quizAccess({ hasQuiz: true, owned: null, passed: null, needsOwnership: false })).toBe('none');
   // A topic quiz doesn't care about ownership, only about knowing the stickers.
   expect(quizAccess({ hasQuiz: true, owned: null, passed: false, needsOwnership: false })).toBe('open');
+});
+
+test('quizzes to try: each species you own once, in collection order, minus ones you have passed', () => {
+  const owned = [
+    { species_id: 'turtle', species: { common_name: 'Loggerhead sea turtle' } },
+    { species_id: 'wolf', species: { common_name: 'Gray wolf' } },
+    { species_id: 'turtle', species: { common_name: 'Loggerhead sea turtle' } },
+    { species_id: 'osprey', species: null },
+  ];
+  expect(quizzesToTry(owned, new Set(['wolf']))).toEqual([
+    { speciesId: 'turtle', name: 'Loggerhead sea turtle' },
+    { speciesId: 'osprey', name: 'Your animal' },
+  ]);
 });

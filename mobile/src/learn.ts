@@ -89,6 +89,21 @@ export function bigIdeas(topics: Topic[]): Topic[] {
   return topics.filter((t) => t.biome === null).sort(byPosition);
 }
 
+/** Species quizzes you can take next: each species you own once, in collection order, minus ones already passed. */
+export function quizzesToTry(
+  owned: { species_id: string; species?: { common_name: string } | null }[],
+  passed: Set<string>,
+): { speciesId: string; name: string }[] {
+  const seen = new Set<string>();
+  const out: { speciesId: string; name: string }[] = [];
+  for (const a of owned) {
+    if (seen.has(a.species_id) || passed.has(a.species_id)) continue;
+    seen.add(a.species_id);
+    out.push({ speciesId: a.species_id, name: a.species?.common_name ?? 'Your animal' });
+  }
+  return out;
+}
+
 /** Other species of the same habitat, by name. */
 export function neighbours(all: Species[], current: Species): Species[] {
   if (!current.biome) return [];

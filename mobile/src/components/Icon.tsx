@@ -60,7 +60,8 @@ export type IconName =
   | 'check'
   | 'search'
   | 'speaker'
-  | 'camera';
+  | 'camera'
+  | 'more';
 
 export function Icon({ name, size = 22, color = colors.ink }: { name: IconName; size?: number; color?: string }) {
   const stroke = { fill: 'none', stroke: color, strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -75,6 +76,13 @@ export function Icon({ name, size = 22, color = colors.ink }: { name: IconName; 
       {name === 'pause' ? <Path d="M8 5v14M16 5v14" {...stroke} strokeWidth={3} /> : null}
       {name === 'scan' ? (
         <Path d="M4 9V6a2 2 0 012-2h3M15 4h3a2 2 0 012 2v3M20 15v3a2 2 0 01-2 2h-3M9 20H6a2 2 0 01-2-2v-3M7.5 12h9" {...stroke} />
+      ) : null}
+      {name === 'more' ? (
+        <>
+          <Circle cx={5.5} cy={12} r={1.8} fill={color} />
+          <Circle cx={12} cy={12} r={1.8} fill={color} />
+          <Circle cx={18.5} cy={12} r={1.8} fill={color} />
+        </>
       ) : null}
       {name === 'camera' ? (
         <>

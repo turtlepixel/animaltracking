@@ -30,7 +30,8 @@ Supabase project ref: **`ylieimszldbvcqvggwoy`** (hosted; there is no local DB).
   `mobile/src/api.ts` — don't call supabase directly from screens.
 - **App structure** (our own design, not Fahlo's; see
   `docs/superpowers/specs/2026-11-26-cards-redesign-design.md`): tabs Cards (home,
-  the trading-card binder) · Atlas (globe) · Scan (raised centre button, opens
+  with a switch: "My cards" is the trading-card binder, "Learn & play" holds the games,
+  Big ideas and quizzes to try; `/cards?view=play` opens it) · Atlas (globe kept clear: one settings button, species wheel behind "Browse species") · Scan (raised centre button, opens
   `/scan`) · Shop · Ranger (rank card with the habitat badges, "next for your
   collection", kit shortcuts, collapsible "your journey" from `src/rangerJourney.ts`). One card = one real animal (`src/cardCatalog.ts`,
   `src/components/card/`); `app/set/[id].tsx` is one habitat; `app/card/[id].tsx` flips to the
@@ -45,7 +46,7 @@ Supabase project ref: **`ylieimszldbvcqvggwoy`** (hosted; there is no local DB).
   `app/species/[id].tsx` is each animal's page (fact cards, then a quiz for animals you
   own, field notes, neighbours); `app/topic/[id].tsx` are topic pages; `app/quiz.tsx` is
   the quiz modal (a wrong answer shows a hint and stays on the question). Topic rows sit
-  on each habitat page and in Cards home's "Big ideas". Passing a species quiz puts an
+  on each habitat page and under "Big ideas" on Cards' Learn & play side. Passing a species quiz puts an
   expert seal on its card. Facts are open to everyone; content is written for about
   age 9, and every fact carries a checked source.
 - **Journey replay** (spec `docs/superpowers/specs/2026-12-13-journey-replay-design.md`):

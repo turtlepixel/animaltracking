@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Share, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getAllSpecies, getMyAnimals, getMyGlobePoints, getProductForSpecies } from '@/api';
@@ -30,6 +30,7 @@ export default function Atlas() {
 
   const [spin, setSpin] = useState(true);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [browsing, setBrowsing] = useState(false);
   // A premium skin applies only while its biome stays at level 2+.
   const { progress, replays } = useImpactProgress();
   const unlocked = useMemo(() => unlockedSkins(progress), [progress]);
@@ -141,47 +142,71 @@ export default function Atlas() {
           <Text style={styles.title}>Atlas</Text>
           {adoptions.length > 0 ? <Text style={styles.count}>{adoptions.length}</Text> : null}
         </View>
-        <View style={styles.headerBtns}>
-          <RoundButton icon="layers" accessibilityLabel="Map settings" onPress={() => setSheetOpen(true)} />
-          <RoundButton icon="share" accessibilityLabel="Share" onPress={onShare} />
-        </View>
+        <RoundButton icon="more" accessibilityLabel="Map settings and sharing" onPress={() => setSheetOpen(true)} />
       </View>
 
-      {/* Bottom: the species wheel, and what you can do with the selected species. */}
+      {/* Bottom: one "Browse species" button; the species wheel slides up only when asked for, so the globe stays clear. */}
       <View style={[styles.footer, { paddingBottom: insets.bottom + layout.tabBarSpace - 4 }]} pointerEvents="box-none">
-        <View style={styles.panelEdge}>
-          <View style={styles.panel}>
-            <SpeciesCarousel species={species} owned={owned} selectedId={selectedSpecies} onSelect={setSelectedSpecies} />
-            {selected ? (
-              <FadeInUp key={selected.id} delay={0}>
-                <View style={styles.selected}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.speciesName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
-                      {selected.common_name}
-                    </Text>
-                    {followed ? (
-                      <Text style={styles.speciesSub} numberOfLines={1}>
-                        You follow {followed.name}
-                      </Text>
-                    ) : selected.biome ? (
-                      <Chip size="sm" tone={selected.biome} label={`${biomeLabel(selected.biome)} · not collected yet`} style={{ marginTop: 3 }} />
-                    ) : (
-                      <Text style={styles.speciesSub}>Not collected yet</Text>
-                    )}
-                  </View>
-                  {followed ? (
-                    <Button size="sm" variant="secondary" label="Journey" onPress={() => router.push(`/journey/${followed.id}`)} />
-                  ) : (
-                    <Button size="sm" label="Find keepsake" loading={opening} onPress={() => trackFirst(selected)} />
-                  )}
+        {!browsing ? (
+          <Pressable onPress={() => setBrowsing(true)} style={styles.browse} accessibilityRole="button">
+            <Icon name="search" size={18} color={colors.ink} />
+            <Text style={styles.browseText}>Browse species</Text>
+          </Pressable>
+        ) : (
+          <FadeInUp>
+            <View style={styles.panelEdge}>
+              <View style={styles.panel}>
+                <View style={styles.panelHead}>
+                  <Text style={styles.panelTitle}>Species</Text>
+                  <Pressable onPress={() => setBrowsing(false)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close species">
+                    <Icon name="close" size={20} color={colors.inkSoft} />
+                  </Pressable>
                 </View>
-              </FadeInUp>
-            ) : null}
-          </View>
-        </View>
+                <SpeciesCarousel species={species} owned={owned} selectedId={selectedSpecies} onSelect={setSelectedSpecies} />
+                {selected ? (
+                  <FadeInUp key={selected.id} delay={0}>
+                    <View style={styles.selected}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.speciesName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                          {selected.common_name}
+                        </Text>
+                        {followed ? (
+                          <Text style={styles.speciesSub} numberOfLines={1}>
+                            You follow {followed.name}
+                          </Text>
+                        ) : selected.biome ? (
+                          <Chip
+                            size="sm"
+                            tone={selected.biome}
+                            label={`${biomeLabel(selected.biome)} · not collected yet`}
+                            style={{ marginTop: 3 }}
+                          />
+                        ) : (
+                          <Text style={styles.speciesSub}>Not collected yet</Text>
+                        )}
+                      </View>
+                      {followed ? (
+                        <Button size="sm" variant="secondary" label="Journey" onPress={() => router.push(`/journey/${followed.id}`)} />
+                      ) : (
+                        <Button size="sm" label="Find keepsake" loading={opening} onPress={() => trackFirst(selected)} />
+                      )}
+                    </View>
+                  </FadeInUp>
+                ) : null}
+              </View>
+            </View>
+          </FadeInUp>
+        )}
       </View>
 
-      <MapSettingsSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} unlocked={unlocked} spin={spin} onSpinChange={setSpin} />
+      <MapSettingsSheet
+        visible={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        unlocked={unlocked}
+        spin={spin}
+        onSpinChange={setSpin}
+        onShare={onShare}
+      />
     </View>
   );
 }
@@ -222,7 +247,21 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     overflow: 'hidden',
   },
-  headerBtns: { flexDirection: 'row', gap: 10 },
+  browse: {
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    height: 46,
+    paddingHorizontal: 18,
+    borderRadius: 999,
+    backgroundColor: colors.card,
+    borderBottomWidth: 3,
+    borderBottomColor: line,
+  },
+  browseText: { fontFamily: font.display, fontSize: 17, color: colors.ink },
+  panelHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 2 },
+  panelTitle: { fontFamily: font.display, fontSize: 17, color: colors.ink },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 12 },
   panelEdge: { borderRadius: 28, backgroundColor: line, paddingBottom: edge.width },
   panel: {

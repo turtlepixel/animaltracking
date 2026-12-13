@@ -16,10 +16,12 @@ interface Props {
   unlocked: MapSkinId[];
   spin: boolean;
   onSpinChange(on: boolean): void;
+  /** Share a picture of your globe. */
+  onShare?(): void;
 }
 
-/** Globe settings: map skins (free, and one per habitat earned at its level 2), auto-spin, inactive animals, units. */
-export function MapSettingsSheet({ visible, onClose, unlocked, spin, onSpinChange }: Props) {
+/** Globe settings: map skins (free, and one per habitat earned at its level 2), auto-spin, inactive animals, units, and sharing. */
+export function MapSettingsSheet({ visible, onClose, unlocked, spin, onSpinChange, onShare }: Props) {
   const insets = useSafeAreaInsets();
   const { hideInactive, setHideInactive, units, setUnits, mapSkin, setMapSkin } = usePrefs();
 
@@ -79,6 +81,20 @@ export function MapSettingsSheet({ visible, onClose, unlocked, spin, onSpinChang
               </View>
             </Row>
           </View>
+
+          {onShare ? (
+            <Pressable
+              style={styles.share}
+              onPress={() => {
+                onClose();
+                onShare();
+              }}
+              accessibilityRole="button"
+            >
+              <Icon name="share" size={20} color={colors.ink} />
+              <Text style={styles.rowLabel}>Share my map</Text>
+            </Pressable>
+          ) : null}
         </ScrollView>
       </View>
     </Modal>
@@ -106,7 +122,14 @@ function Swatch({ id, selected, locked, onPress }: { id: MapSkinId; selected: bo
     >
       <View style={[styles.swatchArt, { backgroundColor: skin.preview }, selected && styles.swatchOn]}>
         <Svg width="100%" height="100%" viewBox="0 0 90 60">
-          <Path d="M10 46c12-4 16-24 30-22s16 18 40 6" fill="none" stroke={colors.onDark} strokeWidth={2.5} strokeDasharray="4 4" strokeLinecap="round" />
+          <Path
+            d="M10 46c12-4 16-24 30-22s16 18 40 6"
+            fill="none"
+            stroke={colors.onDark}
+            strokeWidth={2.5}
+            strokeDasharray="4 4"
+            strokeLinecap="round"
+          />
           <Circle cx={80} cy={30} r={4} fill={colors.gold} />
         </Svg>
         {locked ? (
@@ -129,8 +152,28 @@ function Swatch({ id, selected, locked, onPress }: { id: MapSkinId; selected: bo
 }
 
 const styles = StyleSheet.create({
+  share: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 14,
+    paddingHorizontal: 16,
+    height: 52,
+    borderRadius: 18,
+    backgroundColor: colors.card,
+    borderWidth: 1.5,
+    borderColor: line,
+    borderBottomWidth: 4,
+  },
   backdrop: { flex: 1, backgroundColor: 'rgba(10,31,51,0.45)' },
-  sheet: { maxHeight: '85%', backgroundColor: colors.cream, borderTopLeftRadius: 30, borderTopRightRadius: 30, paddingHorizontal: 18, paddingTop: 10 },
+  sheet: {
+    maxHeight: '85%',
+    backgroundColor: colors.cream,
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    paddingHorizontal: 18,
+    paddingTop: 10,
+  },
   grab: { width: 46, height: 5, borderRadius: 999, backgroundColor: colors.handle, alignSelf: 'center', marginBottom: 12 },
   title: { fontFamily: font.display, fontSize: 28, color: colors.ink },
   section: { fontFamily: font.display, fontSize: 19, color: colors.ink, marginTop: 18, marginBottom: 10 },
@@ -143,7 +186,17 @@ const styles = StyleSheet.create({
   lockWrap: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(10,31,51,0.4)', alignItems: 'center', justifyContent: 'center', gap: 3 },
   lockDisc: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   lockText: { fontFamily: font.display, fontSize: 12, color: colors.onDark },
-  tick: { position: 'absolute', top: 4, right: 4, width: 20, height: 20, borderRadius: 10, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  tick: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   card: { marginTop: 22, borderRadius: 22, borderWidth: 1.5, borderColor: line, backgroundColor: colors.card, borderBottomWidth: 4 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, minHeight: 60 },
   divider: { borderBottomWidth: 1.5, borderBottomColor: line },
