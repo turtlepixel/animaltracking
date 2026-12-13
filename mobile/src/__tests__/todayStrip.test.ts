@@ -24,7 +24,7 @@ test('says how far each animal went since your last visit, newest news first, up
     ]),
     'metric',
   );
-  expect(lines).toEqual([{ animalId: 'a', text: 'Tortuga travelled 50.0 km since your last visit' }]);
+  expect(lines).toEqual([{ animalId: 'a', text: 'Tortuga travelled 50.0 km since your last visit', href: '/journey/a' }]);
 });
 
 test('a badge reached since your last visit is the news; an animal you never opened invites a first look', () => {
@@ -39,7 +39,14 @@ test('a badge reached since your last visit is the news; an animal you never ope
     'metric',
   );
   expect(lines).toEqual([
-    { animalId: 'a', text: 'Tortuga: First week together!' },
-    { animalId: 'c', text: 'Day 9 of Luna’s journey: see where Luna is today' },
+    { animalId: 'a', text: 'Tortuga: First week together!', href: '/journey/a' },
+    { animalId: 'c', text: 'Day 9 of Luna’s journey: see where Luna is today', href: '/journey/c' },
   ]);
+});
+
+test('a guess that has come due is the first news, and opens the guess', () => {
+  const now = ADOPTED + 9 * DAY_MS;
+  const prediction = { animalId: 'a', guess: { lat: 0, lng: 1 }, startT: T0 + DAY_MS, dueT: T0 + 8 * DAY_MS, madeAt: 0 };
+  const lines = todayLines([info('a', now)] as never, { a: { km: 900, at: now } }, new Map([['a', 'Tortuga']]), 'metric', { a: prediction });
+  expect(lines[0]).toEqual({ animalId: 'a', text: 'Your guess for Tortuga is ready!', href: '/predict/a' });
 });

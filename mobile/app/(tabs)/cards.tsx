@@ -16,6 +16,9 @@ import { useQuizPasses } from '@/useQuizPasses';
 import { getLastVisits, type Visits } from '@/lastVisit';
 import { usePrefs } from '@/prefs';
 import { todayLines } from '@/todayStrip';
+import { guessBadges } from '@/guess';
+import { getGuessData, type GuessData } from '@/guessStore';
+import { Stars } from '@/components/Stars';
 import { useJourneyNotices } from '@/useJourneyNotices';
 import { colors, font, layout, line } from '@/theme';
 import { useCatalog } from '@/useCatalog';
@@ -34,6 +37,7 @@ export default function Cards() {
   const { catalog, loaded, failed, replays } = useCatalog();
   const { units } = usePrefs();
   const [visits, setVisits] = useState<Visits | null>(null);
+  const [game, setGame] = useState<GuessData | null>(null);
   const owned = catalog.sets.flatMap((s) => s.cards.filter((c) => c.owned));
   const [topics, setTopics] = useState<Topic[]>([]);
   const { passes } = useQuizPasses();
@@ -47,6 +51,7 @@ export default function Cards() {
   useFocusEffect(
     useCallback(() => {
       getLastVisits().then(setVisits);
+      getGuessData().then(setGame);
     }, []),
   );
   const animalNames = useMemo(() => new Map(owned.map((e) => [e.animal.id, e.animal.name])), [owned]);
@@ -54,9 +59,11 @@ export default function Cards() {
   const today = useMemo(() => {
     if (!visits) return [];
     const names = new Map(owned.map((e) => [e.animal.id, e.animal.name]));
-    return todayLines([...replays.values()], visits, names, units);
+    return todayLines([...replays.values()], visits, names, units, game?.predictions);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [replays, visits, units, catalog]);
+  }, [replays, visits, units, catalog, game]);
+  const stars = game ? game.results.reduce((n, r) => n + r.stars, 0) : 0;
+  const badgesEarned = game ? guessBadges(game.results).filter((b) => b.at != null) : [];
 
   return (
     <ScrollView style={styles.fill} contentContainerStyle={{ paddingTop: insets.top + 14, paddingBottom: insets.bottom + layout.tabBarSpace + 24 }}>
@@ -88,7 +95,7 @@ export default function Cards() {
         <View style={styles.today}>
           <Text style={styles.todayKicker}>Today</Text>
           {today.map((l) => (
-            <Pressable key={l.animalId} onPress={() => router.push(`/journey/${l.animalId}`)} style={styles.todayRow} accessibilityRole="button">
+            <Pressable key={l.animalId} onPress={() => router.push(l.href as never)} style={styles.todayRow} accessibilityRole="button">
               <Icon name="route" size={18} color={colors.primary} />
               <Text style={styles.todayText}>{l.text}</Text>
               <Icon name="chevron" size={16} color={colors.muted} />
@@ -115,6 +122,21 @@ export default function Cards() {
           </ScrollView>
         </>
       ) : null}
+
+      <Pressable onPress={() => router.push('/play')} style={styles.play} accessibilityRole="button" accessibilityLabel="Play Where next?">
+        <View style={styles.playIcon}>
+          <Icon name="compass" size={30} color={colors.onDark} />
+        </View>
+        <View style={{ flex: 1, gap: 3 }}>
+          <Text style={styles.playTitle}>Where next?</Text>
+          <Text style={styles.playSub}>
+            {stars > 0
+              ? `${stars} star${stars === 1 ? '' : 's'}${badgesEarned.length ? ` · ${badgesEarned[badgesEarned.length - 1].title}` : ''}`
+              : 'Guess where real animals travel'}
+          </Text>
+        </View>
+        {stars > 0 ? <Stars n={Math.min(3, badgesEarned.length)} size={18} /> : <Icon name="chevron" size={18} color={colors.muted} />}
+      </Pressable>
 
       {loaded && !failed && catalog.total > 0 && owned.length === 0 ? (
         <View style={styles.start}>
@@ -202,6 +224,22 @@ const styles = StyleSheet.create({
     borderColor: line,
     borderBottomWidth: 4,
   },
+  play: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginHorizontal: PAD,
+    marginTop: 18,
+    padding: 14,
+    borderRadius: 22,
+    backgroundColor: colors.card,
+    borderWidth: 1.5,
+    borderColor: line,
+    borderBottomWidth: 4,
+  },
+  playIcon: { width: 52, height: 52, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  playTitle: { fontFamily: font.display, fontSize: 20, color: colors.ink },
+  playSub: { fontFamily: font.semibold, fontSize: 14, color: colors.inkSoft },
   todayKicker: { fontFamily: font.display, fontSize: 18, color: colors.ink },
   todayRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 30 },
   todayText: { flex: 1, fontFamily: font.bold, fontSize: 15, color: colors.inkSoft, lineHeight: 20 },

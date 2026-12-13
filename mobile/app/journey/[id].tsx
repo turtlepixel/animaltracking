@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Pressable, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Mapbox, {
   Atmosphere,
@@ -18,6 +18,8 @@ import { getAdoption, getAnimal, getFollowerRank, getPartnerForSpecies, setAnima
 import { getLastVisits, markVisited, newSince } from '@/lastVisit';
 import { DAY_MS, replayAt, replayDate, visibleMilestones, withReplayStats } from '@/replay';
 import { formatDistance } from '@/units';
+import { getGuessData } from '@/guessStore';
+import type { Prediction } from '@/guess';
 import { loadJourney } from '@/useReplays';
 import { AboutTab } from '@/components/AboutTab';
 import { TrackingSheet, type TrackingTab } from '@/components/TrackingSheet';
@@ -26,6 +28,7 @@ import { unlockedSkins } from '@/impact';
 import { effectiveSkin, journeyBasemap, MAP_SKINS } from '@/mapSkins';
 import { usePrefs } from '@/prefs';
 import { useImpactProgress } from '@/useImpactProgress';
+import { Icon } from '@/components/Icon';
 import { MapPin } from '@/components/MapPin';
 import { RoundButton } from '@/components/RoundButton';
 import { buildStops, type Stop } from '@/stops';
@@ -62,6 +65,13 @@ export default function JourneyMap() {
   const camera = useRef<Camera>(null);
   const { mapSkin, units } = usePrefs();
   const [since, setSince] = useState<number | null>(null);
+  // Your open "Where next?" guess for this animal, refreshed when you come back from making one.
+  const [guess, setGuess] = useState<Prediction | null>(null);
+  useFocusEffect(
+    React.useCallback(() => {
+      getGuessData().then((d) => setGuess(d.predictions[animalId] ?? null));
+    }, [animalId]),
+  );
   const { progress: impact } = useImpactProgress();
   const skin = MAP_SKINS[effectiveSkin(mapSkin, unlockedSkins(impact))];
 
@@ -238,8 +248,8 @@ export default function JourneyMap() {
         compassEnabled={false}
         rotateEnabled
         pitchEnabled
-        logoPosition={{ top: insets.top + (replay ? 150 : 58), left: 16 }}
-        attributionPosition={{ top: insets.top + (replay ? 150 : 58), left: 98 }}
+        logoPosition={{ top: insets.top + (replay ? 196 : 58), left: 16 }}
+        attributionPosition={{ top: insets.top + (replay ? 196 : 58), left: 98 }}
         onDidFinishLoadingMap={() => setMapReady(true)}
         onPress={() => setSelected(null)}
       >
@@ -323,7 +333,7 @@ export default function JourneyMap() {
       </View>
 
       {replay && animal ? (
-        <View style={[styles.today, { top: insets.top + 64 }]} pointerEvents="none">
+        <View style={[styles.today, { top: insets.top + 64 }]} pointerEvents="box-none">
           <Text style={styles.todayTitle}>
             Day {replay.day} of {replay.totalDays} · {formatDistance(replay.km, units)} so far
           </Text>
@@ -340,6 +350,18 @@ export default function JourneyMap() {
             <Text style={styles.todayNote}>
               Replaying {animal.name}'s real journey, recorded in {recordedYear}
             </Text>
+          ) : null}
+          {guess || !replay.complete ? (
+            <Pressable onPress={() => router.push(`/predict/${animalId}`)} style={styles.guessPill} accessibilityRole="button">
+              <Icon name="compass" size={16} color={colors.onDark} />
+              <Text style={styles.guessText}>
+                {guess && guess.dueT <= replay.trackTime
+                  ? 'Your guess is ready!'
+                  : guess
+                    ? 'Your pin is in: see your guess'
+                    : 'Where next? Make a guess'}
+              </Text>
+            </Pressable>
           ) : null}
         </View>
       ) : null}
@@ -450,5 +472,19 @@ const styles = StyleSheet.create({
   },
   todayTitle: { fontFamily: font.display, fontSize: 17, color: colors.ink },
   todayLine: { fontFamily: font.semibold, fontSize: 14, color: colors.inkSoft, lineHeight: 19 },
+  guessPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 6,
+    marginTop: 6,
+    backgroundColor: colors.primary,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderBottomWidth: 3,
+    borderBottomColor: colors.primaryDark,
+  },
+  guessText: { fontFamily: font.display, fontSize: 14, color: colors.onDark },
   todayNote: { fontFamily: font.semibold, fontSize: 12, color: colors.muted },
 });

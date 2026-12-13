@@ -60,6 +60,8 @@ export default function RootLayout() {
                   <Stack.Screen name="impact" />
                   <Stack.Screen name="relic" options={{ presentation: 'modal' }} />
                   <Stack.Screen name="quiz" options={{ presentation: 'modal' }} />
+                  <Stack.Screen name="play" options={{ presentation: 'modal' }} />
+                  <Stack.Screen name="predict/[id]" options={{ presentation: 'modal' }} />
                   <Stack.Screen name="topic/[id]" />
                   <Stack.Screen name="cart" options={{ presentation: 'modal' }} />
                   <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
