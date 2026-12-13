@@ -13,8 +13,8 @@ import type { Animal } from '@/types';
 
 export type TrackingTab = 'updates' | 'about';
 
-// Peek shows the header and the newest two or three stops over the map.
-const SNAP_POINTS = ['42%', '92%'];
+// Peek shows just the header (who, distance, tabs) so the route has the screen; drag up for the rest.
+const SNAP_POINTS = ['32%', '92%'];
 
 interface Props {
   animal: Animal;
@@ -36,13 +36,7 @@ export function TrackingSheet({ animal, rank, tab, onTabChange, onOpenCard, chil
   const active = liveStatus(animal) === 'active';
   const thumb = animal.hero_image ?? animal.species?.hero_image ?? null;
   return (
-    <BottomSheet
-      index={0}
-      snapPoints={SNAP_POINTS}
-      backgroundStyle={styles.bg}
-      handleIndicatorStyle={styles.handle}
-      enableDynamicSizing={false}
-    >
+    <BottomSheet index={0} snapPoints={SNAP_POINTS} backgroundStyle={styles.bg} handleIndicatorStyle={styles.handle} enableDynamicSizing={false}>
       <View style={styles.header}>
         <Pressable onPress={onOpenCard} disabled={!onOpenCard} accessibilityRole="button" accessibilityLabel={`Open ${animal.name}'s card`}>
           <View style={styles.thumb}>{thumb ? <FadeImage source={{ uri: thumb }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}</View>

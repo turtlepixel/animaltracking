@@ -303,7 +303,7 @@ export default function JourneyMap() {
           <MarkerView coordinate={[start.lng, start.lat]} anchor={{ x: 0.5, y: 0.5 }}>
             <View style={styles.startTag}>
               <View style={styles.startDot} />
-              <Text style={styles.startText}>{replay ? 'Day 1' : `Start · ${shortDate(start.t)}`}</Text>
+              <Text style={styles.startText}>{replay ? 'Day 1' : 'Start'}</Text>
             </View>
           </MarkerView>
         ) : null}
@@ -337,56 +337,33 @@ export default function JourneyMap() {
         ) : null}
       </MapView>
 
+      {/* Over the map: back, today's progress, the bell; replay and 3D sit small on the right edge. */}
       <View style={[styles.header, { paddingTop: insets.top + 8 }]} pointerEvents="box-none">
         <RoundButton icon="back" accessibilityLabel="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/cards'))} />
-        <View style={styles.headerRight} pointerEvents="box-none">
-          {n > 0 ? (
-            <>
-              <RoundButton
-                icon={playing ? 'pause' : 'play'}
-                accessibilityLabel={playing ? 'Pause replay' : replay ? 'Replay the trip so far' : 'Replay journey'}
-                onPress={togglePlay}
-              />
-              <RoundButton label="3D" accessibilityLabel="Toggle 3D" active={tilted} onPress={toggle3D} />
-            </>
-          ) : null}
-          {adoption ? (
-            <RoundButton icon={notify ? 'bell' : 'bellOff'} accessibilityLabel={notify ? 'Turn off alerts' : 'Turn on alerts'} onPress={toggleBell} />
-          ) : null}
-        </View>
+        {replay ? (
+          <View style={styles.dayPill}>
+            <Text style={styles.dayText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+              {replay.complete ? 'Journey complete' : `Day ${replay.day} of ${replay.totalDays}`} · {formatDistance(replay.km, units)}
+            </Text>
+          </View>
+        ) : (
+          <View style={{ flex: 1 }} />
+        )}
+        {adoption ? (
+          <RoundButton icon={notify ? 'bell' : 'bellOff'} accessibilityLabel={notify ? 'Turn off alerts' : 'Turn on alerts'} onPress={toggleBell} />
+        ) : (
+          <View style={{ width: 46 }} />
+        )}
       </View>
 
-      {replay && animal ? (
-        <View style={[styles.today, { top: insets.top + 64 }]} pointerEvents="box-none">
-          <Text style={styles.todayTitle}>
-            Day {replay.day} of {replay.totalDays} · {formatDistance(replay.km, units)} so far
-          </Text>
-          <Text style={styles.todayLine}>
-            {replay.complete
-              ? `Journey complete! Every stop of ${animal.name}'s record is on the map now.`
-              : replay.silent
-                ? "No signal for now: tags go quiet when the battery is low or the animal dives deep. It'll pick up again."
-                : since
-                  ? `Since your last visit: ${formatDistance(since, units)}`
-                  : `Come back tomorrow to see where ${animal.name} goes next.`}
-          </Text>
-          {recordedYear ? (
-            <Text style={styles.todayNote}>
-              Replaying {animal.name}'s real journey, recorded in {recordedYear}
-            </Text>
-          ) : null}
-          {guess || !replay.complete ? (
-            <Pressable onPress={() => router.push(`/predict/${animalId}`)} style={styles.guessPill} accessibilityRole="button">
-              <Icon name="compass" size={16} color={colors.onDark} />
-              <Text style={styles.guessText}>
-                {guess && guess.dueT <= replay.trackTime
-                  ? 'Your guess is ready!'
-                  : guess
-                    ? 'Your pin is in: see your guess'
-                    : 'Where next? Make a guess'}
-              </Text>
-            </Pressable>
-          ) : null}
+      {n > 0 ? (
+        <View style={[styles.mapControls, { top: insets.top + 64 }]} pointerEvents="box-none">
+          <RoundButton
+            icon={playing ? 'pause' : 'play'}
+            accessibilityLabel={playing ? 'Pause replay' : replay ? 'Replay the trip so far' : 'Replay journey'}
+            onPress={togglePlay}
+          />
+          <RoundButton label="3D" accessibilityLabel="Toggle 3D" active={tilted} onPress={toggle3D} />
         </View>
       ) : null}
 
@@ -409,6 +386,38 @@ export default function JourneyMap() {
             />
           ) : (
             <UpdatesTab
+              header={
+                replay ? (
+                  <View style={styles.today}>
+                    <Text style={styles.todayLine}>
+                      {replay.complete
+                        ? `Journey complete! Every stop of ${animal.name}'s record is on the map now.`
+                        : replay.silent
+                          ? "No signal for now: tags go quiet when the battery is low or the animal dives deep. It'll pick up again."
+                          : since
+                            ? `Since your last visit: ${formatDistance(since, units)}`
+                            : `Come back tomorrow to see where ${animal.name} goes next.`}
+                    </Text>
+                    {recordedYear ? (
+                      <Text style={styles.todayNote}>
+                        Replaying {animal.name}'s real journey, recorded in {recordedYear}
+                      </Text>
+                    ) : null}
+                    {guess || !replay.complete ? (
+                      <Pressable onPress={() => router.push(`/predict/${animalId}`)} style={styles.guessPill} accessibilityRole="button">
+                        <Icon name="compass" size={16} color={colors.onDark} />
+                        <Text style={styles.guessText}>
+                          {guess && guess.dueT <= replay.trackTime
+                            ? 'Your guess is ready!'
+                            : guess
+                              ? 'Your pin is in: see your guess'
+                              : 'Where next? Make a guess'}
+                        </Text>
+                      </Pressable>
+                    ) : null}
+                  </View>
+                ) : null
+              }
               animalName={animal.name}
               adoptedAt={adoption?.adopted_at ?? null}
               stops={timelineStops}
@@ -481,20 +490,31 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
   },
-  headerRight: { flexDirection: 'row', gap: 10 },
-  today: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    backgroundColor: colors.card,
-    borderRadius: 18,
+  dayPill: {
+    flex: 1,
+    marginHorizontal: 10,
+    height: 40,
+    borderRadius: 999,
     paddingHorizontal: 14,
-    paddingVertical: 10,
-    gap: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.card,
     borderBottomWidth: 3,
     borderBottomColor: line,
   },
-  todayTitle: { fontFamily: font.display, fontSize: 17, color: colors.ink },
+  dayText: { fontFamily: font.display, fontSize: 15, color: colors.ink },
+  mapControls: { position: 'absolute', right: 16, gap: 10 },
+  today: {
+    backgroundColor: colors.card,
+    borderRadius: 18,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    gap: 4,
+    marginBottom: 14,
+    borderWidth: 1.5,
+    borderColor: line,
+    borderBottomWidth: 4,
+  },
   todayLine: { fontFamily: font.semibold, fontSize: 14, color: colors.inkSoft, lineHeight: 19 },
   guessPill: {
     flexDirection: 'row',

@@ -10,6 +10,8 @@ import { formatDistance } from '@/units';
 import { buildUpdates } from '@/updates';
 
 interface Props {
+  /** Shown above the timeline, e.g. today's replay news. */
+  header?: React.ReactNode;
   animalName: string;
   adoptedAt: string | null;
   /** The journey's numbered stops; the same numbers are on the map pins. */
@@ -31,7 +33,7 @@ type Entry =
  * and opens its story. The day you met the animal and weekly species facts sit
  * between the stops as small notes.
  */
-export function UpdatesTab({ animalName, adoptedAt, stops, selected, onSelect, funFacts, tone = 'ocean' }: Props) {
+export function UpdatesTab({ animalName, adoptedAt, stops, selected, onSelect, funFacts, tone = 'ocean', header }: Props) {
   const { units } = usePrefs();
   const entries = useMemo<Entry[]>(() => {
     const out: Entry[] = stops.map((stop) => ({ kind: 'stop', key: `s${stop.n}`, at: stop.t, stop }));
@@ -50,6 +52,7 @@ export function UpdatesTab({ animalName, adoptedAt, stops, selected, onSelect, f
 
   return (
     <View style={styles.wrap}>
+      {header}
       {entries.map((e, i) => {
         const last = i === entries.length - 1;
         return e.kind === 'stop' ? (
@@ -59,7 +62,11 @@ export function UpdatesTab({ animalName, adoptedAt, stops, selected, onSelect, f
             on={selected === e.stop.n}
             last={last}
             onPress={() => onSelect(e.stop)}
-            leg={e.stop.kmFromPrev != null && e.stop.daysFromPrev != null ? `${formatDistance(e.stop.kmFromPrev, units)} in ${e.stop.daysFromPrev} days` : null}
+            leg={
+              e.stop.kmFromPrev != null && e.stop.daysFromPrev != null
+                ? `${formatDistance(e.stop.kmFromPrev, units)} in ${e.stop.daysFromPrev} days`
+                : null
+            }
             tone={tone}
           />
         ) : (
@@ -87,7 +94,12 @@ function StopRow({
 }) {
   const [imageFailed, setImageFailed] = useState(false);
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`Stop ${stop.n}: ${stop.title}`}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: on }}
+      accessibilityLabel={`Stop ${stop.n}: ${stop.title}`}
+    >
       <View style={styles.row}>
         <View style={styles.rail}>
           <View style={[styles.node, on && styles.nodeOn]}>
@@ -175,7 +187,15 @@ const styles = StyleSheet.create({
   photoCard: { marginTop: 10, alignSelf: 'flex-start', backgroundColor: colors.card, padding: 5, borderRadius: 14 },
   photo: { width: 220, height: 150, borderRadius: 10 },
   credit: { fontFamily: font.semibold, fontSize: 10.5, color: colors.muted, marginTop: 4 },
-  noteNode: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.goldTint, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
+  noteNode: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: colors.goldTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 8,
+  },
   note: { flex: 1, paddingHorizontal: 12, paddingVertical: 6, marginBottom: 8 },
   noteMeta: { fontFamily: font.bold, fontSize: 12.5, color: colors.muted },
   noteTitle: { fontFamily: font.title, fontSize: 16, color: colors.inkSoft },
