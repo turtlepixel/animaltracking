@@ -16,6 +16,7 @@ import { useQuizPasses } from '@/useQuizPasses';
 import { getLastVisits, type Visits } from '@/lastVisit';
 import { usePrefs } from '@/prefs';
 import { todayLines } from '@/todayStrip';
+import { useJourneyNotices } from '@/useJourneyNotices';
 import { colors, font, layout, line } from '@/theme';
 import { useCatalog } from '@/useCatalog';
 
@@ -48,6 +49,8 @@ export default function Cards() {
       getLastVisits().then(setVisits);
     }, []),
   );
+  const animalNames = useMemo(() => new Map(owned.map((e) => [e.animal.id, e.animal.name])), [owned]);
+  useJourneyNotices(replays, animalNames);
   const today = useMemo(() => {
     if (!visits) return [];
     const names = new Map(owned.map((e) => [e.animal.id, e.animal.name]));

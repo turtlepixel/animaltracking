@@ -1,7 +1,7 @@
 import 'react-native-gesture-handler';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View } from 'react-native';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -11,10 +11,13 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { AuthProvider } from '@/auth';
 import { CartProvider } from '@/cart';
 import { DialogHost } from '@/dialog';
+import { onNoticeTapped } from '@/notifications';
 import { PrefsProvider } from '@/prefs';
 import { colors } from '@/theme';
 
 export default function RootLayout() {
+  // Tapping a journey notice opens that animal's journey (a beat later on a cold start, once the navigator is up).
+  useEffect(() => onNoticeTapped((url) => setTimeout(() => router.push(url as never), 400)), []);
   const [fontsLoaded] = useFonts({
     Nunito_400Regular,
     Nunito_600SemiBold,
