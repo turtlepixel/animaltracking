@@ -97,5 +97,17 @@ test('an owned animal shows the distance and days so far, not the whole record',
   const animal = { id: 'a', name: 'Tortuga', total_km: 1200, total_days: 13 } as Animal;
   const r = replayAt(track, ADOPTED, ADOPTED + 5 * DAY_MS)!;
   expect(withReplayStats(animal, r)).toMatchObject({ name: 'Tortuga', total_km: 120, total_days: 6 });
-  expect(withReplayStats(animal, null)).toBe(animal);
+});
+
+test('until its replay is known, an owned animal shows a fresh start, never the whole record', () => {
+  expect(withReplayStats({ total_km: 14229, total_days: 900 }, null)).toEqual({ total_km: 0, total_days: 1 });
+});
+
+test('a track thinned to a fix every 10 days is not "no signal" between fixes; a gap far longer than its usual spacing is', () => {
+  const T = Date.UTC(2020, 0, 1);
+  const sparse = [0, 10, 20, 30, 140, 150].map((d, i) => ({ t: T + d * DAY_MS, lat: 0, lng: i, km: i * 100 }));
+  const mid = replayAt(sparse, T, T + 15 * DAY_MS)!;
+  expect(mid.silent).toBe(false);
+  expect(mid.position.lng).toBeCloseTo(1.5);
+  expect(replayAt(sparse, T, T + 80 * DAY_MS)!.silent).toBe(true);
 });

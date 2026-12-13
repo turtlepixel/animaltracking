@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -39,13 +39,20 @@ export default function Battle() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { units } = usePrefs();
-  const { catalog, loaded, replays } = useCatalog();
+  const { catalog, replays, replaysLoaded } = useCatalog();
   const [rounds, setRounds] = useState<Round[] | null>(null);
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<StatId | null>(null);
   const [results, setResults] = useState<Outcome[]>([]);
+  const [noWild, setNoWild] = useState(false);
+  // One answer per round, even on a double tap (state updates land a render later).
+  const answered = useRef(false);
+  // Only the newest deal may set the table.
+  const dealNo = useRef(0);
 
   const deal = useCallback(async () => {
+    const me = ++dealNo.current;
+    answered.current = false;
     setRounds(null);
     setI(0);
     setPicked(null);
@@ -59,6 +66,8 @@ export default function Battle() {
       .slice(0, WILD_POOL);
     const tracks = new Map<string, Awaited<ReturnType<typeof loadJourney>>>();
     await Promise.all(wildIds.map(async (id) => tracks.set(id, await loadJourney(id))));
+    if (me !== dealNo.current) return;
+    setNoWild(wildIds.length === 0);
     const playable = wildIds.filter((id) => (tracks.get(id)?.points.length ?? 0) >= 2);
     const out: Round[] = [];
     for (const pair of dealRounds(
@@ -80,18 +89,29 @@ export default function Battle() {
     setRounds(out);
   }, [catalog, replays]);
 
+  // Deal once your replays are in; later catalog refreshes don't reshuffle a game in progress.
+  const dealt = useRef(false);
   useEffect(() => {
-    if (loaded) deal();
-  }, [loaded, deal]);
+    if (!replaysLoaded || dealt.current) return;
+    dealt.current = true;
+    deal();
+  }, [replaysLoaded, deal]);
 
   const close = () => (router.canGoBack() ? router.back() : router.replace('/cards'));
 
-  if (!loaded || !rounds) return <DetailSkeleton />;
+  if (!replaysLoaded || !rounds) return <DetailSkeleton />;
   if (rounds.length === 0) {
     return replays.size === 0 ? (
       <FullScreenError
         title="Collect a card to play"
         detail="Head to head plays your own animals against wild ones, using real numbers from their tags."
+        onOk={close}
+        okLabel="Back"
+      />
+    ) : noWild ? (
+      <FullScreenError
+        title="You've collected every animal!"
+        detail="Head to head plays your cards against animals you don't have yet, and there are none left. Amazing."
         onOk={close}
         okLabel="Back"
       />
@@ -130,7 +150,8 @@ export default function Battle() {
   const wildEntry = { ...r.wild, owned: true };
 
   function choose(stat: StatId) {
-    if (picked) return;
+    if (answered.current) return;
+    answered.current = true;
     const o = compareStat(stat, r.mineStats, r.wildStats);
     haptic(o === 'win' ? 'success' : 'light');
     setPicked(stat);
@@ -138,6 +159,8 @@ export default function Battle() {
   }
 
   function next() {
+    if (!answered.current) return;
+    answered.current = false;
     setPicked(null);
     setI((n) => n + 1);
   }

@@ -59,3 +59,6 @@ mobile/assets/clips/
 
 # Raw Higgsfield shop banner exports (prepared copies live in tools/photos/assets/banners)
 mobile/assets/shop-photos/
+
+# Supabase CLI scratch (the stray mobile/supabase link)
+**/supabase/.temp/

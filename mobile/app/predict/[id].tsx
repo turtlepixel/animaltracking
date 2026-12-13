@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -40,6 +40,8 @@ export default function Predict() {
   const [journey, setJourney] = useState<Journey | null | undefined>(undefined);
   const [open, setOpen] = useState<Prediction | null | undefined>(undefined);
   const [guess, setGuess] = useState<LatLng | null>(null);
+  // Saving a guess or collecting stars happens once, even on a double tap.
+  const saving = useRef(false);
 
   const reload = useCallback(() => {
     getGuessData().then((d) => setOpen(d.predictions[animalId] ?? null));
@@ -77,16 +79,25 @@ export default function Predict() {
   const tooLate = !open && replay.trackTime + WEEK > last;
 
   function lockIn() {
-    if (!guess || !replay) return;
+    if (!guess || !replay || saving.current) return;
+    saving.current = true;
     const p: Prediction = { animalId, guess, startT: replay.trackTime, dueT: replay.trackTime + WEEK, madeAt: Date.now() };
     haptic('success');
-    savePrediction(p).then(reload);
+    savePrediction(p)
+      .then(reload)
+      .finally(() => (saving.current = false));
   }
 
   async function collect(stars: number) {
-    await settlePrediction(animalId, stars);
-    setGuess(null);
-    reload();
+    if (saving.current) return;
+    saving.current = true;
+    try {
+      await settlePrediction(animalId, stars);
+      setGuess(null);
+      reload();
+    } finally {
+      saving.current = false;
+    }
   }
 
   let body: React.ReactNode;

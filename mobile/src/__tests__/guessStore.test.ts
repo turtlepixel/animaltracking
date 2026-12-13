@@ -18,3 +18,10 @@ test('quick-play results add up', async () => {
   const d = await getGuessData();
   expect(d.results.reduce((n, r) => n + r.stars, 0)).toBe(5);
 });
+
+test('settling the same guess twice at once (a double tap) records its stars once', async () => {
+  await savePrediction({ ...p, animalId: 'b' });
+  const before = (await getGuessData()).results.length;
+  await Promise.all([settlePrediction('b', 3), settlePrediction('b', 3)]);
+  expect((await getGuessData()).results.length).toBe(before + 1);
+});

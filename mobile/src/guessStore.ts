@@ -21,27 +21,41 @@ export async function getGuessData(): Promise<GuessData> {
   }
 }
 
+// Writes run one at a time, so two quick taps can't both read the old state.
+let queue: Promise<unknown> = Promise.resolve();
+function serial<T>(fn: () => Promise<T>): Promise<T> {
+  const run = queue.then(fn, fn);
+  queue = run.catch(() => {});
+  return run;
+}
+
 async function save(d: GuessData) {
   await AsyncStorage.setItem(KEY, JSON.stringify(d)).catch(() => {});
 }
 
-export async function savePrediction(p: Prediction): Promise<void> {
-  const d = await getGuessData();
-  d.predictions[p.animalId] = p;
-  await save(d);
+export function savePrediction(p: Prediction): Promise<void> {
+  return serial(async () => {
+    const d = await getGuessData();
+    d.predictions[p.animalId] = p;
+    await save(d);
+  });
 }
 
 /** Close an animal's prediction and record its stars; does nothing if it is already closed. */
-export async function settlePrediction(animalId: string, stars: number): Promise<void> {
-  const d = await getGuessData();
-  if (!d.predictions[animalId]) return;
-  delete d.predictions[animalId];
-  d.results.push({ stars, at: Date.now() });
-  await save(d);
+export function settlePrediction(animalId: string, stars: number): Promise<void> {
+  return serial(async () => {
+    const d = await getGuessData();
+    if (!d.predictions[animalId]) return;
+    delete d.predictions[animalId];
+    d.results.push({ stars, at: Date.now() });
+    await save(d);
+  });
 }
 
-export async function addResult(stars: number): Promise<void> {
-  const d = await getGuessData();
-  d.results.push({ stars, at: Date.now() });
-  await save(d);
+export function addResult(stars: number): Promise<void> {
+  return serial(async () => {
+    const d = await getGuessData();
+    d.results.push({ stars, at: Date.now() });
+    await save(d);
+  });
 }

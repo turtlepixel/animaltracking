@@ -66,7 +66,7 @@ export function computeBiomeProgress(adoptions: Adoption[], species: Species[], 
       .filter(({ speciesId }) => speciesId != null && biomeOf.get(speciesId) === biome)
       .sort((a, b) => Date.parse(a.ad.adopted_at) - Date.parse(b.ad.adopted_at));
 
-    const km = mine.reduce((sum, { ad }) => sum + (kmByAnimal?.get(ad.animal_id) ?? (Number(ad.animal?.total_km) || 0)), 0);
+    const km = mine.reduce((sum, { ad }) => sum + (kmByAnimal ? (kmByAnimal.get(ad.animal_id) ?? 0) : Number(ad.animal?.total_km) || 0), 0);
 
     const relics = biomeRules(biome).map<RelicProgress>((rule) => {
       const current = rule.kind === 'km' ? km : mine.length;

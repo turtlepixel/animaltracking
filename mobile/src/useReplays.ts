@@ -32,7 +32,7 @@ export interface ReplayInfo {
 /** Today's replay for each of your animals with a track, keyed by animal id. */
 export function useReplays(adoptions: Adoption[]): { replays: Map<string, ReplayInfo>; loaded: boolean } {
   const [journeys, setJourneys] = useState<Map<string, Journey>>(new Map());
-  const [loaded, setLoaded] = useState(false);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const ids = adoptions.map((a) => a.animal_id).join(',');
 
   useEffect(() => {
@@ -41,7 +41,7 @@ export function useReplays(adoptions: Adoption[]): { replays: Map<string, Replay
     Promise.all(list.map((id) => loadJourney(id).then((j) => [id, j] as const))).then((pairs) => {
       if (!active) return;
       setJourneys(new Map(pairs.filter((p): p is readonly [string, Journey] => !!p[1]).map(([id, j]) => [id, j])));
-      setLoaded(true);
+      setLoadedFor(ids);
     });
     return () => {
       active = false;
@@ -61,5 +61,5 @@ export function useReplays(adoptions: Adoption[]): { replays: Map<string, Replay
     return out;
   }, [adoptions, journeys]);
 
-  return { replays, loaded };
+  return { replays, loaded: loadedFor === ids };
 }

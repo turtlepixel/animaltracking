@@ -6,8 +6,28 @@ import type { Animal, JourneyMilestone, JourneyPoint } from './types';
 // (where it goes next, how far it will travel) ever reaches the screen.
 
 export const DAY_MS = 86_400_000;
-/** A silence longer than this between two fixes is "no signal", never a straight line. */
+/** The shortest silence between two fixes that counts as "no signal" (never a straight line). */
 export const GAP_MS = 3 * DAY_MS;
+
+const gaps = new WeakMap<JourneyPoint[], number>();
+/**
+ * "No signal" for this track: stored tracks are thinned, so a fix every week
+ * can be normal. A silence counts only if it is over 3 days and over three
+ * times the track's usual spacing.
+ */
+export function silenceGap(points: JourneyPoint[]): number {
+  let g = gaps.get(points);
+  if (g == null) {
+    const steps = points
+      .slice(1)
+      .map((p, i) => p.t - points[i].t)
+      .sort((a, b) => a - b);
+    const median = steps.length ? steps[Math.floor(steps.length / 2)] : 0;
+    g = Math.max(GAP_MS, 3 * median);
+    gaps.set(points, g);
+  }
+  return g;
+}
 
 export interface Replay {
   /** Day of the journey you're on, from 1 (the collect day). */
@@ -38,7 +58,7 @@ function at(points: JourneyPoint[], t: number) {
   while (i < points.length - 2 && points[i + 1].t <= t) i++;
   const a = points[i];
   const b = points[i + 1];
-  if (b.t - a.t > GAP_MS) return { i, f: 0, silent: true };
+  if (b.t - a.t > silenceGap(points)) return { i, f: 0, silent: true };
   return { i, f: (t - a.t) / (b.t - a.t), silent: false };
 }
 
@@ -126,6 +146,7 @@ export function replayBadges(points: JourneyPoint[], adoptedAt: number, now: num
 
 /** An owned animal's card numbers: distance and days so far instead of the whole record. */
 export function withReplayStats<A extends Pick<Animal, 'total_km' | 'total_days'>>(animal: A, replay: Replay | null): A {
-  if (!replay) return animal;
+  // Not known yet (still loading, or the track failed): a fresh start, never the whole record.
+  if (!replay) return { ...animal, total_km: 0, total_days: 1 };
   return { ...animal, total_km: Math.round(replay.km), total_days: replay.day };
 }

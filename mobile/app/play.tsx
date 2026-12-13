@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -54,6 +54,8 @@ export default function Play() {
   const [guess, setGuess] = useState<LatLng | null>(null);
   const [locked, setLocked] = useState(false);
   const [scores, setScores] = useState<number[]>([]);
+  // One lock-in and one 'next' per round, even on a double tap.
+  const roundDone = useRef(false);
 
   const start = useCallback(() => {
     setRounds(null);
@@ -62,6 +64,7 @@ export default function Play() {
     setGuess(null);
     setLocked(false);
     setScores([]);
+    roundDone.current = false;
     buildRounds()
       .then((r) => (r.length ? setRounds(r) : setFailed(true)))
       .catch(() => setFailed(true));
@@ -89,7 +92,8 @@ export default function Play() {
   const species = cur.animal.species?.common_name ?? 'Wild animal';
 
   function lockIn() {
-    if (!guess) return;
+    if (!guess || roundDone.current) return;
+    roundDone.current = true;
     const r = starsFor(cur.round.start, cur.round.answer, guess);
     haptic(r.stars >= 2 ? 'success' : 'light');
     setLocked(true);
@@ -98,6 +102,8 @@ export default function Play() {
   }
 
   function nextRound() {
+    if (!roundDone.current) return;
+    roundDone.current = false;
     setLocked(false);
     setGuess(null);
     setI((n) => n + 1);

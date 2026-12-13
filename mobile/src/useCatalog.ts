@@ -14,11 +14,18 @@ const NONE: Adoption[] = [];
  * nice-to-have, so a failure there just leaves the fallback art. Owned cards
  * show the distance and days so far in each animal's replay.
  */
-export function useCatalog(): { catalog: Catalog; loaded: boolean; failed: boolean; replays: Map<string, ReplayInfo> } {
+export function useCatalog(): {
+  catalog: Catalog;
+  loaded: boolean;
+  failed: boolean;
+  replays: Map<string, ReplayInfo>;
+  /** Today's replays are in for every animal you own (those whose track loaded). */
+  replaysLoaded: boolean;
+} {
   const [data, setData] = useState<{ animals: Animal[]; mine: Adoption[]; paintings: Map<string, string> } | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
-  const { replays } = useReplays(data?.mine ?? NONE);
+  const { replays, loaded: replaysReady } = useReplays(data?.mine ?? NONE);
 
   useFocusEffect(
     useCallback(() => {
@@ -43,5 +50,5 @@ export function useCatalog(): { catalog: Catalog; loaded: boolean; failed: boole
     return buildCatalog(data.animals, data.mine, data.paintings, today);
   }, [data, replays]);
 
-  return { catalog, loaded, failed, replays };
+  return { catalog, loaded, failed, replays, replaysLoaded: loaded && !!data && replaysReady };
 }

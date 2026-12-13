@@ -172,7 +172,17 @@ export async function getProducts(): Promise<Product[]> {
  * collection and claimed codes are lost for good. Callers must check
  * session.user.is_anonymous first (see Account tab).
  */
+/** No journey alerts about animals that are no longer yours on this phone. Loaded lazily (native module). */
+async function stopJourneyNotices(): Promise<void> {
+  try {
+    await (await import('./notifications')).cancelAll();
+  } catch {
+    // alerts unavailable in this build
+  }
+}
+
 export async function signOut(): Promise<void> {
+  await stopJourneyNotices();
   const { error } = await supabase.auth.signOut();
   if (error) throw new Error(error.message);
 }
@@ -478,6 +488,7 @@ export async function deleteAccount(): Promise<void> {
   if (!res.ok) throw new Error(body?.error ?? 'Could not delete your account.');
 
   // The user no longer exists server-side; a local sign-out clears the session.
+  await stopJourneyNotices();
   await supabase.auth.signOut({ scope: 'local' });
 }
 

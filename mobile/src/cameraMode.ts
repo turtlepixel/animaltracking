@@ -1,4 +1,4 @@
-import { NativeModules } from 'react-native';
+import { NativeModules, TurboModuleRegistry } from 'react-native';
 import { requireOptionalNativeModule } from 'expo-modules-core';
 
 // Camera mode: your card in your own room. The photo is taken with the
@@ -17,5 +17,12 @@ export function clampScale(s: number): number {
 
 /** Snapshots need two native modules added with camera mode; older dev builds just hide the shutter. */
 export function canSnapshot(): boolean {
-  return !!NativeModules.RNViewShot && !!requireOptionalNativeModule('ExpoSharing');
+  // view-shot registers as a TurboModule under the new architecture, a classic module otherwise.
+  let viewShot: unknown = NativeModules.RNViewShot;
+  try {
+    viewShot = viewShot ?? TurboModuleRegistry.get('RNViewShot');
+  } catch {
+    // not registered
+  }
+  return !!viewShot && !!requireOptionalNativeModule('ExpoSharing');
 }

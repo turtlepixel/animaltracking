@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Dialog } from './dialog';
-import { alreadyAsked, canNotify, markAsked, requestPermission, schedule } from './notifications';
+import { alreadyAsked, cancelAll, canNotify, markAsked, recentlyShown, requestPermission, schedule } from './notifications';
 import { planNotifications } from './notifyPlan';
 import type { ReplayInfo } from './useReplays';
 
@@ -9,13 +9,19 @@ import type { ReplayInfo } from './useReplays';
  * (after your first animal, in words a grown-up can judge) and re-plans the
  * schedule whenever your animals or their bells change.
  */
-export function useJourneyNotices(replays: Map<string, ReplayInfo>, names: Map<string, string>) {
+export function useJourneyNotices(replays: Map<string, ReplayInfo>, names: Map<string, string>, ready: boolean, ownedCount: number) {
   const key = [...replays.values()].map((r) => `${r.animalId}:${r.notify ? 1 : 0}`).join(',');
 
   useEffect(() => {
-    if (!key || !canNotify()) return;
+    if (!ready || !canNotify()) return;
+    // No animals left (or a reset): nothing should keep arriving about them.
+    if (ownedCount === 0) {
+      cancelAll();
+      return;
+    }
+    if (!key) return;
     let cancelled = false;
-    const plan = () =>
+    const plan = async () =>
       planNotifications(
         [...replays.values()].map((r) => ({
           animalId: r.animalId,
@@ -25,12 +31,13 @@ export function useJourneyNotices(replays: Map<string, ReplayInfo>, names: Map<s
           points: r.journey.points,
         })),
         Date.now(),
+        await recentlyShown(),
       );
 
     alreadyAsked().then((asked) => {
       if (cancelled) return;
       if (asked) {
-        schedule(plan());
+        plan().then(schedule);
         return;
       }
       Dialog.alert(
@@ -42,7 +49,7 @@ export function useJourneyNotices(replays: Map<string, ReplayInfo>, names: Map<s
             text: 'Yes please',
             onPress: () =>
               void requestPermission().then((ok) => {
-                if (ok) return schedule(plan());
+                if (ok) return plan().then(schedule);
               }),
           },
         ],
@@ -53,5 +60,5 @@ export function useJourneyNotices(replays: Map<string, ReplayInfo>, names: Map<s
     };
     // `key` captures the animals and their bells; names only change wording.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, ready, ownedCount]);
 }

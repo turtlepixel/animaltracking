@@ -41,9 +41,11 @@ export function GuessMap({ shown, avatar, guess, onGuess, reveal, height }: Prop
   const weekLine = useMemo(() => line((reveal?.week ?? []).map((p) => [p.lng, p.lat])), [reveal]);
 
   // Frame the path (and, after the reveal, the real week and the pin) with room to guess around it.
+  // Refit only when what's framed changes: dropping a pin must not undo the child's zoom.
+  const framedGuess = reveal ? guess : null;
   useEffect(() => {
     if (!ready || shown.length === 0) return;
-    const pts: LatLng[] = [...shown, ...(reveal ? [...reveal.week, reveal.actual] : []), ...(reveal && guess ? [guess] : [])];
+    const pts: LatLng[] = [...shown, ...(reveal ? [...reveal.week, reveal.actual] : []), ...(framedGuess ? [framedGuess] : [])];
     const lngs = pts.map((p) => p.lng);
     const lats = pts.map((p) => p.lat);
     const pad = reveal ? 0.3 : 1.2;
@@ -55,7 +57,7 @@ export function GuessMap({ shown, avatar, guess, onGuess, reveal, height }: Prop
       [30, 30, 30, 30],
       600,
     );
-  }, [ready, shown, reveal, guess]);
+  }, [ready, shown, reveal, framedGuess]);
 
   return (
     <View style={[styles.wrap, { height }]}>

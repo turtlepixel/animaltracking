@@ -37,3 +37,8 @@ test('distance relics count the distance travelled so far in your replay, when k
   expect(soFar.km).toBe(1500);
   expect(soFar.relics.find((r) => r.rule.id === 'ocean-tracker-2')?.earned).toBe(false);
 });
+
+test('an owned animal whose distance so far is not known yet counts 0 km, not its whole record', () => {
+  const turtle = { ...ad('turtle', 20000, '2026-09-25T10:00:00Z'), animal_id: 't1' } as Adoption;
+  expect(computeBiomeProgress([turtle], species, new Map())[0].km).toBe(0);
+});

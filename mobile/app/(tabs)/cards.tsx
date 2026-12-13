@@ -34,7 +34,7 @@ export default function Cards() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const cardW = Math.floor((width - PAD * 2 - GAP) / 2);
-  const { catalog, loaded, failed, replays } = useCatalog();
+  const { catalog, loaded, failed, replays, replaysLoaded } = useCatalog();
   const { units } = usePrefs();
   const [visits, setVisits] = useState<Visits | null>(null);
   const [game, setGame] = useState<GuessData | null>(null);
@@ -55,7 +55,7 @@ export default function Cards() {
     }, []),
   );
   const animalNames = useMemo(() => new Map(owned.map((e) => [e.animal.id, e.animal.name])), [owned]);
-  useJourneyNotices(replays, animalNames);
+  useJourneyNotices(replays, animalNames, replaysLoaded && !failed, owned.length);
   const today = useMemo(() => {
     if (!visits) return [];
     const names = new Map(owned.map((e) => [e.animal.id, e.animal.name]));

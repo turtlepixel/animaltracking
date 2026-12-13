@@ -1,4 +1,4 @@
-import { DAY_MS, GAP_MS, replayAt } from './replay';
+import { DAY_MS, replayAt, silenceGap } from './replay';
 import type { JourneyPoint } from './types';
 
 // "Where next?": guess where a real animal is a week later. Scoring compares
@@ -43,7 +43,7 @@ function noSilence(points: JourneyPoint[], from: number, to: number): boolean {
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1];
     const b = points[i];
-    if (b.t > from && a.t < to && b.t - a.t > GAP_MS) return false;
+    if (b.t > from && a.t < to && b.t - a.t > silenceGap(points)) return false;
   }
   return true;
 }

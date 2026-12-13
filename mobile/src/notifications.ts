@@ -51,6 +51,23 @@ export async function markAsked(): Promise<void> {
   await AsyncStorage.setItem(ASKED, '1').catch(() => {});
 }
 
+const SHOWN = 'wanderwild.notifyTimes.v1';
+
+async function scheduledTimes(): Promise<number[]> {
+  try {
+    const raw = await AsyncStorage.getItem(SHOWN);
+    const xs = raw ? JSON.parse(raw) : [];
+    return Array.isArray(xs) ? xs.filter((x) => typeof x === 'number') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** When notices were shown in the last week, so a re-plan keeps to two a week. */
+export async function recentlyShown(now = Date.now()): Promise<number[]> {
+  return (await scheduledTimes()).filter((t) => t <= now && now - t < 7 * 86_400_000);
+}
+
 /** Replace this app's scheduled notices with `plan`. Does nothing without permission. Never throws. */
 export async function schedule(plan: PlannedNotice[]): Promise<void> {
   const n = notifications();
@@ -59,6 +76,9 @@ export async function schedule(plan: PlannedNotice[]): Promise<void> {
     const { granted } = await n.getPermissionsAsync();
     if (!granted) return;
     await n.cancelAllScheduledNotificationsAsync();
+    // Remember shown times (past) plus the new plan; cancelled future ones drop out.
+    const past = await recentlyShown();
+    await AsyncStorage.setItem(SHOWN, JSON.stringify([...past, ...plan.map((p) => p.at)])).catch(() => {});
     for (const p of plan) {
       await n.scheduleNotificationAsync({
         identifier: p.id,
@@ -68,6 +88,17 @@ export async function schedule(plan: PlannedNotice[]): Promise<void> {
     }
   } catch {
     // A failed schedule only means no heads-up this time.
+  }
+}
+
+/** Cancel every scheduled notice (no animals left, signed out, account deleted). Never throws. */
+export async function cancelAll(): Promise<void> {
+  const n = notifications();
+  if (!n) return;
+  try {
+    await n.cancelAllScheduledNotificationsAsync();
+  } catch {
+    // nothing scheduled, or the module is unavailable
   }
 }
 
@@ -83,8 +114,13 @@ export function onNoticeTapped(open: (url: string) => void): () => void {
     n.setNotificationHandler({
       handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
     });
+    // The notice that opened the app, handled once (then cleared so it can't fire again).
     n.getLastNotificationResponseAsync()
-      .then(go)
+      .then((r) => {
+        if (!r) return;
+        go(r);
+        return n.clearLastNotificationResponseAsync();
+      })
       .catch(() => {});
     const sub = n.addNotificationResponseReceivedListener(go);
     return () => sub.remove();

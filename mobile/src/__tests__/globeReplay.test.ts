@@ -11,10 +11,10 @@ const replay = {
   ],
 } as Replay;
 
-test('your animals sit at today’s replay position, heading from the point before; others are untouched', () => {
-  const [mine, other] = atTodaysPlace([gp('a'), gp('b')], new Map([['a', replay]]));
-  expect(mine).toMatchObject({ lat: 1, lng: 2, from_lat: 0, from_lng: 0 });
-  expect(other).toMatchObject({ lat: 50, lng: 10 });
+test('your animals sit at today’s replay position, heading from the point before; one whose replay is not known yet is not shown', () => {
+  const shown = atTodaysPlace([gp('a'), gp('b')], new Map([['a', replay]]));
+  expect(shown).toHaveLength(1);
+  expect(shown[0]).toMatchObject({ animal_id: 'a', lat: 1, lng: 2, from_lat: 0, from_lng: 0 });
 });
 
 test('on day 1 there is no direction yet', () => {

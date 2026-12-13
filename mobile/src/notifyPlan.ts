@@ -42,7 +42,8 @@ function fivePm(t: number): number {
   return d.getTime() < t ? d.getTime() + DAY_MS : d.getTime();
 }
 
-export function planNotifications(animals: NotifyAnimal[], now: number): PlannedNotice[] {
+/** `shown`: times of notices already shown, so the two-a-week limit holds across re-plans. */
+export function planNotifications(animals: NotifyAnimal[], now: number, shown: number[] = []): PlannedNotice[] {
   const candidates: PlannedNotice[] = [];
   for (const a of animals) {
     if (!a.notify) continue;
@@ -58,7 +59,7 @@ export function planNotifications(animals: NotifyAnimal[], now: number): Planned
   const kept: PlannedNotice[] = [];
   for (const c of candidates) {
     if (kept.length >= MAX) break;
-    const recent = kept.filter((k) => c.at - k.at < 7 * DAY_MS).length;
+    const recent = [...shown, ...kept.map((k) => k.at)].filter((t) => Math.abs(c.at - t) < 7 * DAY_MS).length;
     if (recent < PER_WEEK) kept.push(c);
   }
   return kept;

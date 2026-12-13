@@ -14,7 +14,7 @@ import Mapbox, {
   StyleImport,
   Terrain,
 } from '@rnmapbox/maps';
-import { getAdoption, getAnimal, getFollowerRank, getPartnerForSpecies, setAnimalNotify } from '@/api';
+import { getAdoption, getAnimal, getFollowerRank, getMyAnimals, getPartnerForSpecies, setAnimalNotify } from '@/api';
 import { getLastVisits, markVisited, newSince } from '@/lastVisit';
 import { DAY_MS, replayAt, replayDate, visibleMilestones, withReplayStats } from '@/replay';
 import { formatDistance } from '@/units';
@@ -75,15 +75,35 @@ export default function JourneyMap() {
   const { progress: impact } = useImpactProgress();
   const skin = MAP_SKINS[effectiveSkin(mapSkin, unlockedSkins(impact))];
 
+  // Whether you own it decides how much of the track may be shown, so a failed
+  // check never counts as "not yours": fall back to your list, else offer a retry.
+  const [ownershipTry, setOwnershipTry] = useState(0);
+  useEffect(() => {
+    let active = true;
+    getAdoption(animalId)
+      .catch(() => getMyAnimals().then((mine) => mine.find((a) => a.animal_id === animalId) ?? null))
+      .then((a) => {
+        if (!active) return;
+        setAdoption(a);
+        setOwnershipKnown(true);
+      })
+      .catch(() => {
+        if (!active) return;
+        Dialog.alert("Couldn't load this journey", 'Check your connection and try again.', [
+          { text: 'Back', style: 'cancel', onPress: () => (router.canGoBack() ? router.back() : router.replace('/cards')) },
+          { text: 'Try again', onPress: () => setOwnershipTry((n) => n + 1) },
+        ]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [animalId, ownershipTry]);
+
   useEffect(() => {
     loadJourney(animalId).then((j) => j && setJourney(j));
     getAnimal(animalId)
       .then(setAnimal)
       .catch(() => {});
-    getAdoption(animalId)
-      .then(setAdoption)
-      .catch(() => {})
-      .finally(() => setOwnershipKnown(true));
     getFollowerRank(animalId)
       .then(setRank)
       .catch(() => {});
@@ -105,10 +125,14 @@ export default function JourneyMap() {
     () => (journey && Number.isFinite(adoptedAt) ? replayAt(journey.points, adoptedAt, Date.now()) : null),
     [journey, adoptedAt],
   );
-  const pts = useMemo(() => (!ownershipKnown ? [] : replay ? replay.path : (journey?.points ?? [])), [ownershipKnown, replay, journey]);
+  // Yours: only the replay so far (nothing until it is known). Not yours: the whole record.
+  const pts = useMemo(
+    () => (!ownershipKnown ? [] : adoption ? (replay?.path ?? []) : (journey?.points ?? [])),
+    [ownershipKnown, adoption, replay, journey],
+  );
   const milestones = useMemo(
-    () => (!ownershipKnown ? [] : replay && journey ? visibleMilestones(journey.milestones, replay) : (journey?.milestones ?? [])),
-    [ownershipKnown, replay, journey],
+    () => (!ownershipKnown ? [] : adoption ? (replay && journey ? visibleMilestones(journey.milestones, replay) : []) : (journey?.milestones ?? [])),
+    [ownershipKnown, adoption, replay, journey],
   );
   const n = pts.length;
 
@@ -368,7 +392,7 @@ export default function JourneyMap() {
 
       {animal ? (
         <TrackingSheet
-          animal={withReplayStats(animal, replay)}
+          animal={ownershipKnown && !adoption ? animal : withReplayStats(animal, replay)}
           rank={rank}
           tab={tab}
           onTabChange={setTab}
@@ -376,9 +400,9 @@ export default function JourneyMap() {
         >
           {tab === 'about' ? (
             <AboutTab
-              animal={animal}
+              animal={ownershipKnown && !adoption ? animal : withReplayStats(animal, replay)}
               species={animal.species ?? null}
-              journey={replay && journey ? { ...journey, points: pts, milestones } : journey}
+              journey={!ownershipKnown ? null : adoption ? (replay && journey ? { ...journey, points: pts, milestones } : null) : journey}
               partner={partner}
               adoptionId={adoption?.id ?? null}
               onShare={onShare}

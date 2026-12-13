@@ -33,3 +33,10 @@ test('never more than two in any seven days, across all animals', () => {
   for (let i = 2; i < times.length; i++) expect(times[i] - times[i - 2]).toBeGreaterThanOrEqual(7 * DAY_MS);
   expect(plan.map((p) => p.id)).toContain('a:km100');
 });
+
+test('notices already shown in the last seven days count toward the two-a-week limit', () => {
+  const shown = [ADOPTED + 4 * DAY_MS, ADOPTED + 4.5 * DAY_MS];
+  const plan = planNotifications([animal('a')], ADOPTED + 4.6 * DAY_MS, shown);
+  expect(plan.every((p) => p.at - shown[1] >= 7 * DAY_MS || p.at - shown[0] >= 7 * DAY_MS)).toBe(true);
+  expect(plan[0].at).toBeGreaterThanOrEqual(shown[0] + 7 * DAY_MS);
+});

@@ -1,7 +1,7 @@
 import 'react-native-gesture-handler';
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
-import { router, Stack } from 'expo-router';
+import { router, Stack, useRootNavigationState } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -15,9 +15,14 @@ import { onNoticeTapped } from '@/notifications';
 import { PrefsProvider } from '@/prefs';
 import { colors } from '@/theme';
 
+/** Tapping a journey notice opens that animal's journey, once the navigator is ready (also on a cold start). */
+function NoticeTaps() {
+  const ready = !!useRootNavigationState()?.key;
+  useEffect(() => (ready ? onNoticeTapped((url) => router.push(url as never)) : undefined), [ready]);
+  return null;
+}
+
 export default function RootLayout() {
-  // Tapping a journey notice opens that animal's journey (a beat later on a cold start, once the navigator is up).
-  useEffect(() => onNoticeTapped((url) => setTimeout(() => router.push(url as never), 400)), []);
   const [fontsLoaded] = useFonts({
     Nunito_400Regular,
     Nunito_600SemiBold,
@@ -69,6 +74,7 @@ export default function RootLayout() {
                   <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
                 </Stack>
                 <DialogHost />
+                <NoticeTaps />
               </CartProvider>
             </AuthProvider>
           </BottomSheetModalProvider>
