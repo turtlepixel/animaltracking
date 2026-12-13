@@ -1,0 +1,87 @@
+import { DAY_MS, replayAt, replayBadges, replayDate, visibleMilestones } from '@/replay';
+import type { JourneyMilestone, JourneyPoint } from '@/types';
+
+const T0 = Date.UTC(2019, 4, 1); // tag day of the recorded track
+const ADOPTED = Date.UTC(2026, 11, 1, 9); // collected in the app
+const pt = (day: number, lat: number, lng: number, km: number): JourneyPoint => ({ t: T0 + day * DAY_MS, lat, lng, km });
+
+// Day 0 → day 2 (moving), then silent from day 2 to day 10, then on to day 12.
+const track = [pt(0, 0, 0, 0), pt(1, 0, 1, 60), pt(2, 0, 2, 120), pt(10, 0, 3, 180), pt(12, 0, 4, 1200)];
+
+test('on the collect day the animal is where it was tagged, day 1', () => {
+  const r = replayAt(track, ADOPTED, ADOPTED)!;
+  expect(r.day).toBe(1);
+  expect(r.position).toEqual({ lat: 0, lng: 0 });
+  expect(r.km).toBe(0);
+  expect(r.complete).toBe(false);
+  expect(r.totalDays).toBe(13);
+});
+
+test('half a day later it is halfway along the first leg, and the path ends there', () => {
+  const r = replayAt(track, ADOPTED, ADOPTED + DAY_MS / 2)!;
+  expect(r.position.lng).toBeCloseTo(0.5);
+  expect(r.km).toBeCloseTo(30);
+  expect(r.path.map((p) => p.lng)).toEqual([0, 0.5]);
+  expect(r.silent).toBe(false);
+});
+
+test('inside a long silence it waits at the last fix, says no signal, and draws no line across the gap', () => {
+  const r = replayAt(track, ADOPTED, ADOPTED + 5 * DAY_MS)!;
+  expect(r.silent).toBe(true);
+  expect(r.position).toEqual({ lat: 0, lng: 2 });
+  expect(r.km).toBe(120);
+  expect(r.path.map((p) => p.lng)).toEqual([0, 1, 2]);
+  expect(r.day).toBe(6);
+});
+
+test('after the last point the journey is complete and stays at the end', () => {
+  const r = replayAt(track, ADOPTED, ADOPTED + 400 * DAY_MS)!;
+  expect(r.complete).toBe(true);
+  expect(r.position).toEqual({ lat: 0, lng: 4 });
+  expect(r.km).toBe(1200);
+  expect(r.day).toBe(13);
+});
+
+test('a collect date in the future is treated as day 1, and empty tracks give nothing', () => {
+  expect(replayAt(track, ADOPTED, ADOPTED - 3 * DAY_MS)!.day).toBe(1);
+  expect(replayAt([], ADOPTED, ADOPTED)).toBeNull();
+  const one = replayAt([pt(0, 5, 5, 0)], ADOPTED, ADOPTED + DAY_MS)!;
+  expect(one.position).toEqual({ lat: 5, lng: 5 });
+  expect(one.complete).toBe(true);
+});
+
+test('a recorded moment happens on its replay date', () => {
+  expect(replayDate(T0 + 3 * DAY_MS, track, ADOPTED)).toBe(ADOPTED + 3 * DAY_MS);
+});
+
+const ms = (day: number, title: string): JourneyMilestone => ({
+  day,
+  t: T0 + day * DAY_MS,
+  title,
+  description: null,
+  place: null,
+  km: 0,
+  image_url: null,
+  credit: null,
+});
+
+test('spoiler milestones stay hidden until the journey is complete; others appear once reached', () => {
+  const list = [ms(0, 'Tagged'), ms(1, 'Fastest stretch'), ms(2, 'Halfway point'), ms(11, 'Furthest from home — 900 km away'), ms(12, 'Last recorded position')];
+  const early = replayAt(track, ADOPTED, ADOPTED + 3 * DAY_MS)!;
+  expect(visibleMilestones(list, early).map((m) => m.title)).toEqual(['Tagged']);
+  const done = replayAt(track, ADOPTED, ADOPTED + 20 * DAY_MS)!;
+  expect(visibleMilestones(list, done)).toHaveLength(5);
+});
+
+test('replay badges are reached on the right replay dates; km badges need a long enough track', () => {
+  const b = replayBadges(track, ADOPTED, ADOPTED + 11 * DAY_MS);
+  const byId = Object.fromEntries(b.map((x) => [x.id, x.at]));
+  expect(byId.week).toBe(ADOPTED + 7 * DAY_MS);
+  expect(byId.km100).toBeCloseTo(ADOPTED + (100 / 60) * DAY_MS, -3);
+  expect(byId.km1000).toBeNull(); // reached on day ~11.6, not yet
+  expect(byId.complete).toBeNull();
+  // Each badge also carries the date it will be reached, for notifications.
+  expect(b.find((x) => x.id === 'complete')!.due).toBe(ADOPTED + 12 * DAY_MS);
+  const short = replayBadges([pt(0, 0, 0, 0), pt(1, 0, 1, 50)], ADOPTED, ADOPTED);
+  expect(short.map((x) => x.id)).toEqual(['complete']);
+});
