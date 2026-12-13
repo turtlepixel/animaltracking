@@ -4,6 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getAllSpecies, getMyAnimals, getMyGlobePoints, getProductForSpecies } from '@/api';
 import type { GlobePoint } from '@/api';
+import { atTodaysPlace } from '@/globeReplay';
 import { Globe } from '@/components/Globe';
 import { MapSettingsSheet } from '@/components/MapSettingsSheet';
 import { Button } from '@/components/Button';
@@ -30,7 +31,7 @@ export default function Atlas() {
   const [spin, setSpin] = useState(true);
   const [sheetOpen, setSheetOpen] = useState(false);
   // A premium skin applies only while its biome stays at level 2+.
-  const { progress } = useImpactProgress();
+  const { progress, replays } = useImpactProgress();
   const unlocked = useMemo(() => unlockedSkins(progress), [progress]);
   const { mapSkin, hideInactive } = usePrefs();
   const skin = MAP_SKINS[effectiveSkin(mapSkin, unlocked)];
@@ -57,7 +58,9 @@ export default function Atlas() {
   const [opening, setOpening] = useState(false);
 
   useEffect(() => {
-    getAllSpecies().then(setSpecies).catch(() => {});
+    getAllSpecies()
+      .then(setSpecies)
+      .catch(() => {});
   }, []);
 
   // Species you follow, and the animal to fly to for each (most recent first).
@@ -82,10 +85,11 @@ export default function Atlas() {
   const focusAnimalId = followed?.id;
 
   // `status` arrives with migration 0008; until then nothing is known to be inactive.
-  const visiblePoints = useMemo(
-    () => (hideInactive ? points.filter((p) => !p.status || p.status === 'active') : points),
-    [points, hideInactive],
-  );
+  const visiblePoints = useMemo(() => {
+    // Your animals sit where they are today in their replay, never at the end of the record.
+    const today = atTodaysPlace(points, new Map([...replays].map(([id, r]) => [id, r.replay])));
+    return hideInactive ? today.filter((p) => !p.status || p.status === 'active') : today;
+  }, [points, replays, hideInactive]);
 
   function onShare() {
     const n = adoptions.length;
@@ -118,7 +122,7 @@ export default function Atlas() {
           }}
           onSelect={(id) => {
             // Hand the fly-in position over so tracking opens where the globe zoomed to.
-            const p = points.find((x) => x.animal_id === id);
+            const p = visiblePoints.find((x) => x.animal_id === id);
             router.push(p?.lat != null && p?.lng != null ? `/journey/${id}?lat=${p.lat}&lng=${p.lng}` : `/journey/${id}`);
           }}
           styleURL={skin.styleURL}
@@ -221,8 +225,25 @@ const styles = StyleSheet.create({
   headerBtns: { flexDirection: 'row', gap: 10 },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 12 },
   panelEdge: { borderRadius: 28, backgroundColor: line, paddingBottom: edge.width },
-  panel: { borderRadius: 28, borderWidth: 1.5, borderColor: line, backgroundColor: colors.card, paddingTop: 8, paddingBottom: 12, overflow: 'hidden' },
-  selected: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 8, borderTopWidth: 1.5, borderTopColor: line, marginTop: 4 },
+  panel: {
+    borderRadius: 28,
+    borderWidth: 1.5,
+    borderColor: line,
+    backgroundColor: colors.card,
+    paddingTop: 8,
+    paddingBottom: 12,
+    overflow: 'hidden',
+  },
+  selected: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    borderTopWidth: 1.5,
+    borderTopColor: line,
+    marginTop: 4,
+  },
   speciesName: { fontFamily: font.display, fontSize: 19, color: colors.ink },
   speciesSub: { fontFamily: font.semibold, fontSize: 13.5, color: colors.inkSoft, marginTop: 1 },
 });

@@ -4,7 +4,7 @@ import { getCatalogAnimals, getMyAnimals, getSpeciesPaintings } from './api';
 import { buildCatalog, type Catalog } from './cardCatalog';
 import type { Replay } from './replay';
 import type { Adoption, Animal } from './types';
-import { useReplays } from './useReplays';
+import { useReplays, type ReplayInfo } from './useReplays';
 
 const NONE: Adoption[] = [];
 
@@ -14,7 +14,7 @@ const NONE: Adoption[] = [];
  * nice-to-have, so a failure there just leaves the fallback art. Owned cards
  * show the distance and days so far in each animal's replay.
  */
-export function useCatalog(): { catalog: Catalog; loaded: boolean; failed: boolean } {
+export function useCatalog(): { catalog: Catalog; loaded: boolean; failed: boolean; replays: Map<string, ReplayInfo> } {
   const [data, setData] = useState<{ animals: Animal[]; mine: Adoption[]; paintings: Map<string, string> } | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -43,5 +43,5 @@ export function useCatalog(): { catalog: Catalog; loaded: boolean; failed: boole
     return buildCatalog(data.animals, data.mine, data.paintings, today);
   }, [data, replays]);
 
-  return { catalog, loaded, failed };
+  return { catalog, loaded, failed, replays };
 }

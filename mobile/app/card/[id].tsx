@@ -30,7 +30,7 @@ export default function CardScreen() {
   const { id, fresh } = useLocalSearchParams<{ id: string; fresh?: string }>();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const { catalog, loaded } = useCatalog();
+  const { catalog, loaded, replays } = useCatalog();
   const { passes } = useQuizPasses();
   const entry = catalog.byId.get(String(id)) ?? null;
   // Fit the card between the top bar and the button on short phones too.
@@ -55,9 +55,12 @@ export default function CardScreen() {
     getPartnerForSpecies(entry.animal.species_id)
       .then(setPartner)
       .catch(() => {});
-    getJourney(entry.animal.id, 120)
-      .then((j) => setRoute(j?.points ?? []))
-      .catch(() => {});
+    // Your own animal's route is its path so far in the replay (set below), never the whole record.
+    if (!entry.owned) {
+      getJourney(entry.animal.id, 120)
+        .then((j) => setRoute(j?.points ?? []))
+        .catch(() => {});
+    }
   }, [flipped, entry]);
 
   // A freshly revealed card arrives with a little flourish.
@@ -135,7 +138,7 @@ export default function CardScreen() {
               size="full"
               width={cardW}
               flipped={flipped}
-              route={route}
+              route={entry.owned ? (replays.get(entry.animal.id)?.replay.path ?? []) : route}
               onPress={entry.owned ? () => setFlipped((f) => !f) : undefined}
               onOpen={open}
               onRoute={() => router.push(`/journey/${entry.animal.id}`)}

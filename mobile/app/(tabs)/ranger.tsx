@@ -18,7 +18,7 @@ import { RoundButton } from '@/components/RoundButton';
 import { Dialog } from '@/dialog';
 import { usePrefs } from '@/prefs';
 import { joinedLabel } from '@/profile';
-import { buildMoments, type FollowedMilestone } from '@/rangerJourney';
+import { buildMoments, replayMoments, type FollowedMilestone } from '@/rangerJourney';
 import { rangerRank } from '@/rank';
 import { colors, edge, font, layout, line } from '@/theme';
 import type { BiomeProgress } from '@/impact';
@@ -37,7 +37,7 @@ export default function Ranger() {
   const { units } = usePrefs();
   const { session } = useAuth();
   const isGuest = !!session && !!session.user.is_anonymous;
-  const { adoptions, progress } = useImpactProgress();
+  const { adoptions, progress, replays } = useImpactProgress();
   const { catalog } = useCatalog();
   const [profile, setProfile] = useState<MyProfile | null>(null);
   const [referrals, setReferrals] = useState<ReferralStatus | null>(null);
@@ -57,7 +57,10 @@ export default function Ranger() {
       active = false;
     };
   }, [animalKey]);
-  const moments = useMemo(() => buildMoments({ adoptions, milestones, progress }), [adoptions, milestones, progress]);
+  const moments = useMemo(
+    () => buildMoments({ adoptions, milestones: replayMoments(milestones, replays), progress }),
+    [adoptions, milestones, replays, progress],
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -82,7 +85,10 @@ export default function Ranger() {
       Dialog.alert('Collection reset', `Removed ${r.animals_removed} animal(s) and freed ${r.codes_reset} code(s). You can re-scan them now.`);
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Unknown error';
-      Dialog.alert('Reset needs one-time setup', `${msg}\n\nRun once in a terminal:\nnpx supabase db query --linked -f supabase/patch_dev_testing.sql`);
+      Dialog.alert(
+        'Reset needs one-time setup',
+        `${msg}\n\nRun once in a terminal:\nnpx supabase db query --linked -f supabase/patch_dev_testing.sql`,
+      );
     } finally {
       setResetting(false);
     }
@@ -156,7 +162,11 @@ export default function Ranger() {
       </View>
 
       {isGuest ? (
-        <Pressable style={({ pressed }) => [styles.save, pressed && { opacity: 0.9 }]} onPress={() => router.push('/sign-in?mode=link')} accessibilityRole="button">
+        <Pressable
+          style={({ pressed }) => [styles.save, pressed && { opacity: 0.9 }]}
+          onPress={() => router.push('/sign-in?mode=link')}
+          accessibilityRole="button"
+        >
           <Icon name="shield" size={24} color={colors.onDark} />
           <View style={{ flex: 1 }}>
             <Text style={styles.saveTitle}>Save your collection</Text>
@@ -323,12 +333,29 @@ const styles = StyleSheet.create({
   h2: { fontFamily: font.display, fontSize: 24, color: colors.ink },
   how: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 10 },
   howText: { fontFamily: font.extrabold, fontSize: 13.5, color: colors.inkSoft },
-  badgeRow: { flexDirection: 'row', alignSelf: 'stretch', justifyContent: 'space-between', marginTop: 16, paddingTop: 14, borderTopWidth: 1.5, borderTopColor: line },
+  badgeRow: {
+    flexDirection: 'row',
+    alignSelf: 'stretch',
+    justifyContent: 'space-between',
+    marginTop: 16,
+    paddingTop: 14,
+    borderTopWidth: 1.5,
+    borderTopColor: line,
+  },
   badge: { flex: 1, alignItems: 'center' },
   badgeImg: { width: 62, height: 62 },
   badgeLevel: { fontFamily: font.display, fontSize: 14, color: colors.ink, marginTop: 2 },
   journeyHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: PAD, marginTop: 28, marginBottom: 12 },
-  count: { fontFamily: font.display, fontSize: 14, color: colors.onDark, backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2, overflow: 'hidden' },
+  count: {
+    fontFamily: font.display,
+    fontSize: 14,
+    color: colors.onDark,
+    backgroundColor: colors.primary,
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 2,
+    overflow: 'hidden',
+  },
   chevron: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.tan, alignItems: 'center', justifyContent: 'center' },
   sectionTitle: { paddingHorizontal: PAD, marginTop: 28, marginBottom: 12 },
   kit: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: PAD },
@@ -336,7 +363,16 @@ const styles = StyleSheet.create({
   empty: { borderRadius: 22, borderWidth: 1.5, borderColor: line, backgroundColor: colors.card, padding: 18, gap: 14 },
   emptyTitle: { fontFamily: font.display, fontSize: 18, color: colors.ink, textAlign: 'center' },
 
-  devBox: { marginHorizontal: PAD, marginTop: 28, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.faint, padding: 16, gap: 10 },
+  devBox: {
+    marginHorizontal: PAD,
+    marginTop: 28,
+    borderRadius: 22,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: colors.faint,
+    padding: 16,
+    gap: 10,
+  },
   devLabel: { fontFamily: font.black, fontSize: 11.5, letterSpacing: 1.2, color: colors.muted },
   devHint: { fontFamily: font.semibold, fontSize: 12, color: colors.muted, lineHeight: 17 },
 });

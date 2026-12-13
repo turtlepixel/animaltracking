@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Pressable } from 'react-native';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getTopics } from '@/api';
 import { Button } from '@/components/Button';
@@ -12,6 +13,9 @@ import { Skeleton } from '@/components/Skeleton';
 import { TopicTile } from '@/components/learn/TopicTile';
 import { bigIdeas, type Topic } from '@/learn';
 import { useQuizPasses } from '@/useQuizPasses';
+import { getLastVisits, type Visits } from '@/lastVisit';
+import { usePrefs } from '@/prefs';
+import { todayLines } from '@/todayStrip';
 import { colors, font, layout, line } from '@/theme';
 import { useCatalog } from '@/useCatalog';
 
@@ -26,7 +30,9 @@ export default function Cards() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const cardW = Math.floor((width - PAD * 2 - GAP) / 2);
-  const { catalog, loaded, failed } = useCatalog();
+  const { catalog, loaded, failed, replays } = useCatalog();
+  const { units } = usePrefs();
+  const [visits, setVisits] = useState<Visits | null>(null);
   const owned = catalog.sets.flatMap((s) => s.cards.filter((c) => c.owned));
   const [topics, setTopics] = useState<Topic[]>([]);
   const { passes } = useQuizPasses();
@@ -35,6 +41,19 @@ export default function Cards() {
   useEffect(() => {
     getTopics().then(setTopics);
   }, []);
+
+  // News since your last look at each journey (the journey screen records visits).
+  useFocusEffect(
+    useCallback(() => {
+      getLastVisits().then(setVisits);
+    }, []),
+  );
+  const today = useMemo(() => {
+    if (!visits) return [];
+    const names = new Map(owned.map((e) => [e.animal.id, e.animal.name]));
+    return todayLines([...replays.values()], visits, names, units);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [replays, visits, units, catalog]);
 
   return (
     <ScrollView style={styles.fill} contentContainerStyle={{ paddingTop: insets.top + 14, paddingBottom: insets.bottom + layout.tabBarSpace + 24 }}>
@@ -60,6 +79,19 @@ export default function Cards() {
 
       {loaded && failed && catalog.total === 0 ? (
         <Text style={styles.note}>Your cards couldn't load. Check your connection and come back to this tab.</Text>
+      ) : null}
+
+      {today.length > 0 ? (
+        <View style={styles.today}>
+          <Text style={styles.todayKicker}>Today</Text>
+          {today.map((l) => (
+            <Pressable key={l.animalId} onPress={() => router.push(`/journey/${l.animalId}`)} style={styles.todayRow} accessibilityRole="button">
+              <Icon name="route" size={18} color={colors.primary} />
+              <Text style={styles.todayText}>{l.text}</Text>
+              <Icon name="chevron" size={16} color={colors.muted} />
+            </Pressable>
+          ))}
+        </View>
       ) : null}
 
       {loaded ? (
@@ -156,4 +188,18 @@ const styles = StyleSheet.create({
   h2: { fontFamily: font.display, fontSize: 30, color: colors.ink, paddingHorizontal: PAD, marginTop: 28, marginBottom: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP, paddingHorizontal: PAD },
   ideas: { gap: 12, paddingHorizontal: PAD, paddingBottom: 4 },
+  today: {
+    marginHorizontal: PAD,
+    marginTop: 16,
+    padding: 14,
+    gap: 8,
+    borderRadius: 22,
+    backgroundColor: colors.card,
+    borderWidth: 1.5,
+    borderColor: line,
+    borderBottomWidth: 4,
+  },
+  todayKicker: { fontFamily: font.display, fontSize: 18, color: colors.ink },
+  todayRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 30 },
+  todayText: { flex: 1, fontFamily: font.bold, fontSize: 15, color: colors.inkSoft, lineHeight: 20 },
 });

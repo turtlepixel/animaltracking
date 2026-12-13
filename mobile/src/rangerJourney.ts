@@ -1,6 +1,8 @@
 import { biomeLabel, type BiomeId } from './biomes';
 import type { BiomeProgress } from './impact';
+import { replayBadges, replayDate, visibleMilestones } from './replay';
 import type { Adoption } from './types';
+import type { ReplayInfo } from './useReplays';
 
 // "Your journey" on the Ranger tab: the moments of your own time as a ranger,
 // newest first. Only things with a real date go in, so rank-ups and the
@@ -94,4 +96,30 @@ export function buildMoments({
   }
 
   return out.sort((a, b) => b.at - a.at || RANK[a.kind] - RANK[b.kind] || a.key.localeCompare(b.key));
+}
+
+/**
+ * Milestones of animals you follow, as your replay sees them: each moves to the
+ * day it happens in your replay, unreached ones and spoilers (until the journey
+ * is complete) are left out, and the replay's own badges are added. Animals
+ * without a replay pass through unchanged.
+ */
+export function replayMoments(milestones: FollowedMilestone[], replays: Map<string, ReplayInfo>): FollowedMilestone[] {
+  const out: FollowedMilestone[] = [];
+  for (const m of milestones) {
+    const info = replays.get(m.animalId);
+    if (!info) {
+      out.push(m);
+      continue;
+    }
+    if (visibleMilestones([m], info.replay).length === 0) continue;
+    out.push({ ...m, t: replayDate(m.t, info.journey.points, info.adoptedAt) });
+  }
+  const badges: FollowedMilestone[] = [];
+  for (const info of replays.values()) {
+    for (const b of replayBadges(info.journey.points, info.adoptedAt, info.adoptedAt + (info.replay.trackTime - info.journey.points[0].t))) {
+      if (b.at != null) badges.push({ animalId: info.animalId, t: b.at, title: b.title, place: null });
+    }
+  }
+  return [...out, ...badges.sort((a, b) => a.t - b.t)];
 }

@@ -27,7 +27,7 @@ test('the third animal in a habitat earns the Explorer relic', () => {
   expect(m.filter((x) => x.kind === 'relic')).toHaveLength(1);
 });
 
-test("milestones count only from the day you met the animal", () => {
+test('milestones count only from the day you met the animal', () => {
   const m = moments(
     [adopt(lola, '2026-11-01T00:00:00Z')],
     [
@@ -48,4 +48,30 @@ test('distance relics have no date, so they never appear', () => {
 
 test('nothing in, nothing out', () => {
   expect(buildMoments({ adoptions: [], milestones: [], progress: [] })).toEqual([]);
+});
+
+import { replayMoments } from '@/rangerJourney';
+import { DAY_MS, replayAt } from '@/replay';
+
+test('followed milestones move to their replay dates, spoilers wait, and replay badges join in', () => {
+  const T0 = Date.UTC(2019, 0, 1);
+  const adoptedAt = Date.UTC(2026, 11, 1);
+  const points = [0, 5, 10, 20].map((d, i) => ({ t: T0 + d * DAY_MS, lat: 0, lng: i, km: i * 80 }));
+  const replay = replayAt(points, adoptedAt, adoptedAt + 9 * DAY_MS)!;
+  const infos = new Map([['a', { animalId: 'a', adoptedAt, notify: true, journey: { points, milestones: [] }, replay }]]);
+  const out = replayMoments(
+    [
+      { animalId: 'a', t: T0, title: 'Tagged', place: null },
+      { animalId: 'a', t: T0 + 5 * DAY_MS, title: 'Halfway point', place: null },
+      { animalId: 'a', t: T0 + 15 * DAY_MS, title: 'Tagged again', place: null },
+      { animalId: 'other', t: 123, title: 'Untouched', place: null },
+    ],
+    infos as never,
+  );
+  expect(out.map((m) => [m.title, m.t])).toEqual([
+    ['Tagged', adoptedAt],
+    ['Untouched', 123],
+    ['100 km together', adoptedAt + 6.25 * DAY_MS],
+    ['First week together', adoptedAt + 7 * DAY_MS],
+  ]);
 });
