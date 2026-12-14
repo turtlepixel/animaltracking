@@ -18,6 +18,8 @@ import { RoundButton } from '@/components/RoundButton';
 import { Dialog } from '@/dialog';
 import { usePrefs } from '@/prefs';
 import { joinedLabel } from '@/profile';
+import { guessBadges } from '@/guess';
+import { getGuessData, type GuessData } from '@/guessStore';
 import { buildMoments, replayMoments, type FollowedMilestone } from '@/rangerJourney';
 import { rangerRank } from '@/rank';
 import { colors, edge, font, layout, line } from '@/theme';
@@ -44,6 +46,7 @@ export default function Ranger() {
   const [resetting, setResetting] = useState(false);
   const [milestones, setMilestones] = useState<FollowedMilestone[]>([]);
   const [journeyOpen, setJourneyOpen] = useState(false);
+  const [game, setGame] = useState<GuessData | null>(null);
 
   // Milestones of the animals you follow, once those are known. A failure
   // just leaves them out of the timeline.
@@ -58,8 +61,8 @@ export default function Ranger() {
     };
   }, [animalKey]);
   const moments = useMemo(
-    () => buildMoments({ adoptions, milestones: replayMoments(milestones, replays), progress }),
-    [adoptions, milestones, replays, progress],
+    () => buildMoments({ adoptions, milestones: replayMoments(milestones, replays), progress, games: game ? guessBadges(game.results) : [] }),
+    [adoptions, milestones, replays, progress, game],
   );
 
   useFocusEffect(
@@ -67,6 +70,9 @@ export default function Ranger() {
       let active = true;
       getMyProfile()
         .then((p) => active && setProfile(p))
+        .catch(() => {});
+      getGuessData()
+        .then((g) => active && setGame(g))
         .catch(() => {});
       // Hidden until migration 0012 is applied (the RPC fails before then).
       getMyReferrals()

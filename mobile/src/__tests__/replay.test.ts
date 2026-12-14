@@ -1,4 +1,4 @@
-import { DAY_MS, replayAt, replayBadges, replayDate, visibleMilestones, withReplayStats } from '@/replay';
+import { DAY_MS, earnedJourneyBadges, replayAt, replayBadges, replayDate, visibleMilestones, withReplayStats } from '@/replay';
 import type { Animal } from '@/types';
 import type { JourneyMilestone, JourneyPoint } from '@/types';
 
@@ -110,4 +110,19 @@ test('a track thinned to a fix every 10 days is not "no signal" between fixes; a
   expect(mid.silent).toBe(false);
   expect(mid.position.lng).toBeCloseTo(1.5);
   expect(replayAt(sparse, T, T + 80 * DAY_MS)!.silent).toBe(true);
+});
+
+test('a new day starts at midnight: collected late in the evening, the next morning is day 2', () => {
+  const lateEvening = new Date(2026, 11, 1, 23, 0, 0).getTime();
+  const nextMorning = new Date(2026, 11, 2, 8, 0, 0).getTime();
+  expect(replayAt(track, lateEvening, nextMorning)!.day).toBe(2);
+  expect(replayAt(track, lateEvening, lateEvening + 30 * 60 * 1000)!.day).toBe(1);
+});
+
+test('journey badges for a habitat page: earned ones only, newest first, with whose they are', () => {
+  const tortuga = { animalId: 'a', name: 'Tortuga', points: track, adoptedAt: ADOPTED };
+  const later = { animalId: 'b', name: 'Kai', points: track, adoptedAt: ADOPTED + DAY_MS };
+  const got = earnedJourneyBadges([tortuga, later], ADOPTED + 3 * DAY_MS);
+  expect(got.map((b) => `${b.name}: ${b.title}`)).toEqual(['Kai: 100 km together', 'Tortuga: 100 km together']);
+  expect(got[0].key).toBe('b:km100');
 });

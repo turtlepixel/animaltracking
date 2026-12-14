@@ -40,3 +40,17 @@ test('notices already shown in the last seven days count toward the two-a-week l
   expect(plan.every((p) => p.at - shown[1] >= 7 * DAY_MS || p.at - shown[0] >= 7 * DAY_MS)).toBe(true);
   expect(plan[0].at).toBeGreaterThanOrEqual(shown[0] + 7 * DAY_MS);
 });
+
+test('a notice due after 5 pm moves to 5 pm the next day, even across a clock change', () => {
+  const tz = process.env.TZ;
+  process.env.TZ = 'Europe/Berlin'; // clocks go forward on 28 March 2027
+  try {
+    // 100 km is reached on day 5: 27 March 2027 at 18:00, after that day's 5 pm.
+    const adopted = new Date(2027, 2, 22, 18, 0, 0).getTime();
+    const km100 = planNotifications([animal('a', true, adopted)], adopted).find((p) => p.id === 'a:km100')!;
+    expect(new Date(km100.at).getDate()).toBe(28);
+    expect(new Date(km100.at).getHours()).toBe(17);
+  } finally {
+    process.env.TZ = tz;
+  }
+});

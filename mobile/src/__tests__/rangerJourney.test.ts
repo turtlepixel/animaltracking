@@ -75,3 +75,17 @@ test('followed milestones move to their replay dates, spoilers wait, and replay 
     ['First week together', adoptedAt + 7 * DAY_MS],
   ]);
 });
+
+test('game badges you earn show up in your journey and open Learn & play', () => {
+  const m = buildMoments({
+    adoptions: [adopt(lola, '2026-11-01T10:00:00Z')],
+    milestones: [],
+    progress: [],
+    games: [
+      { id: 'first', title: 'First guess', at: Date.parse('2026-11-05T10:00:00Z') },
+      { id: 'bullseye', title: 'Bullseye', at: null },
+    ],
+  });
+  expect(m[0]).toMatchObject({ kind: 'badge', title: 'You earned "First guess"', sub: 'Where next?', href: '/cards?view=play' });
+  expect(m.map((x) => x.title)).not.toContain('You earned "Bullseye"');
+});

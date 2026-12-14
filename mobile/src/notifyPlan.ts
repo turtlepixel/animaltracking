@@ -39,7 +39,9 @@ const TEXT: Record<ReplayBadgeId, (name: string) => { title: string; body: strin
 function fivePm(t: number): number {
   const d = new Date(t);
   d.setHours(HOUR, 0, 0, 0);
-  return d.getTime() < t ? d.getTime() + DAY_MS : d.getTime();
+  // Step the calendar day, not 24 hours, so a clock change can't shift it to 4 or 6 pm.
+  if (d.getTime() < t) d.setDate(d.getDate() + 1);
+  return d.getTime();
 }
 
 /** `shown`: times of notices already shown, so the two-a-week limit holds across re-plans. */

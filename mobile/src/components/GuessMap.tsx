@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Mapbox, { Camera, LineLayer, MapView, MarkerView, ShapeSource, StyleImport } from '@rnmapbox/maps';
+import { FadeImage } from '@/components/FadeImage';
 import { Icon } from '@/components/Icon';
 import type { LatLng } from '@/guess';
 import { effectiveSkin, journeyBasemap, MAP_SKINS } from '@/mapSkins';
@@ -88,7 +89,7 @@ export function GuessMap({ shown, avatar, guess, onGuess, reveal, height }: Prop
           <MarkerView coordinate={[last.lng, last.lat]} anchor={{ x: 0.5, y: 0.5 }} allowOverlap>
             <View style={styles.avatarRing}>
               {avatar ? (
-                <Image source={{ uri: avatar }} style={styles.avatar} />
+                <FadeImage source={{ uri: avatar }} style={styles.avatar} resizeMode="cover" />
               ) : (
                 <View style={[styles.avatar, { backgroundColor: colors.sandDim }]} />
               )}

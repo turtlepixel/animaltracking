@@ -9,7 +9,7 @@ import { GuessMap } from '@/components/GuessMap';
 import { RoundButton } from '@/components/RoundButton';
 import { DetailSkeleton } from '@/components/Skeleton';
 import { Stars } from '@/components/Stars';
-import { predictionState, type LatLng, type Prediction } from '@/guess';
+import { predictionState, readyLabel, type LatLng, type Prediction } from '@/guess';
 import { getGuessData, savePrediction, settlePrediction } from '@/guessStore';
 import { haptic } from '@/haptics';
 import { usePrefs } from '@/prefs';
@@ -20,10 +20,6 @@ import { formatDistance } from '@/units';
 import { loadJourney } from '@/useReplays';
 
 const WEEK = 7 * DAY_MS;
-
-function dayName(t: number) {
-  return new Date(t).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
-}
 
 /**
  * "Where will it be in a week?" for an animal you own. The guess is checked
@@ -129,7 +125,7 @@ export default function Predict() {
         <Text style={styles.question}>Your pin is in!</Text>
         <GuessMap shown={replay.path} avatar={animal?.hero_image ?? null} guess={open.guess} height={Math.round(height * 0.45)} />
         <Text style={styles.text}>
-          Come back on {dayName(adoptedAt + (open.dueT - first))} to see where {name} really went.
+          Come back on {readyLabel(adoptedAt + (open.dueT - first))} to see where {name} really went.
         </Text>
         <Button label="Back to the journey" variant="secondary" onPress={close} style={styles.button} />
       </>

@@ -16,6 +16,7 @@ import { RoundButton } from '@/components/RoundButton';
 import { colors, font, habitat, line } from '@/theme';
 import type { Partner } from '@/types';
 import { useImpactProgress } from '@/useImpactProgress';
+import { earnedJourneyBadges } from '@/replay';
 
 const MAX_LEVEL = 6;
 const PAD = 18;
@@ -34,7 +35,7 @@ export default function HabitatPage() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const tileW = Math.floor((width - PAD * 2 - GAP * 2) / 3);
-  const { adoptions, species, progress } = useImpactProgress();
+  const { adoptions, species, progress, replays } = useImpactProgress();
   const [partners, setPartners] = useState<Partner[]>([]);
 
   useEffect(() => {
@@ -51,6 +52,15 @@ export default function HabitatPage() {
     const ids = new Set(biomeSpecies.map((s) => s.id));
     return partners.filter((p) => (p.species_ids ?? []).some((sid) => ids.has(sid)));
   }, [partners, biomeSpecies]);
+  // Journey badges of your animals from this habitat: keepsakes, separate from the relics (they don't count toward the level).
+  const journeyBadges = useMemo(() => {
+    const here = adoptions.filter((a) => a.animal?.species?.biome === biome);
+    const animals = here.flatMap((a) => {
+      const info = replays.get(a.animal_id);
+      return info ? [{ animalId: a.animal_id, name: a.animal?.name ?? 'Your animal', points: info.journey.points, adoptedAt: info.adoptedAt }] : [];
+    });
+    return earnedJourneyBadges(animals, Date.now());
+  }, [adoptions, replays, biome]);
   const openRelic = (ruleId: string) => router.push(`/relic?biome=${biome}&relic=${encodeURIComponent(ruleId)}`);
 
   return (
@@ -96,6 +106,27 @@ export default function HabitatPage() {
             ))}
           </View>
 
+          {journeyBadges.length > 0 ? (
+            <>
+              <Text style={styles.h2}>Journey badges</Text>
+              <View style={styles.journeyBadges}>
+                {journeyBadges.map((b) => (
+                  <Pressable key={b.key} onPress={() => router.push(`/journey/${b.animalId}`)} style={styles.journeyBadge} accessibilityRole="button">
+                    <View style={[styles.journeyIcon, { backgroundColor: t.main }]}>
+                      <Icon name="route" size={18} color={colors.onDark} />
+                    </View>
+                    <Text style={styles.journeyTitle} numberOfLines={1}>
+                      {b.title}
+                    </Text>
+                    <Text style={styles.journeyName} numberOfLines={1}>
+                      {b.name}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            </>
+          ) : null}
+
           {/* Who lives here: a Caretaker relic per species */}
           {biomeSpecies.length > 0 ? (
             <>
@@ -111,7 +142,9 @@ export default function HabitatPage() {
                       accessibilityRole="button"
                       accessibilityLabel={`${s.common_name}, ${n > 0 ? `${n} collected` : 'not met yet'}`}
                     >
-                      <View style={[styles.circle, { borderColor: n > 0 ? t.main : 'transparent', backgroundColor: t.tint }, n === 0 && styles.faded]}>
+                      <View
+                        style={[styles.circle, { borderColor: n > 0 ? t.main : 'transparent', backgroundColor: t.tint }, n === 0 && styles.faded]}
+                      >
                         {s.hero_image ? <FadeImage source={{ uri: s.hero_image }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
                       </View>
                       <Text style={styles.speciesName} numberOfLines={2}>
@@ -140,7 +173,11 @@ export default function HabitatPage() {
                   >
                     <View style={styles.partner}>
                       <View style={styles.logo}>
-                        {p.logo_url ? <FadeImage source={{ uri: p.logo_url }} style={StyleSheet.absoluteFill} resizeMode="contain" /> : <Icon name="leaf" size={22} color={t.main} />}
+                        {p.logo_url ? (
+                          <FadeImage source={{ uri: p.logo_url }} style={StyleSheet.absoluteFill} resizeMode="contain" />
+                        ) : (
+                          <Icon name="leaf" size={22} color={t.main} />
+                        )}
                       </View>
                       <Text style={styles.partnerName}>{p.name}</Text>
                       {p.url ? <Icon name="chevron" size={18} color={colors.faint} /> : null}
@@ -153,7 +190,11 @@ export default function HabitatPage() {
 
           <View style={{ marginTop: 28, gap: 10, alignItems: 'center' }}>
             {bp && bp.speciesTotal > 0 ? <Chip tone={biome} icon="leaf" label={`${bp.speciesCollected} of ${bp.speciesTotal} species met`} /> : null}
-            <Button label={`Collect more ${label.toLowerCase()} animals`} onPress={() => router.push(`/set/${biome}`)} style={{ alignSelf: 'stretch' }} />
+            <Button
+              label={`Collect more ${label.toLowerCase()} animals`}
+              onPress={() => router.push(`/set/${biome}`)}
+              style={{ alignSelf: 'stretch' }}
+            />
           </View>
         </View>
       </ScrollView>
@@ -162,6 +203,22 @@ export default function HabitatPage() {
 }
 
 const styles = StyleSheet.create({
+  journeyBadges: { paddingHorizontal: PAD, gap: 8 },
+  journeyBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 12,
+    height: 54,
+    borderRadius: 18,
+    backgroundColor: colors.card,
+    borderWidth: 1.5,
+    borderColor: line,
+    borderBottomWidth: 4,
+  },
+  journeyIcon: { width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  journeyTitle: { flex: 1, fontFamily: font.display, fontSize: 16, color: colors.ink },
+  journeyName: { fontFamily: font.semibold, fontSize: 14, color: colors.inkSoft, maxWidth: 120 },
   fill: { flex: 1, backgroundColor: colors.cream },
   header: { alignItems: 'center', paddingBottom: 24, overflow: 'hidden' },
   shade: { backgroundColor: 'rgba(10,31,51,0.22)' },
@@ -196,7 +253,16 @@ const styles = StyleSheet.create({
   speciesSub: { fontFamily: font.bold, fontSize: 12, color: colors.muted, marginTop: 1 },
 
   lineEdge: { borderRadius: 22, backgroundColor: line, paddingBottom: 3 },
-  partner: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 22, borderWidth: 1.5, borderColor: line, backgroundColor: colors.card, padding: 12 },
+  partner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    borderRadius: 22,
+    borderWidth: 1.5,
+    borderColor: line,
+    backgroundColor: colors.card,
+    padding: 12,
+  },
   logo: { width: 52, height: 52, borderRadius: 14, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   partnerName: { flex: 1, fontFamily: font.display, fontSize: 17, color: colors.ink },
 });

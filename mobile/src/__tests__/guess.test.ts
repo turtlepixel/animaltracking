@@ -1,4 +1,4 @@
-import { guessBadges, haversineKm, pickRound, predictionState, starsFor } from '@/guess';
+import { guessBadges, readyLabel, haversineKm, pickRound, predictionState, starsFor } from '@/guess';
 import { DAY_MS } from '@/replay';
 
 const T0 = Date.UTC(2019, 0, 1);
@@ -50,4 +50,11 @@ test('game badges: first guess, a bullseye, and star totals', () => {
   ]);
   const at = Object.fromEntries(b.map((x) => [x.id, x.at]));
   expect(at).toEqual({ first: 10, bullseye: 20, stars25: null, stars100: null });
+});
+
+test('the come-back time names the day and the hour the guess is ready from', () => {
+  expect(readyLabel(new Date(2026, 11, 21, 14, 32).getTime())).toBe('Monday, Dec 21 after 3 pm');
+  expect(readyLabel(new Date(2026, 11, 21, 15, 0).getTime())).toBe('Monday, Dec 21 after 3 pm');
+  expect(readyLabel(new Date(2026, 11, 21, 9, 5).getTime())).toBe('Monday, Dec 21 after 10 am');
+  expect(readyLabel(new Date(2026, 11, 21, 23, 40).getTime())).toBe('Tuesday, Dec 22 after 12 am');
 });

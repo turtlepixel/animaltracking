@@ -106,6 +106,18 @@ export interface GuessResult {
 
 export type GuessBadgeId = 'first' | 'bullseye' | 'stars25' | 'stars100';
 
+/** When a week-ahead guess can be checked, rounded up to the hour: "Monday, Dec 21 after 3 pm". */
+export function readyLabel(t: number): string {
+  const d = new Date(t);
+  if (d.getMinutes() || d.getSeconds() || d.getMilliseconds()) {
+    d.setMinutes(0, 0, 0);
+    d.setHours(d.getHours() + 1);
+  }
+  const day = d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+  const h = d.getHours();
+  return `${day} after ${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? 'am' : 'pm'}`;
+}
+
 export function guessBadges(results: GuessResult[]): { id: GuessBadgeId; title: string; at: number | null }[] {
   const sorted = [...results].sort((a, b) => a.at - b.at);
   let total = 0;

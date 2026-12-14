@@ -30,7 +30,7 @@ export default function CardScreen() {
   const { id, fresh } = useLocalSearchParams<{ id: string; fresh?: string }>();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const { catalog, loaded, replays } = useCatalog();
+  const { catalog, loaded, replays, replaysLoaded } = useCatalog();
   const { passes } = useQuizPasses();
   const entry = catalog.byId.get(String(id)) ?? null;
   // Fit the card between the top bar and the button on short phones too.
@@ -175,6 +175,13 @@ export default function CardScreen() {
           onDismiss={() => setSection(null)}
         >
           {section === 'notes' ? <SpeciesNotes animal={a} /> : null}
+          {section === 'stats' && !replays.get(a.id) ? (
+            <Text style={styles.drawerNote}>
+              {replaysLoaded
+                ? `${a.name}'s journey couldn't load just now, so there are no numbers yet. Check your connection and open this again.`
+                : `Loading ${a.name}'s journey…`}
+            </Text>
+          ) : null}
           {section === 'stats' && replays.get(a.id) ? (
             <BattleStats
               animal={a}
@@ -197,6 +204,7 @@ export default function CardScreen() {
 }
 
 const styles = StyleSheet.create({
+  drawerNote: { fontFamily: font.semibold, fontSize: 16, lineHeight: 24, color: colors.inkSoft, paddingBottom: 12 },
   fill: { flex: 1, backgroundColor: colors.night },
   shade: { backgroundColor: 'rgba(10,31,51,0.28)' },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },

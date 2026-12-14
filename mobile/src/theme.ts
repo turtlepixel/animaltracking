@@ -38,6 +38,7 @@ export const colors = {
   card2: '#16466B',
 
   onDark: '#FFF6EA',
+  textShadow: 'rgba(0,0,0,0.6)', // keeps light text readable over a live camera or photo
   onDarkSoft: '#C7D6E8',
   onDarkFaint: '#8FA6C0',
 } as const;

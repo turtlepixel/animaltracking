@@ -62,6 +62,13 @@ function at(points: JourneyPoint[], t: number) {
   return { i, f: (t - a.t) / (b.t - a.t), silent: false };
 }
 
+/** Whole local calendar days from `a` to `b` (both epoch ms), DST-safe. */
+function calendarDaysBetween(a: number, b: number): number {
+  const da = new Date(a);
+  const db = new Date(b);
+  return Math.round((Date.UTC(db.getFullYear(), db.getMonth(), db.getDate()) - Date.UTC(da.getFullYear(), da.getMonth(), da.getDate())) / DAY_MS);
+}
+
 export function replayAt(points: JourneyPoint[], adoptedAt: number, now: number): Replay | null {
   if (points.length === 0) return null;
   const first = points[0];
@@ -69,7 +76,8 @@ export function replayAt(points: JourneyPoint[], adoptedAt: number, now: number)
   const elapsed = Math.max(0, now - adoptedAt);
   const trackTime = Math.min(last.t, first.t + elapsed);
   const totalDays = Math.floor((last.t - first.t) / DAY_MS) + 1;
-  const day = Math.min(totalDays, Math.floor(elapsed / DAY_MS) + 1);
+  // Days are calendar days since you collected it: the next morning is day 2.
+  const day = Math.min(totalDays, calendarDaysBetween(adoptedAt, Math.max(now, adoptedAt)) + 1);
 
   const { i, f, silent } = at(points, trackTime);
   const a = points[i];
@@ -142,6 +150,20 @@ export function replayBadges(points: JourneyPoint[], adoptedAt: number, now: num
       const when = adoptedAt + (d.t - first);
       return { id: d.id, title: d.title, due: when, at: when <= now ? when : null };
     });
+}
+
+/** Journey badges already earned by the given animals, newest first (e.g. for one habitat's page). */
+export function earnedJourneyBadges(
+  animals: { animalId: string; name: string; points: JourneyPoint[]; adoptedAt: number }[],
+  now: number,
+): { key: string; animalId: string; name: string; title: string; at: number }[] {
+  const out: { key: string; animalId: string; name: string; title: string; at: number }[] = [];
+  for (const a of animals) {
+    for (const b of replayBadges(a.points, a.adoptedAt, now)) {
+      if (b.at != null) out.push({ key: `${a.animalId}:${b.id}`, animalId: a.animalId, name: a.name, title: b.title, at: b.at });
+    }
+  }
+  return out.sort((x, y) => y.at - x.at);
 }
 
 /** An owned animal's card numbers: distance and days so far instead of the whole record. */

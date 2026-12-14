@@ -9,7 +9,10 @@ import { colors, font, habitat } from '@/theme';
 function look(m: Moment): { icon: IconName; bg: string; fg: string } {
   switch (m.kind) {
     case 'badge':
-      return m.biome ? { icon: SET_STYLE[m.biome].icon, bg: habitat[m.biome].main, fg: colors.onDark } : { icon: 'shield', bg: colors.ink, fg: colors.onDark };
+      if (m.key.startsWith('game-')) return { icon: 'compass', bg: colors.primary, fg: colors.onDark };
+      return m.biome
+        ? { icon: SET_STYLE[m.biome].icon, bg: habitat[m.biome].main, fg: colors.onDark }
+        : { icon: 'shield', bg: colors.ink, fg: colors.onDark };
     case 'relic':
       return { icon: 'starFill', bg: colors.gold, fg: colors.goldInk };
     case 'milestone':

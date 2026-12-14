@@ -35,10 +35,13 @@ export function buildMoments({
   adoptions,
   milestones,
   progress,
+  games = [],
 }: {
   adoptions: Adoption[];
   milestones: FollowedMilestone[];
   progress: BiomeProgress[];
+  /** "Where next?" badges (from guessBadges); unearned ones have no date and are skipped. */
+  games?: { id: string; title: string; at: number | null }[];
 }): Moment[] {
   const out: Moment[] = [];
   const metAt = new Map<string, number>();
@@ -93,6 +96,19 @@ export function buildMoments({
         biome: p.biome,
       });
     }
+  }
+
+  for (const g of games) {
+    if (g.at == null) continue;
+    out.push({
+      key: `game-${g.id}`,
+      at: g.at,
+      kind: 'badge',
+      title: `You earned "${g.title}"`,
+      sub: 'Where next?',
+      href: '/cards?view=play',
+      biome: null,
+    });
   }
 
   return out.sort((a, b) => b.at - a.at || RANK[a.kind] - RANK[b.kind] || a.key.localeCompare(b.key));
