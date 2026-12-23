@@ -6,11 +6,11 @@ export const colors = {
   cardAlt: '#FBEBD8',
   ink: '#1B2A41',
   inkSoft: '#3F4E66',
-  muted: '#75829A',
-  faint: '#A3ADBF',
+  muted: '#5D6A82', // quiet text: 4.5:1 on cream, card and tan
+  faint: '#A3ADBF', // disabled icons and dashed outlines, too light for text
 
-  primary: '#FF6B5B', // coral accent: buttons, active states, the track line
-  primaryDark: '#E04E3F', // the chunky bottom edge under coral surfaces
+  primary: '#F2503E', // coral accent, for things you press and the track line
+  primaryDark: '#BE3427', // the chunky bottom edge under coral surfaces, and coral text on light ones
   primaryTint: '#FFE2DE',
   forest: '#1F4E79', // mid-navy panel (name kept from the old green palette)
 
@@ -30,8 +30,8 @@ export const colors = {
   bronze: '#C98A5E',
   bronzeDeep: '#9C6440',
   goldDeep: '#F0A83A',
-  goldInk: '#C98A1E',
-  terracotta: '#C2362B', // destructive / error red, distinct from the coral accent
+  goldInk: '#8F5E08',
+  terracotta: '#BE3427', // destructive / error red, distinct from the coral accent
 
   ocean: '#1F7FA6',
   oceanDeep: '#0E3A5C',
@@ -115,7 +115,7 @@ export const card = {
   /** A lighter streak drawn across the frame so it reads as metal. */
   frameShine: { common: '#E2B28F', rare: '#FFE38A', legendary: '#FFE38A' },
   /** Text and symbols drawn directly on the frame. */
-  frameInk: { common: '#5E3A22', rare: '#6B4A0E', legendary: '#6B4A0E' },
+  frameInk: { common: '#45280F', rare: '#6B4A0E', legendary: '#6B4A0E' },
   plate: '#FFFDF8',
   holo: 'rgba(255,255,255,0.32)',
 } as const;

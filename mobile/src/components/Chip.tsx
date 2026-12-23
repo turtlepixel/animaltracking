@@ -11,7 +11,7 @@ const TONES: Record<ChipTone, { bg: string; fg: string }> = {
   forest: { bg: habitat.forest.tint, fg: habitat.forest.ink },
   skies: { bg: habitat.skies.tint, fg: habitat.skies.ink },
   other: { bg: habitat.other.tint, fg: habitat.other.ink },
-  coral: { bg: colors.primary, fg: colors.onDark },
+  coral: { bg: colors.primaryTint, fg: colors.primaryDark },
   gold: { bg: colors.goldTint, fg: card.frameInk.rare },
   danger: { bg: colors.primaryTint, fg: colors.terracotta },
   neutral: { bg: colors.tan, fg: colors.inkSoft },

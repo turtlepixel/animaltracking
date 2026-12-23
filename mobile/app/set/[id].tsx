@@ -77,7 +77,7 @@ export default function SetScreen() {
             icon="back"
             accessibilityLabel="Back"
             onPress={back}
-            style={{ position: 'absolute', left: 16, top: insets.top + 10, zIndex: 2 }}
+            style={{ position: 'absolute', left: 18, top: insets.top + 10, zIndex: 2 }}
           />
           <Text style={styles.title}>{st ? `${st.label} set` : ' '}</Text>
           {set ? (
@@ -182,8 +182,8 @@ const styles = StyleSheet.create({
   countText: { fontFamily: font.display, fontSize: 17, color: colors.ink },
   barWrap: { width: '62%', padding: 3, borderRadius: 999, backgroundColor: colors.card },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP, paddingHorizontal: PAD },
-  h2: { fontFamily: font.display, fontSize: 26, color: colors.ink, paddingHorizontal: PAD, marginTop: 22, marginBottom: 12 },
-  foot: { paddingHorizontal: PAD, marginTop: 24 },
+  h2: { fontFamily: font.display, fontSize: 24, color: colors.ink, paddingHorizontal: PAD, marginTop: 28, marginBottom: 12 },
+  foot: { paddingHorizontal: PAD, marginTop: 28 },
   empty: { alignItems: 'center', gap: 16, paddingHorizontal: 32 },
   emptyText: { fontFamily: font.display, fontSize: 22, color: colors.ink },
 });

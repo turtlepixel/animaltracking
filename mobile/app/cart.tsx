@@ -141,7 +141,12 @@ export default function Cart() {
             {suggestions.length > 0 ? (
               <View style={{ gap: 10, marginTop: 14 }}>
                 <Text style={styles.h2}>You might also like</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingBottom: 4 }}>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  style={{ marginHorizontal: -18 }}
+                  contentContainerStyle={{ gap: 12, paddingHorizontal: 18, paddingBottom: 4 }}
+                >
                   {suggestions.map((p) => (
                     <View key={p.id} style={styles.edge}>
                       <View style={styles.suggest}>
@@ -188,8 +193,8 @@ const styles = StyleSheet.create({
   count: {
     fontFamily: font.display,
     fontSize: 15,
-    color: colors.onDark,
-    backgroundColor: colors.primary,
+    color: colors.ink,
+    backgroundColor: colors.tan,
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 2,
@@ -207,11 +212,11 @@ const styles = StyleSheet.create({
   thumb: { width: 88, height: 88, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.tan },
   lineTitle: { fontFamily: font.display, fontSize: 18, color: colors.ink },
   lineSub: { fontFamily: font.semibold, fontSize: 14, color: colors.inkSoft },
-  h2: { fontFamily: font.display, fontSize: 21, color: colors.ink },
+  h2: { fontFamily: font.display, fontSize: 24, color: colors.ink },
   suggest: { width: 150, borderRadius: 22, borderWidth: 1.5, borderColor: line, backgroundColor: colors.card, padding: 10, gap: 6 },
   suggestImg: { height: 104, borderRadius: 14, overflow: 'hidden', backgroundColor: colors.tan },
   suggestTitle: { fontFamily: font.title, fontSize: 14.5, lineHeight: 18, color: colors.ink, minHeight: 36 },
-  suggestPrice: { fontFamily: font.display, fontSize: 15, color: colors.primary },
+  suggestPrice: { fontFamily: font.display, fontSize: 15, color: colors.ink },
   bar: { backgroundColor: colors.card, borderTopWidth: 1.5, borderTopColor: line, paddingHorizontal: 18, paddingTop: 14, gap: 10 },
   subRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   subLabel: { fontFamily: font.title, fontSize: 17, color: colors.inkSoft },

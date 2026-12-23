@@ -95,5 +95,5 @@ const styles = StyleSheet.create({
   label: { fontFamily: font.black, fontSize: 12, letterSpacing: 1.2, color: colors.muted },
   big: { fontFamily: font.display, fontSize: 20, color: colors.ink },
   statRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  statValue: { fontFamily: font.extrabold, fontSize: 18, color: colors.primary },
+  statValue: { fontFamily: font.extrabold, fontSize: 18, color: colors.ink },
 });

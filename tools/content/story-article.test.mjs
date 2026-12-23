@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { composeStory } from './story.mjs';
 
-const base = { tagged_place: null, tagged_on: null, tracker_type: null, total_days: 0 };
+const base = { tagged_place: null, tagged_on: null, total_days: 0 };
 
 test('uses "an" before a vowel sound', () => {
   assert.equal(composeStory({ ...base, name: 'Tembo', common_name: 'African elephant' }), 'Tembo is an African elephant tagged by researchers.');

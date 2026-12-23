@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { fillArt, SCENES } from '@/components/art/assets';
 import { FadeImage } from '@/components/FadeImage';
 import { Icon, type IconName } from '@/components/Icon';
 import type { Topic } from '@/learn';
@@ -7,7 +8,7 @@ import { colors, font } from '@/theme';
 import { ExpertSeal } from './ExpertSeal';
 import { toneColors } from './tone';
 
-/** A topic page's tile: its painting, or a coloured tile with its icon until the painting arrives. */
+/** A topic page's tile: its painting, else its habitat's scene, else a coloured tile with its icon. */
 export function TopicTile({ topic, passed, width, onPress }: { topic: Topic; passed: boolean; width: number; onPress: () => void }) {
   const t = toneColors(topic.tone);
   return (
@@ -18,6 +19,8 @@ export function TopicTile({ topic, passed, width, onPress }: { topic: Topic; pas
             <View style={[styles.picture, { height: width * 0.62, backgroundColor: t.tint }]}>
               {topic.heroImage ? (
                 <FadeImage source={{ uri: topic.heroImage }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+              ) : topic.biome ? (
+                <Image source={SCENES[topic.biome]} style={fillArt} resizeMode="cover" />
               ) : (
                 <Icon name={topic.icon as IconName} size={width * 0.3} color={t.main} />
               )}

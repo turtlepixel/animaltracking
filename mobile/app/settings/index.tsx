@@ -7,6 +7,7 @@ import { getMyAnimals, getMyProfile, signOut, type MyProfile } from '@/api';
 import { useAuth } from '@/auth';
 import { clearOnboarded } from '@/onboarding';
 import { Icon } from '@/components/Icon';
+import { Segmented } from '@/components/Segmented';
 import { SettingsHeader, SettingsRow, SettingsSection } from '@/components/SettingsList';
 import { Toggle } from '@/components/Toggle';
 import { ABOUT_URL, PRIVACY_URL, STORE_URL, SUPPORT_EMAIL, TERMS_URL } from '@/config';
@@ -97,19 +98,15 @@ export default function Settings() {
             icon="ruler"
             label="Distances"
             right={
-              <View style={styles.seg}>
-                {(['metric', 'imperial'] as Units[]).map((u) => (
-                  <Pressable
-                    key={u}
-                    style={[styles.segItem, units === u && styles.segOn]}
-                    onPress={() => setUnits(u)}
-                    hitSlop={4}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: units === u }}
-                  >
-                    <Text style={[styles.segText, units === u && styles.segTextOn]}>{u === 'metric' ? 'km' : 'miles'}</Text>
-                  </Pressable>
-                ))}
+              <View style={{ width: 152 }}>
+                <Segmented<Units>
+                  options={[
+                    { id: 'metric', label: 'km' },
+                    { id: 'imperial', label: 'miles' },
+                  ]}
+                  value={units}
+                  onChange={setUnits}
+                />
               </View>
             }
           />
@@ -149,11 +146,6 @@ export default function Settings() {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
   body: { paddingHorizontal: 18, paddingTop: 10 },
-  seg: { flexDirection: 'row', backgroundColor: colors.tan, borderRadius: 999, padding: 3 },
-  segItem: { paddingHorizontal: 14, height: 34, borderRadius: 999, justifyContent: 'center' },
-  segOn: { backgroundColor: colors.primary },
-  segText: { fontFamily: font.title, fontSize: 15, color: colors.inkSoft },
-  segTextOn: { color: colors.onDark },
   logout: { flexDirection: 'row', gap: 8, marginTop: 28, height: 52, alignItems: 'center', justifyContent: 'center' },
   logoutText: { fontFamily: font.display, fontSize: 17, color: colors.terracotta },
   version: { fontFamily: font.bold, fontSize: 12.5, color: colors.muted, textAlign: 'center', marginTop: 4 },

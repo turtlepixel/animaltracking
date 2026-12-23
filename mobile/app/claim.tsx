@@ -46,7 +46,7 @@ export default function Claim() {
           autoCapitalize="characters"
           autoCorrect={false}
           placeholder="ABCD-EFGH-JK"
-          placeholderTextColor={colors.faint}
+          placeholderTextColor={colors.muted}
           style={[styles.input, focused && styles.inputFocused]}
           maxLength={CLAIM_CODE_INPUT_MAX}
           returnKeyType="go"
@@ -69,7 +69,7 @@ export default function Claim() {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
   badge: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center', marginTop: 28 },
-  h1: { fontFamily: font.display, fontSize: 34, color: colors.ink, marginTop: 14 },
+  h1: { fontFamily: font.display, fontSize: 32, color: colors.ink, marginTop: 14 },
   sub: { fontFamily: font.semibold, fontSize: 16, color: colors.inkSoft, marginTop: 6, lineHeight: 23 },
   edge: { marginTop: 26, borderRadius: 20, backgroundColor: line, paddingBottom: 4 },
   input: {

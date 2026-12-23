@@ -17,6 +17,8 @@ export interface CardEntry {
   set: CardSetId;
   owned: boolean;
   adoptionId: string | null;
+  /** When you collected it (ISO), or null for cards still to find. */
+  adoptedAt: string | null;
   /** Painted art for the card front, or null for the habitat-scene fallback. */
   art: string | null;
 }
@@ -46,11 +48,11 @@ const SET_ORDER: CardSetId[] = [...BIOMES.map((b) => b.id), 'other'];
  */
 /** `replays`: today's replay per owned animal, so owned cards show distance and days so far. */
 export function buildCatalog(animals: Animal[], adoptions: Adoption[], paintings: Map<string, string>, replays?: Map<string, Replay>): Catalog {
-  const ownedBy = new Map<string, string>();
+  const ownedBy = new Map<string, Adoption>();
   const pool = new Map<string, Animal>();
   for (const a of animals) if (a.is_assignable !== false) pool.set(a.id, a);
   for (const ad of adoptions) {
-    ownedBy.set(ad.animal_id, ad.id);
+    ownedBy.set(ad.animal_id, ad);
     if (!pool.has(ad.animal_id)) {
       const a = ad.animal ?? animals.find((x) => x.id === ad.animal_id);
       if (a) pool.set(a.id, a);
@@ -77,7 +79,8 @@ export function buildCatalog(animals: Animal[], adoptions: Adoption[], paintings
       total,
       set: setOf(animal),
       owned,
-      adoptionId: ownedBy.get(animal.id) ?? null,
+      adoptionId: ownedBy.get(animal.id)?.id ?? null,
+      adoptedAt: ownedBy.get(animal.id)?.adopted_at ?? null,
       art: animal.species?.card_painting ?? paintings.get(animal.species_id) ?? null,
     };
     byId.set(animal.id, entry);
@@ -150,7 +153,7 @@ export function speciesInSet(set: CardSet): SetSpecies[] {
 
 /**
  * What to collect next: the unfinished set you're closest to completing (ties
- * go to habitat order), and the first species in it you haven't met yet.
+ * go to habitat order), and a species in it you haven't met, else one with cards left.
  * Null when there is nothing left to collect.
  */
 export function nextToCollect(catalog: Catalog): { set: CardSet; species: SetSpecies } | null {
@@ -160,7 +163,8 @@ export function nextToCollect(catalog: Catalog): { set: CardSet; species: SetSpe
     if (!best || set.owned / set.total > best.owned / best.total) best = set;
   }
   if (!best) return null;
-  const species = speciesInSet(best).find((s) => s.firstMissingId);
+  const open = speciesInSet(best).filter((s) => s.firstMissingId);
+  const species = open.find((s) => s.owned === 0) ?? open[0];
   return species ? { set: best, species } : null;
 }
 

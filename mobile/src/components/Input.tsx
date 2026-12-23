@@ -11,7 +11,7 @@ export const Input = React.forwardRef<TextInput, TextInputProps & { label: strin
         <Text style={styles.label}>{label}</Text>
         <TextInput
           ref={ref}
-          placeholderTextColor={colors.faint}
+          placeholderTextColor={colors.muted}
           style={[styles.input, focused && styles.inputFocused, !!error && styles.inputError]}
           onFocus={(e) => {
             setFocused(true);

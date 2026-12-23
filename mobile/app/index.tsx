@@ -92,7 +92,7 @@ function Welcome() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
-  art: { flex: 1, minHeight: 220, backgroundColor: colors.night3, overflow: 'hidden' },
+  art: { flex: 1, minHeight: 130, backgroundColor: colors.night3, overflow: 'hidden' },
   brand: {
     position: 'absolute',
     left: 18,
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   reasons: { flexDirection: 'row', gap: 8, marginTop: 16 },
   reason: { flex: 1, alignItems: 'center', gap: 6, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 6 },
   reasonText: { fontFamily: font.title, fontSize: 13, lineHeight: 16, textAlign: 'center' },
-  links: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 10, marginTop: 14 },
-  link: { fontFamily: font.extrabold, fontSize: 15, color: colors.inkSoft, paddingVertical: 8 },
+  links: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 10, marginTop: 8 },
+  link: { fontFamily: font.extrabold, fontSize: 15, color: colors.inkSoft, paddingVertical: 12 },
   dot: { fontFamily: font.extrabold, fontSize: 15, color: colors.faint },
 });

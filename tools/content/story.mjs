@@ -28,13 +28,11 @@ export function composeStory(a) {
   const species = clean(a.common_name);
   const place = clean(a.tagged_place);
   const date = taggedDate(a.tagged_on);
-  const tracker = clean(a.tracker_type);
 
   const first =
     (species ? `${a.name} is ${speciesPhrase(species)} tagged by researchers` : `${a.name} was tagged by researchers`) +
     (place ? ` in ${place}` : '') +
     (date ? ` on ${date}` : '') +
-    (tracker ? ` (${tracker})` : '') +
     '.';
 
   const days = Number(a.total_days);

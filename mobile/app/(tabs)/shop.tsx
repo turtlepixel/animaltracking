@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getAllSpecies, getProducts } from '@/api';
 import { CartButton } from '@/components/CartButton';
+import { SET_STYLE } from '@/components/card/cardStyle';
 import { Chip } from '@/components/Chip';
 import { FadeImage } from '@/components/FadeImage';
 import { fillArt, SCENES } from '@/components/art/assets';
@@ -92,22 +93,25 @@ export default function Shop() {
       </View>
 
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + layout.tabBarSpace + 16 }}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pills}>
-          {types.map((t) => {
-            const on = t === activeType;
-            return (
-              <Pressable
-                key={t}
-                onPress={() => setType(t)}
-                style={[styles.pill, on && styles.pillOn]}
-                accessibilityRole="button"
-                accessibilityState={{ selected: on }}
-              >
-                <Text style={[styles.pillText, on && styles.pillTextOn]}>{TYPE_LABEL[t]}</Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+        {/* A filter only once there is more than one kind of keepsake. */}
+        {types.length > 1 ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pills}>
+            {types.map((t) => {
+              const on = t === activeType;
+              return (
+                <Pressable
+                  key={t}
+                  onPress={() => setType(t)}
+                  style={[styles.pill, on && styles.pillOn]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: on }}
+                >
+                  <Text style={[styles.pillText, on && styles.pillTextOn]}>{TYPE_LABEL[t]}</Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        ) : null}
 
         {!loaded ? (
           <View style={styles.loading}>
@@ -185,7 +189,7 @@ function ProductCard({
             <View style={[styles.banner, { height: big ? 170 : 120 }]}>
               <BannerArt uri={image} biome={biome} />
               <View style={styles.bannerTags}>
-                <Chip size="sm" tone={biome} icon="leaf" label={biomeLabel(biome)} />
+                <Chip size="sm" tone={biome} icon={SET_STYLE[biome].icon} label={biomeLabel(biome)} />
                 {product.collection === 'off_season' ? <Chip size="sm" tone="neutral" label="Off season" /> : null}
               </View>
               {shot && shot !== image && isProductShot(shot) ? <FadeImage source={{ uri: shot }} style={styles.shot} resizeMode="contain" /> : null}
@@ -202,7 +206,7 @@ function ProductCard({
                 ) : null}
                 {species ? (
                   <View style={styles.unlock}>
-                    <Icon name={owned ? 'check' : 'cards'} size={15} color={owned ? t.deep : colors.primary} />
+                    <Icon name={owned ? 'check' : 'cards'} size={15} color={owned ? t.ink : colors.primaryDark} />
                     <Text style={[styles.unlockText, { color: owned ? t.ink : colors.primaryDark }]} numberOfLines={1}>
                       {owned ? `${species.common_name} · in your collection` : `Unlocks a real ${species.common_name}`}
                     </Text>
@@ -233,12 +237,12 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: PAD, paddingBottom: 4 },
   h1: { fontFamily: font.display, fontSize: 38, color: colors.ink },
   pills: { gap: 8, paddingHorizontal: PAD, paddingVertical: 10 },
-  pill: { paddingHorizontal: 18, height: 40, justifyContent: 'center', borderRadius: 999, backgroundColor: colors.tan, borderBottomWidth: 3, borderBottomColor: line },
-  pillOn: { backgroundColor: colors.primary, borderBottomColor: colors.primaryDark },
+  pill: { paddingHorizontal: 18, height: 44, justifyContent: 'center', borderRadius: 999, backgroundColor: colors.tan, borderBottomWidth: 3, borderBottomColor: line },
+  pillOn: { backgroundColor: colors.primaryTint, borderBottomColor: colors.primary },
   pillText: { fontFamily: font.title, fontSize: 15.5, color: colors.inkSoft },
-  pillTextOn: { color: colors.onDark },
+  pillTextOn: { color: colors.primaryDark },
   loading: { paddingHorizontal: PAD, marginTop: 6, gap: 12 },
-  section: { paddingHorizontal: PAD, marginTop: 20, gap: 12 },
+  section: { paddingHorizontal: PAD, marginTop: 22, gap: 12 },
   h2: { fontFamily: font.display, fontSize: 24, color: colors.ink },
   blurb: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20, color: colors.inkSoft, marginTop: -8 },
   edge: { borderRadius: 26 },

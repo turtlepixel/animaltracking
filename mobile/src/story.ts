@@ -4,7 +4,6 @@ interface StoryFields {
   name: string;
   tagged_place: string | null;
   tagged_on: string | null;
-  tracker_type: string | null;
 }
 
 function taggedDate(isoDay: string | null): string | null {
@@ -17,12 +16,5 @@ function taggedDate(isoDay: string | null): string | null {
 export function storyFallback(a: StoryFields): string {
   const place = a.tagged_place?.trim();
   const date = taggedDate(a.tagged_on);
-  const tracker = a.tracker_type?.trim();
-  return (
-    `${a.name} was tagged by researchers` +
-    (place ? ` in ${place}` : '') +
-    (date ? ` on ${date}` : '') +
-    (tracker ? ` (${tracker})` : '') +
-    '.'
-  );
+  return `${a.name} was tagged by researchers` + (place ? ` in ${place}` : '') + (date ? ` on ${date}` : '') + '.';
 }

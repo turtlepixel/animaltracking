@@ -160,7 +160,7 @@ export default function CameraMode() {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.night },
   cardSpot: { position: 'absolute', alignSelf: 'center', top: '22%' },
-  top: { position: 'absolute', left: 16, right: 16, flexDirection: 'row' },
+  top: { position: 'absolute', left: 18, right: 18, flexDirection: 'row' },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', gap: 14 },
   hint: {
     fontFamily: font.bold,

@@ -17,6 +17,11 @@ const COLOR: Record<string, string> = { sea: '#39D5C8', land: '#F2C14E', air: '#
 // zooms past this level, spinning stops. Higher = keeps spinning when closer.
 const SPIN_MAX_ZOOM = 2.6;
 
+// The whole globe, with a little sky around it on a phone-width screen.
+const OVERVIEW_ZOOM = 1;
+/** Facing this animal, but near the equator: Mapbox draws the globe bigger the closer to a pole you look. */
+const overviewCenter = (p: GlobePoint): [number, number] => [p.lng!, Math.max(-25, Math.min(25, p.lat!))];
+
 // How long the fly-in to a tapped animal takes before tracking opens.
 const FLY_MS = 1300;
 
@@ -75,7 +80,7 @@ export function Globe({
       // Behind the tracking screen, settle back to the whole-globe view.
       setTimeout(() => {
         setFlying(null);
-        moveCamera({ centerCoordinate: [p.lng!, p.lat!], zoomLevel: 2.2, animationDuration: 0 });
+        moveCamera({ centerCoordinate: overviewCenter(p), zoomLevel: OVERVIEW_ZOOM, animationDuration: 0 });
       }, 700);
     }, FLY_MS + 150);
   }
@@ -98,14 +103,14 @@ export function Globe({
     [pts],
   );
 
-  const center: [number, number] = pts.length ? [pts[0].lng!, pts[0].lat!] : [-40, 20];
+  const center: [number, number] = pts.length ? overviewCenter(pts[0]) : [-40, 20];
 
   // Auto-spin: nudge the camera's longitude on a timer, pausing while the user
   // is dragging. camPos tracks the live camera so spin resumes from wherever
   // the user left it (preserving their zoom, since we omit zoomLevel).
   const cameraRef = useRef<any>(null);
   const interacting = useRef(false);
-  const zoom = useRef(pts.length ? 2.2 : 1);
+  const zoom = useRef(OVERVIEW_ZOOM);
   const camPos = useRef({ lng: center[0], lat: center[1] });
   // While a camera move we started is still animating, the spin must not touch
   // the camera: each spin step replaces the move, which stops it a fraction of
@@ -140,13 +145,17 @@ export function Globe({
   }, [spin]);
 
   // Turn the globe to the focused animal. Zooming in past SPIN_MAX_ZOOM also
-  // parks the auto-spin on it. Waits for the map, since a camera set before
-  // the map has loaded is dropped.
+  // parks the auto-spin on it. With none focused, the first load turns the
+  // whole globe to the side your animals are on. Waits for the map, since a
+  // camera set before the map has loaded is dropped.
+  const turned = useRef(false);
   useEffect(() => {
-    if (!mapReady) return;
+    if (!mapReady || !pts.length) return;
+    const first = !turned.current;
+    turned.current = true;
     const p = pts.find((x) => x.animal_id === focusAnimalId);
-    if (!p) return;
-    moveCamera({ centerCoordinate: [p.lng!, p.lat!], zoomLevel: 3, animationDuration: 1400, animationMode: 'flyTo' });
+    if (p) moveCamera({ centerCoordinate: [p.lng!, p.lat!], zoomLevel: 3, animationDuration: 1400, animationMode: 'flyTo' });
+    else if (first) moveCamera({ centerCoordinate: center, zoomLevel: OVERVIEW_ZOOM, animationDuration: 1400 });
   }, [focusAnimalId, pts, mapReady]);
 
   const onCameraChanged = (state: any) => {
@@ -182,7 +191,7 @@ export function Globe({
       {basemap ? <StyleImport id="basemap" existing config={basemap} /> : null}
       <Camera
         ref={cameraRef}
-        defaultSettings={{ centerCoordinate: center, zoomLevel: pts.length ? 2.2 : 1 }}
+        defaultSettings={{ centerCoordinate: center, zoomLevel: OVERVIEW_ZOOM }}
         minZoomLevel={0.8}
         maxZoomLevel={20}
       />

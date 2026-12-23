@@ -6,9 +6,10 @@ import { liveStatus } from '@/cardCatalog';
 import { Chip } from '@/components/Chip';
 import { FadeImage } from '@/components/FadeImage';
 import { Icon } from '@/components/Icon';
+import { Segmented } from '@/components/Segmented';
 import { usePrefs } from '@/prefs';
-import { formatDistance } from '@/units';
-import { colors, edge, font } from '@/theme';
+import { formatDays, formatDistance } from '@/units';
+import { colors, font } from '@/theme';
 import type { Animal } from '@/types';
 
 export type TrackingTab = 'updates' | 'about';
@@ -63,25 +64,17 @@ export function TrackingSheet({ animal, rank, tab, onTabChange, onOpenCard, chil
           </View>
           <View style={styles.stats}>
             <Chip size="sm" tone="ocean" icon="pin" label={formatDistance(animal.total_km ?? 0, units)} />
-            <Chip size="sm" tone="savanna" icon="calendar" label={`${animal.total_days ?? 0} days`} />
+            <Chip size="sm" tone="savanna" icon="calendar" label={formatDays(animal.total_days ?? 0)} />
             <Chip size="sm" tone={active ? 'forest' : 'neutral'} icon="signal" label={active ? 'Active' : 'Quiet'} />
           </View>
-          <View style={styles.segment} accessibilityRole="tablist">
-            {(['updates', 'about'] as const).map((t) => {
-              const on = tab === t;
-              return (
-                <Pressable
-                  key={t}
-                  style={[styles.segItem, on && styles.segOn]}
-                  onPress={() => onTabChange(t)}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: on }}
-                >
-                  <Text style={[styles.segText, on && styles.segTextOn]}>{t === 'updates' ? 'Updates' : 'About'}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          <Segmented
+            options={[
+              { id: 'updates', label: 'Updates' },
+              { id: 'about', label: 'About' },
+            ]}
+            value={tab}
+            onChange={onTabChange}
+          />
         </View>
       </View>
 
@@ -112,9 +105,4 @@ const styles = StyleSheet.create({
   },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   name: { fontFamily: font.display, fontSize: 32, color: colors.ink, flexShrink: 1 },
-  segment: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: 999, borderWidth: 1.5, borderColor: colors.tan, padding: 3 },
-  segItem: { flex: 1, height: 38, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
-  segOn: { backgroundColor: colors.primary, borderBottomWidth: edge.pressed + 1, borderBottomColor: colors.primaryDark },
-  segText: { fontFamily: font.display, fontSize: 17, color: colors.ink },
-  segTextOn: { color: colors.onDark },
 });

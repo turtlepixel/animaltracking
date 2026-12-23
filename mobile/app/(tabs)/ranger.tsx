@@ -173,17 +173,19 @@ export default function Ranger() {
           onPress={() => router.push('/sign-in?mode=link')}
           accessibilityRole="button"
         >
-          <Icon name="shield" size={24} color={colors.onDark} />
+          <View style={styles.saveIcon}>
+            <Icon name="shield" size={22} color={colors.primaryDark} />
+          </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.saveTitle}>Save your collection</Text>
             <Text style={styles.saveSub}>Add your email to keep your animals if you change phones.</Text>
           </View>
-          <Icon name="chevron" size={20} color={colors.onDark} />
+          <Icon name="chevron" size={18} color={colors.muted} />
         </Pressable>
       ) : null}
 
       {next ? (
-        <View style={[styles.pad, { marginTop: 16 }]}>
+        <View style={[styles.pad, { marginTop: 14 }]}>
           <NextCardCard set={next.set} species={next.species} />
         </View>
       ) : null}
@@ -258,7 +260,7 @@ function Badge({ progress }: { progress: BiomeProgress }) {
       accessibilityLabel={earned ? `${label} badge, level ${progress.level}` : `${label} badge, not earned yet`}
     >
       <Image source={earned ? BADGES[progress.biome].earned : BADGES[progress.biome].locked} style={styles.badgeImg} resizeMode="contain" />
-      <Text style={[styles.badgeLevel, !earned && { color: colors.faint }]}>{earned ? `Lv ${progress.level}` : label}</Text>
+      <Text style={[styles.badgeLevel, !earned && { color: colors.muted }]}>{earned ? `Lv ${progress.level}` : label}</Text>
     </Pressable>
   );
 }
@@ -267,7 +269,7 @@ function Stat({ icon, value, sub }: { icon: IconName; value: string; sub: string
   return (
     <View style={styles.statEdge}>
       <View style={styles.stat}>
-        <Icon name={icon} size={20} color={colors.primary} />
+        <Icon name={icon} size={20} color={colors.inkSoft} />
         <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
           {value}
         </Text>
@@ -295,7 +297,7 @@ const styles = StyleSheet.create({
     borderColor: colors.gold,
     backgroundColor: colors.card,
     paddingTop: 22,
-    paddingBottom: 18,
+    paddingBottom: 8,
     paddingHorizontal: 20,
   },
   medalRing: { width: 104, height: 104, borderRadius: 52, backgroundColor: colors.goldTint, alignItems: 'center', justifyContent: 'center' },
@@ -328,17 +330,19 @@ const styles = StyleSheet.create({
     marginHorizontal: PAD,
     marginTop: 14,
     borderRadius: 22,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.card,
+    borderWidth: 1.5,
+    borderColor: line,
     borderBottomWidth: 4,
-    borderBottomColor: colors.primaryDark,
-    padding: 16,
+    padding: 14,
   },
-  saveTitle: { fontFamily: font.display, fontSize: 18, color: colors.onDark },
-  saveSub: { fontFamily: font.bold, fontSize: 13.5, color: colors.onDark, marginTop: 2, lineHeight: 18 },
+  saveIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center' },
+  saveTitle: { fontFamily: font.display, fontSize: 18, color: colors.ink },
+  saveSub: { fontFamily: font.semibold, fontSize: 14, color: colors.inkSoft, marginTop: 2, lineHeight: 19 },
 
   h2: { fontFamily: font.display, fontSize: 24, color: colors.ink },
-  how: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 10 },
-  howText: { fontFamily: font.extrabold, fontSize: 13.5, color: colors.inkSoft },
+  how: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4, minHeight: 44, paddingHorizontal: 12 },
+  howText: { fontFamily: font.extrabold, fontSize: 14, color: colors.inkSoft },
   badgeRow: {
     flexDirection: 'row',
     alignSelf: 'stretch',
@@ -351,12 +355,12 @@ const styles = StyleSheet.create({
   badge: { flex: 1, alignItems: 'center' },
   badgeImg: { width: 62, height: 62 },
   badgeLevel: { fontFamily: font.display, fontSize: 14, color: colors.ink, marginTop: 2 },
-  journeyHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: PAD, marginTop: 28, marginBottom: 12 },
+  journeyHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: PAD, minHeight: 44, marginTop: 22, marginBottom: 6 },
   count: {
     fontFamily: font.display,
     fontSize: 14,
-    color: colors.onDark,
-    backgroundColor: colors.primary,
+    color: colors.ink,
+    backgroundColor: colors.tan,
     borderRadius: 999,
     paddingHorizontal: 9,
     paddingVertical: 2,

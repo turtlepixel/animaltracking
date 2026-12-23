@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getAllSpecies, getLearnCards, getProductForSpecies, getQuiz, getSpecies } from '@/api';
 import { biomeLabel } from '@/biomes';
 import { Button } from '@/components/Button';
+import { SET_STYLE } from '@/components/card/cardStyle';
 import { Chip } from '@/components/Chip';
 import { FadeImage } from '@/components/FadeImage';
 import { Icon, type IconName } from '@/components/Icon';
@@ -91,7 +92,7 @@ export default function SpeciesGuide() {
             icon="back"
             accessibilityLabel="Back"
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/cards'))}
-            style={{ position: 'absolute', top: insets.top + 10, left: 16 }}
+            style={{ position: 'absolute', top: insets.top + 10, left: 18 }}
           />
         </View>
 
@@ -99,9 +100,9 @@ export default function SpeciesGuide() {
           <Text style={styles.kicker}>Species guide</Text>
           <Text style={styles.name}>{sp.common_name}</Text>
           {sp.scientific_name ? <Text style={styles.sci}>{sp.scientific_name}</Text> : null}
-          {sp.biome ? <Chip tone={sp.biome} icon="leaf" label={biomeLabel(sp.biome)} style={{ marginTop: 10 }} /> : null}
+          {sp.biome ? <Chip tone={sp.biome} icon={SET_STYLE[sp.biome].icon} label={biomeLabel(sp.biome)} /> : null}
 
-          {cards.length > 0 ? <FactCards cards={cards} fallbackImage={sp.card_painting ?? sp.hero_image} tone={t} /> : null}
+          {cards.length > 0 ? <FactCards cards={cards} fallbackImage={sp.card_painting ?? null} tone={t} /> : null}
 
           {access === 'open' ? <Button label={`Take the ${sp.common_name} quiz`} onPress={openQuiz} /> : null}
           {access === 'passed' ? (
@@ -268,7 +269,7 @@ const styles = StyleSheet.create({
   fun: { borderRadius: 24, backgroundColor: colors.goldTint, padding: 18, gap: 10 },
   threatName: { fontFamily: font.title, fontSize: 15.5, color: colors.ink },
   notes: { borderRadius: 24, padding: 18, gap: 10, borderBottomWidth: 4 },
-  h2: { fontFamily: font.display, fontSize: 22, color: colors.ink, marginTop: 10 },
+  h2: { fontFamily: font.display, fontSize: 24, color: colors.ink, marginTop: 14 },
   passed: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.goldTint, borderRadius: 22, padding: 14 },
   passedTitle: { fontFamily: font.display, fontSize: 17, lineHeight: 21, color: colors.ink },
   passedText: { fontFamily: font.semibold, fontSize: 13.5, lineHeight: 18, color: colors.inkSoft },

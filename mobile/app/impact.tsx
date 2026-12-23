@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
 
   hero: { alignItems: 'center', paddingBottom: 50, overflow: 'hidden', backgroundColor: green.deep },
   shade: { backgroundColor: 'rgba(10,31,51,0.28)' },
-  topBar: { alignSelf: 'stretch', paddingHorizontal: 16 },
+  topBar: { alignSelf: 'stretch', paddingHorizontal: 18 },
   medalEdge: { width: 96, height: 100, borderRadius: 48, backgroundColor: green.deep, marginTop: -4 },
   medal: {
     width: 96,
@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 0, height: 2 },
   },
   subtitle: { fontFamily: font.bold, fontSize: 16, color: colors.onDark, opacity: 0.92, marginTop: 2 },
-  stats: { flexDirection: 'row', gap: 10, marginTop: 16, paddingHorizontal: 18 },
+  stats: { flexDirection: 'row', alignSelf: 'stretch', gap: 10, marginTop: 16, paddingHorizontal: 18 },
   stat: {
     flex: 1,
     backgroundColor: colors.card,
@@ -324,7 +324,7 @@ const styles = StyleSheet.create({
   stepIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   stepText: { fontFamily: font.bold, fontSize: 12.5, lineHeight: 16, color: green.ink, textAlign: 'center' },
 
-  h2: { fontFamily: font.display, fontSize: 22, color: colors.ink, marginTop: 28, marginBottom: 12 },
+  h2: { fontFamily: font.display, fontSize: 24, color: colors.ink, marginTop: 28, marginBottom: 12 },
   h2Row: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 28, marginBottom: 12 },
 
   edge: { borderRadius: 24, backgroundColor: line, paddingBottom: 3 },

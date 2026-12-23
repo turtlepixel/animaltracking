@@ -203,8 +203,8 @@ export default function SignIn() {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
   badge: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center', marginTop: 28 },
-  h1: { fontFamily: font.display, fontSize: 34, color: colors.ink, marginTop: 14 },
+  h1: { fontFamily: font.display, fontSize: 32, color: colors.ink, marginTop: 14 },
   sub: { fontFamily: font.semibold, fontSize: 16, color: colors.inkSoft, marginTop: 6, lineHeight: 23 },
   link: { textAlign: 'center', fontFamily: font.extrabold, fontSize: 15, color: colors.primaryDark, marginTop: 16, paddingVertical: 6 },
-  linkOff: { color: colors.faint },
+  linkOff: { color: colors.muted },
 });

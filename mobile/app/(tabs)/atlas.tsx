@@ -83,7 +83,8 @@ export default function Atlas() {
 
   const selected = species.find((s) => s.id === selectedSpecies) ?? null;
   const followed = selected ? animalBySpecies.get(selected.id) : undefined;
-  const focusAnimalId = followed?.id;
+  // The whole globe first; it turns to an animal once you browse species.
+  const focusAnimalId = browsing ? followed?.id : undefined;
 
   // `status` arrives with migration 0008; until then nothing is known to be inactive.
   const visiblePoints = useMemo(() => {
@@ -221,7 +222,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
+    paddingHorizontal: 18,
     zIndex: 2,
   },
   titlePill: {
@@ -240,8 +241,8 @@ const styles = StyleSheet.create({
   count: {
     fontFamily: font.display,
     fontSize: 14,
-    color: colors.onDark,
-    backgroundColor: colors.primary,
+    color: colors.ink,
+    backgroundColor: colors.tan,
     borderRadius: 999,
     paddingHorizontal: 9,
     paddingVertical: 2,
@@ -277,7 +278,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingHorizontal: 16,
+    paddingHorizontal: 18,
     paddingTop: 8,
     borderTopWidth: 1.5,
     borderTopColor: line,

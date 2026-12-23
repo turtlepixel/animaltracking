@@ -60,7 +60,8 @@ export function ReferralCard({
         ) : reached ? (
           <Button label={`Claim ${title}`} onPress={() => router.push('/checkout?reward=1')} />
         ) : (
-          <Button label={`Share invite · ${status.code}`} onPress={share} />
+          // The main action on the invite page, a quieter one at the end of Ranger.
+          <Button label={`Share invite · ${status.code}`} variant={codeLink ? 'secondary' : 'primary'} onPress={share} />
         )}
 
         {codeLink ? (
@@ -126,6 +127,7 @@ const styles = StyleSheet.create({
     fontFamily: font.extrabold,
     fontSize: 14,
     color: colors.inkSoft,
-    paddingVertical: 2,
+    paddingVertical: 12,
+    marginBottom: -8,
   },
 });

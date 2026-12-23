@@ -15,7 +15,7 @@ const db = serviceClient();
 
 const { data: animals, error } = await db
   .from('animals')
-  .select('id, name, tagged_place, tagged_on, tracker_type, total_days, story, species:species(common_name)')
+  .select('id, name, tagged_place, tagged_on, total_days, story, species:species(common_name)')
   .is('story', null)
   .order('name');
 if (error) {

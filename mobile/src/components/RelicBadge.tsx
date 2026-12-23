@@ -12,6 +12,12 @@ export function relicCount(p: RelicProgress, units: Units): string {
   return `${Math.min(p.current, p.rule.target)} of ${p.rule.target}`;
 }
 
+/** The same on a narrow tile: "8,192 / 10,000 km". */
+function shortCount(p: RelicProgress, units: Units): string {
+  if (p.rule.kind !== 'km') return relicCount(p, units);
+  return `${formatDistance(p.current, units).replace(/\D+$/, '')} / ${formatDistance(p.rule.target, units)}`;
+}
+
 export function relicDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
 }
@@ -36,7 +42,7 @@ export function RelicBadge({ progress, width, onPress }: { progress: RelicProgre
               {rule.title}
             </Text>
             <Text style={styles.sub} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-              {earned && earnedAt ? relicDate(earnedAt) : earned ? 'Earned' : relicCount(progress, units)}
+              {earned && earnedAt ? relicDate(earnedAt) : earned ? 'Earned' : shortCount(progress, units)}
             </Text>
           </View>
         </View>
@@ -47,8 +53,8 @@ export function RelicBadge({ progress, width, onPress }: { progress: RelicProgre
 
 const styles = StyleSheet.create({
   edge: { borderRadius: 20 },
-  tile: { borderRadius: 20, borderWidth: 1.5, borderColor: line, backgroundColor: colors.card, alignItems: 'center', paddingVertical: 12, paddingHorizontal: 6 },
+  tile: { borderRadius: 20, borderWidth: 1.5, borderColor: line, backgroundColor: colors.card, alignItems: 'center', paddingVertical: 12, paddingHorizontal: 4 },
   // Two lines are reserved so tiles in a row stay the same height.
   title: { fontFamily: font.title, fontSize: 13.5, lineHeight: 17, minHeight: 34, color: colors.ink, textAlign: 'center', marginTop: 6 },
-  sub: { fontFamily: font.bold, fontSize: 11.5, color: colors.inkSoft, textAlign: 'center', marginTop: 2 },
+  sub: { fontFamily: font.bold, fontSize: 12, color: colors.inkSoft, textAlign: 'center', marginTop: 2 },
 });

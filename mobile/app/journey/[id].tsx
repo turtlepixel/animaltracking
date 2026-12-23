@@ -28,6 +28,7 @@ import { unlockedSkins } from '@/impact';
 import { effectiveSkin, journeyBasemap, MAP_SKINS } from '@/mapSkins';
 import { usePrefs } from '@/prefs';
 import { useImpactProgress } from '@/useImpactProgress';
+import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { MapPin } from '@/components/MapPin';
 import { RoundButton } from '@/components/RoundButton';
@@ -272,7 +273,7 @@ export default function JourneyMap() {
         compassEnabled={false}
         rotateEnabled
         pitchEnabled
-        logoPosition={{ top: insets.top + (replay ? 196 : 58), left: 16 }}
+        logoPosition={{ top: insets.top + (replay ? 196 : 58), left: 18 }}
         attributionPosition={{ top: insets.top + (replay ? 196 : 58), left: 98 }}
         onDidFinishLoadingMap={() => setMapReady(true)}
         onPress={() => setSelected(null)}
@@ -404,16 +405,18 @@ export default function JourneyMap() {
                       </Text>
                     ) : null}
                     {guess || !replay.complete ? (
-                      <Pressable onPress={() => router.push(`/predict/${animalId}`)} style={styles.guessPill} accessibilityRole="button">
-                        <Icon name="compass" size={16} color={colors.onDark} />
-                        <Text style={styles.guessText}>
-                          {guess && guess.dueT <= replay.trackTime
+                      <Button
+                        size="sm"
+                        label={
+                          guess && guess.dueT <= replay.trackTime
                             ? 'Your guess is ready!'
                             : guess
                               ? 'Your pin is in: see your guess'
-                              : 'Where next? Make a guess'}
-                        </Text>
-                      </Pressable>
+                              : 'Where next? Make a guess'
+                        }
+                        onPress={() => router.push(`/predict/${animalId}`)}
+                        style={{ alignSelf: 'flex-start', marginTop: 6 }}
+                      />
                     ) : null}
                   </View>
                 ) : null
@@ -488,7 +491,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
+    paddingHorizontal: 18,
   },
   dayPill: {
     flex: 1,
@@ -503,7 +506,7 @@ const styles = StyleSheet.create({
     borderBottomColor: line,
   },
   dayText: { fontFamily: font.display, fontSize: 15, color: colors.ink },
-  mapControls: { position: 'absolute', right: 16, gap: 10 },
+  mapControls: { position: 'absolute', right: 18, gap: 10 },
   today: {
     backgroundColor: colors.card,
     borderRadius: 18,
@@ -516,19 +519,5 @@ const styles = StyleSheet.create({
     borderBottomWidth: 4,
   },
   todayLine: { fontFamily: font.semibold, fontSize: 14, color: colors.inkSoft, lineHeight: 19 },
-  guessPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 6,
-    marginTop: 6,
-    backgroundColor: colors.primary,
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderBottomWidth: 3,
-    borderBottomColor: colors.primaryDark,
-  },
-  guessText: { fontFamily: font.display, fontSize: 14, color: colors.onDark },
-  todayNote: { fontFamily: font.semibold, fontSize: 12, color: colors.muted },
+  todayNote: { fontFamily: font.semibold, fontSize: 13, color: colors.muted },
 });

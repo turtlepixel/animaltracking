@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   rowDate: { fontFamily: font.bold, fontSize: 13, color: colors.muted },
   rowSummary: { fontFamily: font.display, fontSize: 18, color: colors.ink },
-  rowTotal: { fontFamily: font.title, fontSize: 16, color: colors.primary },
+  rowTotal: { fontFamily: font.title, fontSize: 16, color: colors.ink },
   empty: { alignItems: 'center', gap: 10, paddingVertical: 50, paddingHorizontal: 18 },
   emptyIcon: { width: 76, height: 76, borderRadius: 38, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center' },
   emptyTitle: { fontFamily: font.display, fontSize: 26, color: colors.ink },

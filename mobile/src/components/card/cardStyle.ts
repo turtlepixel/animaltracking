@@ -12,6 +12,8 @@ export interface SetStyle {
   deep: string;
   /** Soft fills: locked slots, progress tracks. */
   tint: string;
+  /** Dark shade that light text and small labels read on. */
+  ink: string;
   icon: IconName;
   tone: ChipTone;
 }
@@ -21,6 +23,7 @@ const style = (id: keyof typeof habitat, label: string, icon: IconName): SetStyl
   main: habitat[id].main,
   deep: habitat[id].deep,
   tint: habitat[id].tint,
+  ink: habitat[id].ink,
   icon,
   tone: id,
 });

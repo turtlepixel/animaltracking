@@ -167,7 +167,9 @@ describe('nextToCollect', () => {
     // Ocean 2 of 4 (50%) beats nothing else open.
     const r = next([bea, kai]);
     expect(r?.set.id).toBe('ocean');
-    expect(r?.species.name).toBe('Loggerhead sea turtle');
+    expect(r?.species.name).toBe('Humpback whale');
+    // Every species met: the one with cards left.
+    expect(next([bea, ola])?.species.name).toBe('Loggerhead sea turtle');
   });
 
   test('ties go to habitat order', () => {
@@ -175,6 +177,11 @@ describe('nextToCollect', () => {
     expect(next([])?.set.id).toBe('ocean');
     // Forest 1 of 1 done; Ocean 1 of 4 (25%) vs Skies 0 of 1 -> Ocean.
     expect(next([ola, ash])?.set.id).toBe('ocean');
+  });
+
+  test('a species you have not met comes before one you already follow', () => {
+    // Turtle is met (Bea) and still has cards to find; the whale is new.
+    expect(next([bea])?.species.name).toBe('Humpback whale');
   });
 
   test('null once everything is collected', () => {

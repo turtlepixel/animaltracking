@@ -4,8 +4,8 @@ import { cardLine, formatCardNo, liveStatus, type CardEntry } from '@/cardCatalo
 import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { usePrefs } from '@/prefs';
-import { colors, font, habitat, line as hairline } from '@/theme';
-import { formatDistance } from '@/units';
+import { colors, font, habitat } from '@/theme';
+import { formatDays, formatDistance } from '@/units';
 import { CardArt } from './CardArt';
 import { ExpertSeal } from '@/components/learn/ExpertSeal';
 import { CardShell, HabitatTag, Medallion } from './cardParts';
@@ -76,7 +76,7 @@ function FullFront({ entry, width, expert }: { entry: CardEntry; width: number; 
         </Text>
         <View style={[styles.stats, { gap: 6 * s }]}>
           <StatChip s={s} icon="pin" value={formatDistance(animal.total_km ?? 0, units)} bg={habitat.ocean.tint} />
-          <StatChip s={s} icon="calendar" value={`${animal.total_days ?? 0} days`} bg={habitat.savanna.tint} />
+          <StatChip s={s} icon="calendar" value={formatDays(animal.total_days ?? 0)} bg={habitat.savanna.tint} />
           <StatChip s={s} icon="signal" value={active ? 'Active' : 'Quiet'} bg={active ? habitat.forest.tint : habitat.other.tint} />
         </View>
         <View style={[styles.footer, { gap: 6 * s }]}>
@@ -133,10 +133,9 @@ function MiniFront({ entry, width, detail, expert }: { entry: CardEntry; width: 
               {animal.species?.common_name ?? 'Wild animal'}
             </Text>
           ) : (
-            <View style={[styles.miniStats, { gap: 4 * s }]}>
-              <MiniStat s={s} icon="pin" value={formatDistance(animal.total_km ?? 0, units)} />
-              <MiniStat s={s} icon="calendar" value={`${animal.total_days ?? 0} days`} />
-            </View>
+            <Text style={[styles.miniStats, { fontSize: 12 * s }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+              {formatDistance(animal.total_km ?? 0, units)} · {formatDays(animal.total_days ?? 0)}
+            </Text>
           )}
         </View>
       </CardShell>
@@ -144,17 +143,6 @@ function MiniFront({ entry, width, detail, expert }: { entry: CardEntry; width: 
       <View style={{ position: 'absolute', top: -4 * s, right: -4 * s }}>
         <Medallion rarity={rarity} size={30 * s} />
       </View>
-    </View>
-  );
-}
-
-function MiniStat({ s, icon, value }: { s: number; icon: 'pin' | 'calendar'; value: string }) {
-  return (
-    <View style={[styles.miniStat, { height: 20 * s, gap: 3 * s, paddingHorizontal: 4 * s }]}>
-      <Icon name={icon} size={11 * s} color={colors.ink} />
-      <Text style={[styles.miniStatText, { fontSize: 10.5 * s }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
-        {value}
-      </Text>
     </View>
   );
 }
@@ -173,16 +161,5 @@ const styles = StyleSheet.create({
   plate: { backgroundColor: colors.card, borderTopWidth: 1.5, borderTopColor: colors.gold, alignItems: 'center' },
   miniName: { fontFamily: font.display, color: colors.ink, textAlign: 'center' },
   miniSpecies: { fontFamily: font.semibold, fontStyle: 'italic', color: colors.inkSoft },
-  miniStats: { flexDirection: 'row', alignSelf: 'stretch' },
-  miniStat: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 999,
-    backgroundColor: colors.tan,
-    borderWidth: 1,
-    borderColor: hairline,
-  },
-  miniStatText: { fontFamily: font.extrabold, color: colors.ink, flexShrink: 1 },
+  miniStats: { fontFamily: font.extrabold, color: colors.inkSoft },
 });

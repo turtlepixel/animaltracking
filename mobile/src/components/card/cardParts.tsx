@@ -51,7 +51,7 @@ export function CardShell({
 export function HabitatTag({ set, s, name, starred }: { set: SetStyle; s: number; name?: string; starred?: boolean }) {
   // With a name (the big card) it's the name pill; without, a small caps habitat tag.
   return (
-    <View style={[styles.tag, { backgroundColor: set.main, borderRadius: 999, paddingLeft: 8 * s, paddingRight: (name ? 12 : 10) * s, height: (name ? 40 : 24) * s, gap: 5 * s }]}>
+    <View style={[styles.tag, { backgroundColor: set.ink, borderRadius: 999, paddingLeft: 8 * s, paddingRight: (name ? 12 : 10) * s, height: (name ? 40 : 24) * s, gap: 5 * s }]}>
       <Icon name={set.icon} size={(name ? 20 : 13) * s} color={colors.onDark} />
       {name ? (
         <Text style={[styles.tagName, { fontSize: 22 * s }]} numberOfLines={1}>

@@ -139,7 +139,7 @@ export default function CardScreen() {
           </Animated.View>
         )}
         {entry?.owned ? (
-          <Pressable onPress={() => setFlipped((f) => !f)} hitSlop={10}>
+          <Pressable onPress={() => setFlipped((f) => !f)} hitSlop={14} accessibilityRole="button">
             <Text style={styles.hint}>{flipped ? 'Tap here to see the front' : 'Tap the card to turn it over'}</Text>
           </Pressable>
         ) : null}
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   drawerNote: { fontFamily: font.semibold, fontSize: 16, lineHeight: 24, color: colors.inkSoft, paddingBottom: 12 },
   fill: { flex: 1, backgroundColor: colors.night },
   shade: { backgroundColor: 'rgba(10,31,51,0.28)' },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18 },
   pill: { backgroundColor: colors.card, borderRadius: 999, paddingHorizontal: 18, height: 40, justifyContent: 'center' },
   pillText: { fontFamily: font.display, fontSize: 17, color: colors.ink },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14 },

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getPartnerForSpecies, getProducts, getSpecies } from '@/api';
@@ -8,6 +8,7 @@ import { MAX_QTY } from '@/cartState';
 import { Accordion } from '@/components/Accordion';
 import { Button } from '@/components/Button';
 import { CartButton } from '@/components/CartButton';
+import { SET_STYLE } from '@/components/card/cardStyle';
 import { Chip } from '@/components/Chip';
 import { RoundButton } from '@/components/RoundButton';
 import { IucnScale } from '@/components/IucnScale';
@@ -132,7 +133,7 @@ export default function ProductDetail() {
             <Text style={styles.price}>{money(product.price_cents, product.currency)}</Text>
           </View>
           <View style={styles.tags}>
-            {biome ? <Chip tone={biome} icon="leaf" label={biomeLabel(biome)} /> : null}
+            {biome ? <Chip tone={biome} icon={SET_STYLE[biome].icon} label={biomeLabel(biome)} /> : null}
             <Chip tone="coral" icon="cards" label={`Unlocks a real ${species?.common_name ?? animalNoun}`} style={{ flexShrink: 1 }} />
           </View>
 
@@ -145,19 +146,16 @@ export default function ProductDetail() {
                 {product.variants.map((v) => {
                   const sw = swatchFor(v);
                   const on = v === variant;
-                  return sw ? (
+                  return (
                     <Pressable
                       key={v}
                       onPress={() => setVariant(v)}
-                      accessibilityLabel={v}
-                      accessibilityState={{ selected: on }}
-                      style={[styles.swatchRing, on && styles.swatchRingOn]}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: on }}
+                      style={[styles.chip, on && styles.chipOn]}
                     >
-                      <View style={[styles.swatch, { backgroundColor: sw.hex }]} />
-                    </Pressable>
-                  ) : (
-                    <Pressable key={v} onPress={() => setVariant(v)} accessibilityState={{ selected: on }} style={[styles.chip, on && styles.chipOn]}>
-                      <Text style={[styles.chipText, on && styles.chipTextOn]}>{v}</Text>
+                      {sw ? <View style={[styles.swatch, { backgroundColor: sw.hex }]} /> : null}
+                      <Text style={styles.chipText}>{v}</Text>
                     </Pressable>
                   );
                 })}
@@ -245,7 +243,7 @@ export default function ProductDetail() {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
   slide: { overflow: 'hidden' },
-  topBar: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' },
+  topBar: { position: 'absolute', left: 18, right: 18, flexDirection: 'row', justifyContent: 'space-between' },
   dots: {
     position: 'absolute',
     bottom: 40,
@@ -264,19 +262,16 @@ const styles = StyleSheet.create({
   body: { marginTop: -26, borderTopLeftRadius: 30, borderTopRightRadius: 30, backgroundColor: colors.cream, paddingHorizontal: 18, paddingTop: 22, gap: 18 },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   title: { flex: 1, fontFamily: font.display, fontSize: 28, lineHeight: 33, color: colors.ink },
-  price: { fontFamily: font.display, fontSize: 26, color: colors.primary, marginTop: 2 },
+  price: { fontFamily: font.display, fontSize: 26, color: colors.ink, marginTop: 2 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: -8 },
   label: { fontFamily: font.display, fontSize: 18, color: colors.ink },
   labelValue: { fontFamily: font.title, color: colors.inkSoft },
   labelHint: { fontFamily: font.semibold, fontSize: 15, color: colors.muted },
   swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  swatchRing: { width: 48, height: 48, borderRadius: 24, borderWidth: 3, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
-  swatchRingOn: { borderColor: colors.primary },
-  swatch: { width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderColor: line },
-  chip: { paddingHorizontal: 18, height: 40, justifyContent: 'center', borderRadius: 999, backgroundColor: colors.tan, borderBottomWidth: 3, borderBottomColor: line },
-  chipOn: { backgroundColor: colors.primary, borderBottomColor: colors.primaryDark },
-  chipText: { fontFamily: font.title, fontSize: 15, color: colors.inkSoft },
-  chipTextOn: { color: colors.onDark },
+  swatch: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: line, marginLeft: -6 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, height: 46, borderRadius: 999, backgroundColor: colors.card, borderWidth: 2, borderColor: line },
+  chipOn: { backgroundColor: colors.primaryTint, borderColor: colors.primary },
+  chipText: { fontFamily: font.title, fontSize: 16, color: colors.ink },
 
   edgeLine: { borderRadius: 24, backgroundColor: line, paddingBottom: 3 },
   card: { borderRadius: 24, borderWidth: 1.5, borderColor: line, backgroundColor: colors.card, padding: 18, gap: 14 },
@@ -292,7 +287,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepNum: { fontFamily: font.display, color: colors.primary },
+  stepNum: { fontFamily: font.display, color: colors.ink },
   stepText: { flex: 1, fontFamily: font.bold, fontSize: 15.5, lineHeight: 21, color: colors.ink },
   surprise: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, borderRadius: 22, backgroundColor: colors.goldTint, padding: 16 },
   surpriseTitle: { fontFamily: font.display, color: colors.ink },

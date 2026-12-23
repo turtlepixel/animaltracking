@@ -142,8 +142,8 @@ const styles = StyleSheet.create({
   bl: { bottom: -4, left: -4, borderBottomWidth: 6, borderLeftWidth: 6, borderBottomLeftRadius: 30 },
   br: { bottom: -4, right: -4, borderBottomWidth: 6, borderRightWidth: 6, borderBottomRightRadius: 30 },
   hint: { fontFamily: font.title, fontSize: 15, color: colors.onDarkSoft },
-  footer: { gap: 14 },
-  link: { fontFamily: font.semibold, fontSize: 15, color: colors.onDarkSoft, textAlign: 'center', paddingVertical: 4 },
+  footer: { gap: 4 },
+  link: { fontFamily: font.semibold, fontSize: 15, color: colors.onDarkSoft, textAlign: 'center', paddingVertical: 13 },
   linkStrong: { fontFamily: font.display, color: colors.gold },
   sim: { fontFamily: font.bold, fontSize: 13, color: colors.onDarkFaint, textAlign: 'center', paddingVertical: 4 },
 });

@@ -8,6 +8,11 @@ function fmt(value: number, digits: number): string {
   return value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
+/** "1 day", "42 days". */
+export function formatDays(n: number): string {
+  return `${fmt(n, 0)} ${n === 1 ? 'day' : 'days'}`;
+}
+
 /** 100+ rounds to a whole number, smaller values keep one decimal. */
 export function formatDistance(km: number, units: Units): string {
   if (!Number.isFinite(km)) return '—';

@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   notFound: { fontFamily: font.display, fontSize: 20, color: colors.ink, textAlign: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18 },
-  h1: { fontFamily: font.display, fontSize: 30, color: colors.ink },
+  h1: { fontFamily: font.display, fontSize: 32, color: colors.ink },
   placed: { fontFamily: font.semibold, fontSize: 14, color: colors.muted },
   hero: { alignItems: 'center', borderRadius: 26, padding: 22, gap: 8, borderBottomWidth: 4 },
   heroIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
   totalsLabel: { fontFamily: font.semibold, fontSize: 15, color: colors.inkSoft },
   totalsValue: { fontFamily: font.bold, fontSize: 15, color: colors.ink },
   grandLabel: { fontFamily: font.display, fontSize: 19, color: colors.ink },
-  grandValue: { fontFamily: font.display, fontSize: 24, color: colors.primary },
+  grandValue: { fontFamily: font.display, fontSize: 24, color: colors.ink },
   addrName: { fontFamily: font.title, fontSize: 16, color: colors.ink },
   addrText: { fontFamily: font.semibold, fontSize: 15, color: colors.inkSoft, lineHeight: 21 },
 });

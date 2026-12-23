@@ -68,7 +68,7 @@ export function QuizCard({
                       explaining && !right && styles.dim,
                     ]}
                   >
-                    <Text style={[styles.choiceText, right && { color: colors.onDark }, tried && { color: colors.faint }]}>{c}</Text>
+                    <Text style={[styles.choiceText, right && { color: colors.onDark }, tried && { color: colors.muted }]}>{c}</Text>
                     {right ? <Icon name="check" size={22} color={colors.onDark} /> : null}
                     {tried ? <Icon name="close" size={20} color={colors.faint} /> : null}
                   </View>

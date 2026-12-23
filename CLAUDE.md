@@ -30,8 +30,8 @@ Supabase project ref: **`ylieimszldbvcqvggwoy`** (hosted; there is no local DB).
   `mobile/src/api.ts` — don't call supabase directly from screens.
 - **App structure** (our own design, not Fahlo's; see
   `docs/superpowers/specs/2026-11-26-cards-redesign-design.md`): tabs Cards (home,
-  with a switch: "My cards" is the trading-card binder, "Learn & play" holds the games,
-  Big ideas and quizzes to try; `/cards?view=play` opens it) · Atlas (globe kept clear: one settings button, species wheel behind "Browse species") · Scan (raised centre button, opens
+  with a switch: "My cards" is the trading-card binder (your cards newest first in a sideways row, then the habitat sets), "Learn & play" holds the games,
+  Big ideas and quizzes to try; `/cards?view=play` opens it) · Atlas (opens on the whole globe, turning to an animal only while you browse; kept clear: one settings button, species wheel behind "Browse species") · Scan (raised centre button, opens
   `/scan`) · Shop · Ranger (rank card with the habitat badges, "next for your
   collection", kit shortcuts, collapsible "your journey" from `src/rangerJourney.ts`). One card = one real animal (`src/cardCatalog.ts`,
   `src/components/card/`); `app/set/[id].tsx` is one habitat; `app/card/[id].tsx` flips to the
@@ -73,6 +73,9 @@ Supabase project ref: **`ylieimszldbvcqvggwoy`** (hosted; there is no local DB).
   (cart lines, no prices) persist to AsyncStorage. Every distance/speed shown goes
   through `formatDistance`/`formatSpeed` in `src/units.ts`.
 - **Look and feel:** reference designs in `docs/design/`. Titles use `font.display` (Fredoka), body text Nunito.
+  Coral (`primary`) is for things you press, one main coral button per screen; counts and prices are ink on tan or card,
+  and coral text on a light surface uses `primaryDark`. Small text needs 4.5:1 (never `faint`), tap targets 44 px,
+  side margin 18, section titles 24 with 28 above and 12 below.
   Colours per habitat come from `habitat` in `theme.ts`; pressable surfaces have a darker bottom edge. Icons come
   only from `src/components/Icon.tsx` (no text glyphs or one-off SVG icons). Photos use
   `FadeImage`, loading screens use `Skeleton`, and pop-ups use `Dialog.alert` from

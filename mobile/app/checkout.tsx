@@ -230,71 +230,76 @@ export default function Checkout() {
           </View>
         )}
 
-        <View style={{ gap: 14 }}>
-          <Text style={styles.sectionLabel}>Contact</Text>
-          <Input
-            label="Email"
-            value={form.email}
-            onChangeText={(v) => setField('email', v)}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-            placeholder="you@example.com"
-            error={errors.email}
-            {...kb.field('email')}
-          />
-        </View>
+        {/* Nothing to fill in until there is something to order. */}
+        {isReward || cart.items.length > 0 ? (
+          <>
+            <View style={{ gap: 14 }}>
+              <Text style={styles.sectionLabel}>Contact</Text>
+              <Input
+                label="Email"
+                value={form.email}
+                onChangeText={(v) => setField('email', v)}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                placeholder="you@example.com"
+                error={errors.email}
+                {...kb.field('email')}
+              />
+            </View>
 
-        <View style={{ gap: 14 }}>
-          <Text style={styles.sectionLabel}>Shipping address</Text>
-          <Input label="Full name" value={form.name} onChangeText={(v) => setField('name', v)} error={errors.name} {...kb.field('name')} />
-          <Input label="Address line 1" value={form.line1} onChangeText={(v) => setField('line1', v)} error={errors.line1} {...kb.field('line1')} />
-          <Input label="Address line 2 (optional)" value={form.line2} onChangeText={(v) => setField('line2', v)} {...kb.field('line2')} />
-          <View style={styles.row2}>
-            <Input
-              label="City"
-              value={form.city}
-              onChangeText={(v) => setField('city', v)}
-              error={errors.city}
-              style={{ flex: 1 }}
-              {...kb.field('city')}
-            />
-            <Input
-              label="Region / state (optional)"
-              value={form.region}
-              onChangeText={(v) => setField('region', v)}
-              style={{ flex: 1 }}
-              {...kb.field('region')}
-            />
-          </View>
-          <View style={styles.row2}>
-            <Input
-              label="Postal code"
-              value={form.postal}
-              onChangeText={(v) => setField('postal', v)}
-              error={errors.postal}
-              style={{ flex: 1 }}
-              {...kb.field('postal')}
-            />
-            <Input
-              label="Country"
-              value={form.country}
-              onChangeText={(v) => setField('country', v)}
-              error={errors.country}
-              style={{ flex: 1 }}
-              {...kb.field('country')}
-            />
-          </View>
-        </View>
+            <View style={{ gap: 14 }}>
+              <Text style={styles.sectionLabel}>Shipping address</Text>
+              <Input label="Full name" value={form.name} onChangeText={(v) => setField('name', v)} error={errors.name} {...kb.field('name')} />
+              <Input label="Address line 1" value={form.line1} onChangeText={(v) => setField('line1', v)} error={errors.line1} {...kb.field('line1')} />
+              <Input label="Address line 2 (optional)" value={form.line2} onChangeText={(v) => setField('line2', v)} {...kb.field('line2')} />
+              <View style={styles.row2}>
+                <Input
+                  label="City"
+                  value={form.city}
+                  onChangeText={(v) => setField('city', v)}
+                  error={errors.city}
+                  style={{ flex: 1 }}
+                  {...kb.field('city')}
+                />
+                <Input
+                  label="Region / state (optional)"
+                  value={form.region}
+                  onChangeText={(v) => setField('region', v)}
+                  style={{ flex: 1 }}
+                  {...kb.field('region')}
+                />
+              </View>
+              <View style={styles.row2}>
+                <Input
+                  label="Postal code"
+                  value={form.postal}
+                  onChangeText={(v) => setField('postal', v)}
+                  error={errors.postal}
+                  style={{ flex: 1 }}
+                  {...kb.field('postal')}
+                />
+                <Input
+                  label="Country"
+                  value={form.country}
+                  onChangeText={(v) => setField('country', v)}
+                  error={errors.country}
+                  style={{ flex: 1 }}
+                  {...kb.field('country')}
+                />
+              </View>
+            </View>
 
-        {serverError ? <Text style={styles.serverError}>{serverError}</Text> : null}
+            {serverError ? <Text style={styles.serverError}>{serverError}</Text> : null}
 
-        <Button
-          label={isReward ? 'Claim my free bracelet' : 'Pay'}
-          loading={submitting}
-          disabled={!isReward && (!quote || cart.items.length === 0)}
-          onPress={onPay}
-        />
+            <Button
+              label={isReward ? 'Claim my free bracelet' : quote ? `Pay ${amount(quote.total_cents)}` : 'Pay'}
+              loading={submitting}
+              disabled={!isReward && !quote}
+              onPress={onPay}
+            />
+          </>
+        ) : null}
       </ScrollView>
     </View>
   );
@@ -315,7 +320,7 @@ const styles = StyleSheet.create({
   totalsLabel: { fontFamily: font.semibold, fontSize: 15, color: colors.inkSoft },
   totalsValue: { fontFamily: font.bold, fontSize: 15, color: colors.ink },
   grandLabel: { fontFamily: font.display, fontSize: 19, color: colors.ink },
-  grandValue: { fontFamily: font.display, fontSize: 24, color: colors.primary },
+  grandValue: { fontFamily: font.display, fontSize: 24, color: colors.ink },
   sectionLabel: { fontFamily: font.display, fontSize: 21, color: colors.ink },
   row2: { flexDirection: 'row', gap: 12 },
   serverError: { fontFamily: font.bold, fontSize: 14, color: colors.terracotta, textAlign: 'center' },

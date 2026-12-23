@@ -6,7 +6,7 @@ import { Icon, type IconName } from '@/components/Icon';
 import { usePrefs } from '@/prefs';
 import type { Stop } from '@/stops';
 import { colors, font } from '@/theme';
-import { formatDistance } from '@/units';
+import { formatDays, formatDistance } from '@/units';
 import { buildUpdates } from '@/updates';
 
 interface Props {
@@ -64,7 +64,7 @@ export function UpdatesTab({ animalName, adoptedAt, stops, selected, onSelect, f
             onPress={() => onSelect(e.stop)}
             leg={
               e.stop.kmFromPrev != null && e.stop.daysFromPrev != null
-                ? `${formatDistance(e.stop.kmFromPrev, units)} in ${e.stop.daysFromPrev} days`
+                ? `${formatDistance(e.stop.kmFromPrev, units)} in ${formatDays(e.stop.daysFromPrev)}`
                 : null
             }
             tone={tone}

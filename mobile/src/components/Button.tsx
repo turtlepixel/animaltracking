@@ -51,7 +51,13 @@ export function Button({
   const isOutline = variant === 'outline' || variant === 'outlineDark';
   const edgeColor = shade[variant];
   return (
-    <Pressable onPress={onPress} disabled={disabled || loading} style={[styles.wrap, { opacity: disabled ? 0.5 : 1 }, style]}>
+    <Pressable
+      onPress={onPress}
+      disabled={disabled || loading}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled, busy: !!loading }}
+      style={[styles.wrap, { opacity: disabled ? 0.5 : 1 }, style]}
+    >
       {({ pressed }) => {
         // The face sinks into its edge while pressed, like a toy button.
         const drop = edgeColor ? (pressed ? edge.width - edge.pressed : 0) : 0;
@@ -103,6 +109,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   faceSm: { height: 42, borderRadius: 14, paddingHorizontal: 16 },
-  label: { fontFamily: font.display, fontSize: 18 },
-  labelSm: { fontSize: 15.5 },
+  label: { fontFamily: font.display, fontSize: 19 },
+  labelSm: { fontSize: 16 },
 });

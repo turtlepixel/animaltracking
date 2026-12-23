@@ -39,7 +39,7 @@ export function Segmented<T extends string>({
 
 const styles = StyleSheet.create({
   track: { flexDirection: 'row', backgroundColor: colors.sandDim, borderRadius: 999, padding: 4, gap: 4 },
-  option: { flex: 1, height: 42, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  option: { flex: 1, height: 44, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   on: { backgroundColor: colors.card, borderBottomWidth: 3, borderBottomColor: line },
   label: { fontFamily: font.display, fontSize: 16, color: colors.inkSoft },
   labelOn: { color: colors.ink },

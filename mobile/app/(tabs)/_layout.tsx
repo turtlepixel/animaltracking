@@ -23,7 +23,7 @@ function TabBar({ state, navigation }: BottomTabBarProps) {
 
   const tab = (route: (typeof state.routes)[number], i: number) => {
     const focused = state.index === i;
-    const color = focused ? colors.primary : colors.faint;
+    const color = focused ? colors.primaryDark : colors.muted;
     const meta = TABS[route.name];
     const onPress = () => {
       const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });

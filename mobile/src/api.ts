@@ -21,6 +21,13 @@ import type {
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
+/** Calls an Edge Function. With no connection, fetch's own error ("Network request failed") is no help to a shopper. */
+function callServer(name: string, init: RequestInit): Promise<Response> {
+  return fetch(`${SUPABASE_URL}/functions/v1/${name}`, init).catch(() => {
+    throw new Error("We couldn't reach Wanderwild. Check your connection and try again.");
+  });
+}
+
 /** Normalize whatever a QR encodes (URL or raw) down to the bare code. */
 export function extractCode(raw: string): string {
   const trimmed = raw.trim();
@@ -211,7 +218,7 @@ export async function createPayment(cart: CartLine[], email: string, shipping: S
   const token = sessionData.session?.access_token;
   if (!token) throw new Error('Not signed in.');
 
-  const res = await fetch(`${SUPABASE_URL}/functions/v1/create-payment`, {
+  const res = await callServer('create-payment', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
@@ -424,7 +431,7 @@ export interface CartQuote {
 }
 
 export async function quoteCart(cart: CartLine[]): Promise<CartQuote> {
-  const res = await fetch(`${SUPABASE_URL}/functions/v1/quote-cart`, {
+  const res = await callServer('quote-cart', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${SUPABASE_ANON_KEY ?? ''}`,
@@ -480,7 +487,7 @@ export async function deleteAccount(): Promise<void> {
   const token = sessionData.session?.access_token;
   if (!token) throw new Error('Not signed in.');
 
-  const res = await fetch(`${SUPABASE_URL}/functions/v1/delete-account`, {
+  const res = await callServer('delete-account', {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, apikey: SUPABASE_ANON_KEY ?? '', 'Content-Type': 'application/json' },
   });
@@ -513,7 +520,7 @@ export async function claimReferralReward(email: string, shipping: ShippingAddre
   const token = sessionData.session?.access_token;
   if (!token) throw new Error('Not signed in.');
 
-  const res = await fetch(`${SUPABASE_URL}/functions/v1/claim-referral-reward`, {
+  const res = await callServer('claim-referral-reward', {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, apikey: SUPABASE_ANON_KEY ?? '', 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, shipping }),

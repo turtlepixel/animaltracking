@@ -7,6 +7,7 @@ import { BIOMES, biomeLabel, type BiomeId } from '@/biomes';
 import { BADGES } from '@/components/art/assets';
 import { BiomeScene } from '@/components/art/BiomeScene';
 import { Button } from '@/components/Button';
+import { SET_STYLE } from '@/components/card/cardStyle';
 import { Chip } from '@/components/Chip';
 import { FadeImage } from '@/components/FadeImage';
 import { Icon } from '@/components/Icon';
@@ -90,7 +91,7 @@ export default function HabitatPage() {
               </View>
               <ProgressBar value={level >= MAX_LEVEL ? 1 : (bp?.nextLevelProgress ?? 0)} color={t.main} track={t.tint} height={12} />
               <View style={styles.reward}>
-                <Icon name={level >= 2 ? 'check' : 'lock'} size={18} color={level >= 2 ? t.deep : colors.inkSoft} />
+                <Icon name={level >= 2 ? 'check' : 'lock'} size={18} color={level >= 2 ? t.ink : colors.inkSoft} />
                 <Text style={styles.rewardText}>
                   {level >= 2 ? `${label} map skin unlocked. Choose it in the Atlas map settings.` : `Level 2 unlocks the ${label} map skin.`}
                 </Text>
@@ -189,7 +190,7 @@ export default function HabitatPage() {
           ) : null}
 
           <View style={{ marginTop: 28, gap: 10, alignItems: 'center' }}>
-            {bp && bp.speciesTotal > 0 ? <Chip tone={biome} icon="leaf" label={`${bp.speciesCollected} of ${bp.speciesTotal} species met`} /> : null}
+            {bp && bp.speciesTotal > 0 ? <Chip tone={biome} icon={SET_STYLE[biome].icon} label={`${bp.speciesCollected} of ${bp.speciesTotal} species met`} /> : null}
             <Button
               label={`Collect more ${label.toLowerCase()} animals`}
               onPress={() => router.push(`/set/${biome}`)}
@@ -203,7 +204,7 @@ export default function HabitatPage() {
 }
 
 const styles = StyleSheet.create({
-  journeyBadges: { paddingHorizontal: PAD, gap: 8 },
+  journeyBadges: { gap: 8 },
   journeyBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -222,7 +223,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.cream },
   header: { alignItems: 'center', paddingBottom: 24, overflow: 'hidden' },
   shade: { backgroundColor: 'rgba(10,31,51,0.22)' },
-  topBar: { alignSelf: 'stretch', paddingHorizontal: 16 },
+  topBar: { alignSelf: 'stretch', paddingHorizontal: PAD },
   badge: { width: 150, height: 150, marginTop: -6 },
   title: {
     fontFamily: font.display,
@@ -244,7 +245,7 @@ const styles = StyleSheet.create({
   reward: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.tan, borderRadius: 16, padding: 12 },
   rewardText: { flex: 1, fontFamily: font.semibold, fontSize: 14.5, lineHeight: 20, color: colors.inkSoft },
 
-  h2: { fontFamily: font.display, fontSize: 22, color: colors.ink, marginTop: 28, marginBottom: 12 },
+  h2: { fontFamily: font.display, fontSize: 24, color: colors.ink, marginTop: 28, marginBottom: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
   species: { alignItems: 'center' },
   circle: { width: 76, height: 76, borderRadius: 38, borderWidth: 3, overflow: 'hidden' },

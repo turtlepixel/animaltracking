@@ -78,7 +78,7 @@ export default function StoreLocator() {
                 value={query}
                 onChangeText={setQuery}
                 placeholder="City, country or shop"
-                placeholderTextColor={colors.faint}
+                placeholderTextColor={colors.muted}
                 style={styles.searchInput}
                 autoCorrect={false}
                 returnKeyType="search"

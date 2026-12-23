@@ -29,7 +29,7 @@ export function NextCardCard({ set, species }: { set: CardSet; species: SetSpeci
   return (
     <View style={[styles.edge, { backgroundColor: st.main }]}>
       <View style={[styles.card, { borderColor: st.main }]}>
-        <Text style={[styles.kicker, { color: st.deep }]}>Next for your collection</Text>
+        <Text style={[styles.kicker, { color: st.ink }]}>Next for your collection</Text>
         <View style={styles.row}>
           <View style={[styles.picture, { backgroundColor: st.tint }]}>
             <SpeciesPicture species={species} set={st} glyphSize={64} />

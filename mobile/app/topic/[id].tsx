@@ -73,7 +73,7 @@ export default function TopicPage() {
               <Icon name={topic.icon as IconName} size={110} color={t.main} />
             </View>
           )}
-          <RoundButton icon="back" accessibilityLabel="Back" onPress={back} style={{ position: 'absolute', top: insets.top + 10, left: 16 }} />
+          <RoundButton icon="back" accessibilityLabel="Back" onPress={back} style={{ position: 'absolute', top: insets.top + 10, left: 18 }} />
         </View>
 
         <View style={styles.body}>
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   passed: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.goldTint, borderRadius: 22, padding: 14 },
   passedTitle: { fontFamily: font.display, fontSize: 17, color: colors.ink },
   passedText: { fontFamily: font.semibold, fontSize: 13.5, lineHeight: 18, color: colors.inkSoft },
-  h2: { fontFamily: font.display, fontSize: 22, color: colors.ink, marginTop: 10 },
+  h2: { fontFamily: font.display, fontSize: 24, color: colors.ink, marginTop: 14 },
   animals: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
   animal: { width: 84, alignItems: 'center' },
   circle: { width: 72, height: 72, borderRadius: 36, borderWidth: 3, overflow: 'hidden' },
