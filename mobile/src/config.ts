@@ -13,5 +13,4 @@ export const STORE_URL: string | null = null;
  * the partner share (planned 10–15% of profit) is decided and contracted; only
  * then state a number.
  */
-export const PARTNER_PLEDGE =
-  'A share of every keepsake goes to the researchers and conservation groups whose tracking data you follow.';
+export const PARTNER_PLEDGE = 'A share of every keepsake goes to the researchers and conservation groups whose tracking data you follow.';

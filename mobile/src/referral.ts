@@ -20,7 +20,6 @@ export function parseInviteCode(input: string): string | null {
 
 export function inviteMessage(code: string): string {
   return (
-    `Come follow real wild animals with me on Wanderwild! ` +
-    `Get the app and enter my invite code ${code} (or open wanderwild://invite/${code}).`
+    `Come follow real wild animals with me on Wanderwild! ` + `Get the app and enter my invite code ${code} (or open wanderwild://invite/${code}).`
   );
 }

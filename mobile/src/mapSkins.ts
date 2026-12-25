@@ -39,7 +39,14 @@ const CLEAN: BasemapConfig = { showRoadLabels: false, showPointOfInterestLabels:
 
 export const MAP_SKINS: Record<MapSkinId, MapSkin> = {
   satellite: { label: 'Satellite', styleURL: SATELLITE, projection: 'globe', premium: false, preview: colors.forest, basemap: { ...CLEAN } },
-  classic: { label: 'Classic', styleURL: STANDARD, projection: 'globe', premium: false, preview: colors.sandDim, basemap: { ...CLEAN, theme: 'default', lightPreset: 'day' } },
+  classic: {
+    label: 'Classic',
+    styleURL: STANDARD,
+    projection: 'globe',
+    premium: false,
+    preview: colors.sandDim,
+    basemap: { ...CLEAN, theme: 'default', lightPreset: 'day' },
+  },
   wanderwild: {
     label: 'Wanderwild',
     styleURL: STANDARD,
@@ -49,9 +56,30 @@ export const MAP_SKINS: Record<MapSkinId, MapSkin> = {
     // Our own palette: navy seas, cream land.
     basemap: { ...CLEAN, lightPreset: 'day', colorWater: colors.night3, colorLand: colors.cream, colorGreenspaces: '#E8E2C8' },
   },
-  ocean: { label: 'Ocean', styleURL: STANDARD, projection: 'globe', premium: true, preview: biome.ocean, basemap: { ...CLEAN, lightPreset: 'night' } },
-  savanna: { label: 'Savanna', styleURL: STANDARD, projection: 'globe', premium: true, preview: biome.savanna, basemap: { ...CLEAN, lightPreset: 'dusk' } },
-  forest: { label: 'Forest', styleURL: STANDARD, projection: 'globe', premium: true, preview: biome.forest, basemap: { ...CLEAN, theme: 'faded', lightPreset: 'day' } },
+  ocean: {
+    label: 'Ocean',
+    styleURL: STANDARD,
+    projection: 'globe',
+    premium: true,
+    preview: biome.ocean,
+    basemap: { ...CLEAN, lightPreset: 'night' },
+  },
+  savanna: {
+    label: 'Savanna',
+    styleURL: STANDARD,
+    projection: 'globe',
+    premium: true,
+    preview: biome.savanna,
+    basemap: { ...CLEAN, lightPreset: 'dusk' },
+  },
+  forest: {
+    label: 'Forest',
+    styleURL: STANDARD,
+    projection: 'globe',
+    premium: true,
+    preview: biome.forest,
+    basemap: { ...CLEAN, theme: 'faded', lightPreset: 'day' },
+  },
   skies: { label: 'Skies', styleURL: STANDARD, projection: 'globe', premium: true, preview: biome.skies, basemap: { ...CLEAN, lightPreset: 'dawn' } },
 };
 

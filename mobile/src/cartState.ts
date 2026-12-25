@@ -44,7 +44,10 @@ export function cartReducer(state: CartItem[], action: CartAction): CartItem[] {
       // Stored carts may be stale or hand-edited: keep only well-formed lines.
       return action.items
         .filter((l) => l && typeof l.product_id === 'string')
-        .reduce<CartItem[]>((acc, l) => cartReducer(acc, { type: 'add', item: { product_id: l.product_id, variant: l.variant ?? null, qty: l.qty } }), []);
+        .reduce<CartItem[]>(
+          (acc, l) => cartReducer(acc, { type: 'add', item: { product_id: l.product_id, variant: l.variant ?? null, qty: l.qty } }),
+          [],
+        );
   }
 }
 

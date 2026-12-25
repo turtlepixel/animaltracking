@@ -4,7 +4,10 @@
 const MAX_LEN = 12;
 
 export function formatClaimCode(raw: string): string {
-  const c = raw.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, MAX_LEN);
+  const c = raw
+    .replace(/[^A-Za-z0-9]/g, '')
+    .toUpperCase()
+    .slice(0, MAX_LEN);
   return c.match(/.{1,4}/g)?.join('-') ?? '';
 }
 

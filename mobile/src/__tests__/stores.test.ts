@@ -1,7 +1,16 @@
 import { distanceKm, filterStores, sortByDistance } from '@/stores';
 
-const s = (name: string, city: string, lat: number, lng: number) =>
-  ({ id: name, name, address: null, city, country: 'Albania', lat, lng, url: null, phone: null });
+const s = (name: string, city: string, lat: number, lng: number) => ({
+  id: name,
+  name,
+  address: null,
+  city,
+  country: 'Albania',
+  lat,
+  lng,
+  url: null,
+  phone: null,
+});
 const tirana = s('Pet Corner', 'Tiranë', 41.3275, 19.8187);
 const durres = s('Sea Shop', 'Durrës', 41.3231, 19.4414);
 
