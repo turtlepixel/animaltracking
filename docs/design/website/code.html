@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enter your code, Wanderwild</title>
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="site.css">
+<style>
+/* the page a card's QR code opens on a phone without the app */
+.open { background: var(--night2); padding-block: 72px 60px; }
+.open .wrap { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 72px; align-items: center; }
+.open .cardback { --w: 330px; transform: rotate(-4deg); transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+.open.ready .cardback { transform: scale(1.04); }
+#art { justify-self: end; }
+.open p { margin-top: 18px; font-size: 1.1875rem; max-width: 30em; color: var(--onDarkSoft); }
+.open form { margin-top: 26px; max-width: 440px; }
+.open label { display: block; margin-bottom: 8px; }
+.open input { min-height: 64px; color: var(--ink); font: 700 1.5rem/1 Fredoka, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.open .err { min-height: 1.6em; margin-top: 8px; font-size: 1rem; color: #FFB9AE; }
+.open form .btn { width: 100%; margin-top: 4px; }
+.stores { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.help { padding-block: 30px 30px; display: grid; grid-template-columns: minmax(0, .6fr) minmax(0, 1fr); gap: 30px 72px; }
+@media (max-width: 900px) {
+  .open { padding-block: 44px 30px; }
+  .open .wrap, .help { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  #art { justify-self: center; }
+  .open .cardback { --w: 200px; }
+}
+</style>
+</head>
+<body>
+<main id="main">
+<section class="open dark" id="open"><div class="wrap"><div id="art"></div>
+  <div id="say"><h1>A wild animal is waiting for you</h1><p>Enter the code printed under the QR code on your card.</p>
+    <form id="form" novalidate><label for="code">Your code</label><input id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="XXXX-XXXX-XX" aria-describedby="err"><p class="err" id="err" role="alert"></p><button class="btn">Meet my animal</button></form></div>
+</div></section>
+<div id="edge" class="after" style="background:var(--night2)"></div>
+<section class="help wrap"><h2>Need a hand?</h2><div id="faq"></div></section>
+</main>
+<script src="data.js"></script>
+<script src="map-data.js"></script>
+<script src="site.js"></script>
+<script>
+$('#art').innerHTML = cardBack(icon('scan'));
+$('#edge').innerHTML = wave('coral', 'gold', 'cream');
+$('#faq').innerHTML = faq([['Where is my code?', 'It’s printed under the QR code on the card that came with your keepsake. Digital adoptions get theirs by email.'], ['Can I choose which animal I get?', 'You choose the kind of animal when you pick a bracelet. Which one you meet is a surprise.'], FAQ[3], ['My code doesn’t work', 'Check for mixed-up letters and numbers first. If it still won’t go, write to <a href="mailto:support@wanderwild.com">support@wanderwild.com</a>.']]);
+// Same grouping as the app (mobile/src/claimCode.ts): capitals, dashes after every four, 12 characters at most.
+const tidy = (raw) => (raw.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 12).match(/.{1,4}/g) || []).join('-');
+const box = $('#code');
+box.oninput = () => { box.value = tidy(box.value); $('#err').textContent = ''; box.removeAttribute('aria-invalid'); };
+$('#form').onsubmit = (e) => {
+  e.preventDefault();
+  const n = box.value.replace(/-/g, '').length;
+  if (n < 8) { $('#err').textContent = n ? 'That code looks too short. Check the card and try again.' : 'Type the code from your card first.'; box.setAttribute('aria-invalid', true); return box.focus(); }
+  $('#open').classList.add('ready'); $('#art .cardback').innerHTML = LOGO;
+  $('#say').innerHTML = `<h1 tabindex="-1">Your animal is ready</h1><p>Open the Wanderwild app to meet it. We’ll carry your code <b style="color:var(--onDark);white-space:nowrap">${box.value}</b> across for you.</p>
+    <div class="stores"><span class="btn alt" aria-disabled="true">App Store, coming soon</span><span class="btn alt" aria-disabled="true">Google Play, coming soon</span></div><p>This is a mockup, so any code works here.</p>`;
+  $('#say h1').focus();
+};
+const given = new URLSearchParams(location.search).get('c'); // a card's QR code brings its code along
+if (given) box.value = tidy(given);
+</script>
+</body>
+</html>

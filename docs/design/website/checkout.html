@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout, Wanderwild</title>
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="site.css">
+<style>
+/* the checkout keeps only the logo, so nothing pulls you away */
+.bar, nav, .burger, .cartbtn, .end .about, .end .news, .credits { display: none !important; }
+.end { padding-top: 40px; }
+.from { padding: 12px 16px; background: var(--goldTint); text-align: center; font-weight: 700; max-width: none; }
+.pay-page { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 64px; align-items: start; padding-block: 56px 40px; }
+h1 { font-size: clamp(2.25rem, 4vw, 3.5rem); }
+.pay-page h2 { margin-top: 34px; font-size: 1.625rem; }
+.fields { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px 14px; margin-top: 14px; }
+.fields > div { grid-column: span 6; display: grid; align-content: start; gap: 6px; }
+.fields .half { grid-column: span 3; }
+.fields .err:empty { display: none; }
+.fields small { color: var(--inkSoft); }
+.sum { position: sticky; top: 104px; padding: 28px 30px 26px; border-radius: 30px; background: var(--card); border: 1.5px solid var(--line); border-bottom-width: 4px; }
+.sum h2 { margin: 0; }
+.sum .add { padding: 14px 0 10px; border-top: 1.5px solid var(--line); }
+.sum .total { font: 700 1.5rem/1.3 Fredoka, sans-serif; }
+.sum .btn { width: 100%; margin-top: 14px; }
+.sum .safe { display: flex; gap: 10px; margin-top: 14px; font-size: .9375rem; color: var(--inkSoft); }
+.sum .mock { margin-top: 12px; padding: 10px 14px; border-radius: 14px; background: var(--goldTint); font-weight: 700; font-size: .9375rem; }
+.none, .thanks { display: grid; justify-items: center; gap: 16px; padding-block: 60px 30px; text-align: center; }
+.none img { width: 260px; }
+.thanks .cardback { --w: 200px; margin-bottom: 20px; transform: rotate(-4deg); }
+.thanks ol { display: grid; gap: 4px; margin: 14px 0 8px; text-align: left; }
+.thanks li { display: grid; grid-template-columns: 44px 1fr; gap: 16px; align-items: center; padding-block: 8px; font-size: 1.125rem; }
+.thanks li span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--coral); color: #fff; font: 700 1.25rem/1 Fredoka, sans-serif; }
+@media (max-width: 900px) {
+  .pay-page { grid-template-columns: minmax(0, 1fr); gap: 30px; padding-block: 34px 20px; }
+  .sum { position: static; padding: 24px 20px; }
+}
+@media (max-width: 420px) { .fields .half { grid-column: span 6; } }
+</style>
+</head>
+<body>
+<main id="main" class="wrap"></main>
+<script src="data.js"></script>
+<script src="map-data.js"></script>
+<script src="site.js"></script>
+<script>
+// checkout.html?from=app is what the app opens: same page, with a way back into the app.
+const fromApp = new URLSearchParams(location.search).get('from') === 'app';
+const order = readCart().length || !fromApp ? readCart() : [{ k: 'turtle', c: 'Reef', q: 1 }]; // the app sends its own cart; this is an example
+const t = totals(order), first = order.find((l) => l.k !== 'digital');
+if (fromApp) $('header.top').insertAdjacentHTML('beforebegin', '<p class="from">Continuing from your Wanderwild app</p>');
+const field = (id, label, more = '', half = '', error = '') => `<div class="${half}"><label for="${id}">${label}</label><input id="${id}" name="${id}" ${more} data-error="${error}" aria-describedby="${id}-e"><span class="err" id="${id}-e" role="alert"></span></div>`;
+
+if (!order.length) $('#main').innerHTML = `<div class="none"><img src="${bracelet('turtle')}" alt=""><h1>Your cart is empty</h1><p>Choose an animal and we’ll match you with a real one.</p><a class="btn" href="animals.html">Choose your animal</a></div>`;
+else $('#main').innerHTML = `<form class="pay-page" id="form" novalidate>
+  <div><h1>Checkout</h1>
+    <h2>Contact</h2><div class="fields">${field('email', 'Email', 'type="email" autocomplete="email" placeholder="you@example.com" required', '', 'Enter a valid email address.')}</div>
+    ${t.posted ? `<h2>Where should we send it?</h2><div class="fields">
+      ${field('name', 'Full name', 'autocomplete="name" required', '', 'Enter the recipient name.')}
+      ${field('line1', 'Address line 1', 'autocomplete="address-line1" required', '', 'Enter the street address.')}
+      ${field('line2', 'Address line 2 (optional)', 'autocomplete="address-line2"')}
+      ${field('city', 'City', 'autocomplete="address-level2" required', 'half', 'Enter a city.')}
+      ${field('region', 'Region / state (optional)', 'autocomplete="address-level1"', 'half')}
+      ${field('postal', 'Postal code', 'autocomplete="postal-code" required', 'half', 'Enter a postal code.')}
+      ${field('country', 'Country', 'autocomplete="country-name" required', 'half', 'Enter a country.')}</div>` : '<p style="margin-top:20px">Nothing to post. Your code comes by email.</p>'}
+  </div>
+  <aside class="sum" aria-label="Your order"><h2>Your order</h2><ul class="lines">${order.map((l, i) => lineHtml(l, i, false)).join('')}</ul>
+    <div class="add"><p><span>Subtotal</span><b>${money(t.sub)}</b></p><p><span>Shipping</span><b>${t.ship ? money(t.ship) : 'Free'}</b></p><p class="total"><span>Total</span><span>${money(t.total)}</span></p></div>
+    <button class="btn">Pay ${money(t.total)}</button>
+    <p class="safe">${icon('lock')}<span>You pay on Paysera’s secure page, then come straight back here.</span></p>
+    <p class="mock">This is a mockup. No payment is taken and nothing you type is sent.</p></aside></form>`;
+
+const form = $('#form');
+if (form) {
+  const test = (i) => { const bad = i.required || i.value ? check(i, i.dataset.error) : ''; $(`#${i.id}-e`).textContent = bad ? i.dataset.error : ''; return !bad; };
+  form.addEventListener('focusout', (e) => { if (e.target.matches('input') && e.target.value) test(e.target); });
+  form.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid') === 'true') test(e.target); });
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const wrong = $$('input', form).filter((i) => !test(i));
+    if (wrong.length) return wrong[0].focus();
+    const name = ($('#name')?.value || '').trim().split(' ')[0], email = $('#email').value.trim();
+    const steps = [t.posted ? 'Get the Wanderwild app while your parcel travels.' : 'Get the Wanderwild app.', t.posted ? 'Scan the card that comes with your bracelet.' : 'Type in the code from our email.', 'Meet your animal and follow its journey.'];
+    $('#main').innerHTML = `<div class="thanks" tabindex="-1">${cardBack()}<h1></h1><p class="sent"></p>
+      <ol>${steps.map((s, i) => `<li><span aria-hidden="true">${i + 1}</span>${s}</li>`).join('')}</ol>
+      ${fromApp ? '<button type="button" class="btn" id="back">Back to the app</button><p id="note" role="status"></p>' : '<a class="btn" href="index.html">Back to the start</a>'}</div>`;
+    $('.thanks h1').textContent = name ? `Thank you, ${name}!` : 'Thank you!';
+    $('.thanks .sent').textContent = `In the real shop, your receipt would go to ${email}.`;
+    if (fromApp) $('#back').onclick = () => { $('#note').textContent = 'On a phone, this opens the app again.'; };
+    else saveCart([]);
+    scrollTo(0, 0); $('.thanks').focus({ preventScroll: true });
+  };
+}
+</script>
+</body>
+</html>

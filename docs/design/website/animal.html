@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wanderwild</title>
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="site.css">
+<style>
+/* bracelet and buy box */
+.buy { display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); padding-right: var(--side); }
+.look { position: relative; }
+.look .paint { position: relative; height: clamp(440px, 43vw, 640px); overflow: hidden; background: var(--cream); }
+.look .paint > img { width: calc(100% - 2px); height: calc(100% - 2px); object-fit: cover; }
+.look .edge { position: absolute; right: -1px; top: 0; width: 64px; height: 100%; fill: var(--cream); }
+.look .wave { position: absolute; left: 0; bottom: 0; height: 96px; }
+.look .ring { position: absolute; z-index: 2; left: calc(var(--side) + 2%); top: clamp(270px, 27.5vw, 410px); width: 60%; filter: drop-shadow(0 20px 14px rgb(27 42 65 / .42)); }
+.look.photo .ring, .look.photo .wave { display: none; }
+.thumbs { display: flex; gap: 12px; padding: 72px 0 0 var(--side); }
+.thumbs button { width: 104px; height: 80px; padding: 0; overflow: hidden; display: grid; place-items: center; border-radius: 18px; border: 2px solid var(--line); background: var(--ht); }
+.thumbs button:hover { border-color: var(--h); }
+.thumbs button[aria-pressed=true] { border: 3px solid var(--ink); }
+.thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.thumbs button:first-child img { width: 88%; height: auto; }
+.box { padding: 46px 0 0 48px; }
+.box h1 { font-size: clamp(2.375rem, 4.3vw, 3.875rem); }
+.box .what { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 20px; margin-top: 20px; max-width: none; font: 600 1.25rem/1.2 Fredoka, sans-serif; }
+.box .what b { font-size: 1.75rem; font-weight: 700; }
+.box .hush { margin-top: 12px; color: var(--inkSoft); }
+.box fieldset { min-width: 0; margin-top: 20px; padding: 0; border: 0; }
+.swatches { display: flex; gap: 2px; margin: 4px 0 0 -7px; }
+.swatches label { position: relative; width: 50px; height: 50px; display: grid; place-items: center; cursor: pointer; }
+.swatches input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.swatches span { width: 34px; height: 34px; border-radius: 50%; background: var(--c); box-shadow: inset 0 -4px 0 rgb(0 0 0 / .14); }
+.swatches label:hover span { transform: scale(1.08); }
+.swatches :checked + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+.swatches :focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }
+.box .go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.box .go .btn { flex: 1; }
+.box .go .qty { margin: 0; border-radius: 18px; }
+.box .go .qty button { height: 53px; }
+.box .ship { margin-top: 10px; font-weight: 700; color: var(--inkSoft); }
+.gets { margin: 22px 0 12px; display: grid; gap: 12px; }
+.gets li { display: flex; align-items: center; gap: 14px; font-weight: 700; }
+.gets span { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 50%; background: var(--ht); color: var(--hi); --cut: var(--ht); }
+.gets .glyph { width: 27px; }
+
+/* who will you meet */
+.meet { padding-block: 104px 120px; display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 56px; align-items: center; }
+.meet .lead { margin-top: 16px; }
+.trio { display: flex; justify-content: flex-end; gap: 18px; }
+.trio .tcard { --w: clamp(200px, 19.4vw, 280px); transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.trio .tcard:nth-child(1) { transform: rotate(-3deg) translateY(10px); }
+.trio .tcard:nth-child(3) { transform: rotate(3deg) translateY(10px); }
+.trio .tcard:hover { transform: translateY(-10px); }
+
+/* one journey */
+.trek { background: var(--night2); padding-block: 40px 30px; }
+.trek .lead { margin-top: 12px; }
+.trek .both { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 44px; align-items: center; margin-top: 32px; }
+.trek .tmap { border-radius: 30px; overflow: hidden; }
+.trek ol { position: relative; }
+.trek ol::before { content: ""; position: absolute; left: 20px; top: 30px; bottom: 40px; border-left: 4px dotted var(--coral); }
+.trek li { position: relative; display: grid; grid-template-columns: 44px 1fr; gap: 16px; padding-block: 11px; }
+.trek .n { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--coral); border: 3px solid var(--night2); color: #fff; font: 700 1.25rem/1 Fredoka, sans-serif; }
+.trek .medal { width: 44px; height: 44px; border-color: var(--onDark); }
+.trek li b { display: block; font: 600 1.1875rem/1.2 Fredoka, sans-serif; }
+.trek li small { color: var(--onDarkSoft); }
+.trek .btn { margin-top: 18px; }
+
+/* facts */
+.facts { padding-block: 60px 100px; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 72px; }
+.facts figure { position: sticky; top: 118px; align-self: start; }
+.facts figure img { width: 100%; aspect-ratio: 5/6; object-fit: cover; border-radius: 34px; }
+.facts figcaption { margin-top: 10px; font-size: .9375rem; color: var(--inkSoft); }
+.facts dl { margin-top: 22px; }
+.facts dt { padding-top: 20px; font: 600 1.4375rem/1.2 Fredoka, sans-serif; }
+.facts dd { margin: 6px 0 0; padding-bottom: 20px; max-width: 58ch; }
+.facts dd + dt { border-top: 1.5px solid var(--sandEdge); }
+.facts dd a { display: inline-block; margin-top: 6px; font-size: .9375rem; color: var(--inkSoft); }
+
+/* how it is doing */
+.state { background: var(--ht); }
+.state .wrap { display: grid; grid-template-columns: 1.15fr 1fr; gap: 36px 72px; padding-block: 44px 34px; }
+.state h2, .state .give { grid-column: 1/-1; }
+.scale { display: flex; align-items: center; gap: 8px; margin-top: 20px; }
+.scale span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--c); color: var(--ink); font: 700 .9375rem/1 Fredoka, sans-serif; }
+.scale .light { color: #fff; }
+.scale .on { width: 68px; height: 68px; font-size: 1.375rem; border: 4px solid var(--ink); }
+.state .ends { display: flex; justify-content: space-between; margin-top: 8px; max-width: 396px; font-size: .9375rem; font-weight: 700; color: var(--inkSoft); }
+.state .now-is { margin-top: 18px; font-size: 1.1875rem; }
+.state .harm ul { margin-top: 10px; }
+.state .harm li { padding-block: 10px; font-weight: 700; }
+.state .harm li + li { border-top: 1.5px solid color-mix(in srgb, var(--h) 40%, transparent); }
+.state .give { padding: 24px 28px; border-radius: 24px; background: var(--card); max-width: none; font-size: 1.1875rem; }
+
+.ask { padding-block: 72px 0; display: grid; grid-template-columns: minmax(0, .6fr) minmax(0, 1fr); gap: 30px 72px; }
+.others { padding-block: 100px 40px; }
+.others h2 { margin-bottom: 28px; }
+.others .mini img { height: 116px; }
+
+@media (max-width: 1100px) {
+  .meet { grid-template-columns: 1fr; gap: 34px; }
+  .trio { justify-content: center; }
+  .trek .both { grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; }
+}
+@media (max-width: 900px) {
+  .buy { display: block; padding: 0; }
+  .look .paint { height: 330px; }
+  .look .edge { display: none; }
+  .look .paint > img { width: 100%; }
+  .look .wave { height: 54px; }
+  .look .ring { left: 50%; width: 300px; margin-left: -150px; top: 178px; }
+  .thumbs, .look.photo .thumbs { padding: 44px var(--side) 0; justify-content: center; }
+  .look.photo .thumbs { padding-top: 14px; }
+  .thumbs button { width: 84px; height: 64px; }
+  .box { padding: 26px var(--side) 0; }
+  .meet { padding-block: 76px 80px; }
+  .trio { justify-content: flex-start; overflow-x: auto; margin-inline: calc(-1 * var(--side)); padding: 14px var(--side) 22px; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .trio .tcard { --w: 236px; scroll-snap-align: center; }
+  .trek .both, .facts, .state .wrap, .ask { grid-template-columns: minmax(0, 1fr); }
+  .trek .tmap { border-radius: 22px; margin-inline: -6px; }
+  .facts { gap: 30px; padding-bottom: 60px; }
+  .facts figure { position: static; }
+  .facts figure img { aspect-ratio: 4/3; border-radius: 26px; }
+  .others { padding-top: 72px; }
+}
+@media (max-width: 420px) { .scale { gap: 5px; } .scale span { width: 38px; height: 38px; } .scale .on { width: 58px; height: 58px; } }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script src="data.js"></script>
+<script src="map-data.js"></script>
+<script src="site.js"></script>
+<script>
+const asked = new URLSearchParams(location.search).get('a');
+const K = ANIMALS[asked] ? asked : 'turtle', A = ANIMALS[K], lead = PEOPLE[A.lead];
+const MANY = { turtle: 'sea turtles', whale: 'humpback whales', wolf: 'gray wolves', elephant: 'African elephants', tortoise: 'giant tortoises', osprey: 'ospreys', vulture: 'turkey vultures' }[K];
+const shot = A.photos[1] || A.photos[0], credit = PHOTO_CREDITS.find(([f]) => f === shot);
+document.title = `Follow a real ${low(A.name)}, Wanderwild`;
+document.body.classList.add(A.set);
+
+$('#main').innerHTML = `
+<section class="buy">
+  <div class="look" id="look">
+    <div class="paint"><img id="view" src="${painting(K)}" alt="" style="object-position:${A.focus}">
+      <svg class="edge" viewBox="0 0 64 600" preserveAspectRatio="none" aria-hidden="true"><path d="M64 0H34c-24 64-32 118-6 196s28 132-2 206-14 128 12 198h26z"/></svg>${wave('ht', 'cream')}</div>
+    <img class="ring" id="ring" src="${bracelet(K)}" alt="">
+    <div class="thumbs" role="group" aria-label="Pictures"><button type="button" aria-pressed="true" aria-label="The bracelet"><img id="small" src="${bracelet(K)}" alt=""></button>${A.photos
+      .map((f, i) => `<button type="button" aria-pressed="false" data-photo="${photo(f)}" aria-label="Photo ${i + 1} of a ${low(A.full)}"><img src="${photo(f)}" alt=""></button>`).join('')}</div>
+  </div>
+  <form class="box" id="buy">
+    <h1>Follow a real ${low(A.name)}</h1>
+    <p class="what"><span>${A.product}</span><b>${money(PRICE)}</b></p>
+    <p class="hush">Surprise inside. You don’t choose your animal: scanning the card matches you with a real tracked ${low(A.full)}. It could be common, or legendary.</p>
+    <fieldset><legend>Colour: <span id="chosen">${A.colours[0][0]}</span></legend>
+      <div class="swatches">${A.colours.map(([c, hex], i) => `<label style="--c:${hex}"><input type="radio" name="colour" value="${c}" aria-label="${c}"${i ? '' : ' checked'}><span></span></label>`).join('')}</div></fieldset>
+    <div class="go"><span class="qty"><button type="button" id="less" aria-label="One fewer" disabled>${icon('minus')}</button><output id="many" aria-live="polite">1</output><button type="button" id="plus" aria-label="One more">${icon('plus')}</button></span>
+      <button class="btn">Add to cart</button></div>
+    <p class="ship">Shipping ${money(SHIPPING)}, free from ${money(FREE_FROM)}</p>
+    <ul class="gets"><li><span>${glyph(K)}</span>The bracelet, in the colour you pick</li><li><span>${icon('cards')}</span>A card with a QR code to scan</li><li><span>${icon('pin')}</span>One real ${low(A.name)} to follow in the app</li></ul>
+    ${faq([['Size and material', 'To be added once the final stock is chosen.'], ['Delivery', `Shipping is ${money(SHIPPING)}, and free when you spend ${money(FREE_FROM)} or more.`]])}
+  </form>
+</section>
+
+<section class="meet wrap">
+  <div><h2>Who will you meet?</h2><p class="lead">Each of these ${MANY} is real, and carried a tag that recorded its journey. Your card matches you with one.</p></div>
+  <div class="trio">${A.pack.map(tcard).join('')}</div>
+</section>
+
+${wave('goldDeep', 'coral', 'night2')}
+<section class="trek dark">
+  <div class="wrap"><h2>${A.title}</h2><p class="lead">${A.route}</p>
+    <div class="both">${trackMap(A.lead, ...(innerWidth < 760 ? [360, 380] : [860, 560]))}
+      <div><ol>${A.stops.map(([day, what, far], i) => `<li>${i === A.stops.length - 1 ? medal(K) : `<span class="n" aria-hidden="true">${i + 1}</span>`}<div><b>${what.replace(' — ', ', ')}</b><small>Day ${day.toLocaleString('en-GB')}${far ? `, ${km(far)} so far` : ''}</small></div></li>`).join('')}</ol>
+      <button type="button" class="btn alt" id="again">Play it again</button></div></div></div>
+</section>
+<div class="after" style="background:var(--night2)">${wave('night3', 'cream')}</div>
+
+<section class="facts wrap">
+  <figure><img src="${photo(shot)}"${crop(shot)} alt="${A.full}" loading="lazy">${credit ? `<figcaption>Photo: <a href="${credit[2]}">${credit[1]}</a></figcaption>` : ''}</figure>
+  <div><h2>Five things about ${MANY}</h2><dl>${A.facts.map(([t, body, from, url]) => `<dt>${t}</dt><dd>${body}<br><a href="${url}">${from}</a></dd>`).join('')}</dl></div>
+</section>
+
+${wave('ht')}
+<section class="state"><div class="wrap">
+  <h2>How ${MANY} are doing</h2>
+  <div><h3>On the Red List</h3><div class="scale" role="img" aria-label="${IUCN[A.iucn][0]}, on a scale from Extinct to Least Concern">${Object.entries(IUCN).map(([c, [, hex]]) => `<span class="${c === A.iucn ? 'on ' : ''}${/E[XW]|CR/.test(c) ? 'light' : ''}" style="--c:${hex}">${c}</span>`).join('')}</div>
+    <p class="ends"><span>Extinct</span><span>Least Concern</span></p><p class="now-is"><b>${IUCN[A.iucn][0]}.</b> That is how scientists at the IUCN rate the ${low(A.full)} today.</p></div>
+  <div class="harm"><h3>What puts them at risk</h3><ul>${A.threats.map((t) => `<li>${t}</li>`).join('')}</ul></div>
+  <p class="give">A share of every keepsake goes to the researchers and conservation groups whose tracking data you follow. <a href="index.html#helps"><b>See the studies</b></a></p>
+</div></section>
+<div class="after" style="background:var(--ht)">${wave('cream')}</div>
+
+<section class="ask wrap"><h2>Questions</h2><div>${faq(FAQ)}</div></section>
+<section class="others wrap"><h2>More animals to follow</h2><ul class="seven">${seven(K)}</ul></section>`;
+
+/* pictures and colours */
+const look = $('#look');
+function show(button) {
+  $$('.thumbs button').forEach((b) => b.setAttribute('aria-pressed', b === button));
+  const src = button.dataset.photo; look.classList.toggle('photo', !!src);
+  $('#view').src = src || painting(K);
+}
+$('.thumbs').onclick = (e) => { const b = e.target.closest('button'); if (b) show(b); };
+$('.swatches').onchange = (e) => { $('#chosen').textContent = e.target.value; $('#ring').src = $('#small').src = bracelet(K, e.target.value); show($('.thumbs button')); };
+/* quantity and cart */
+let many = 1;
+const count = (d) => { many = Math.min(10, Math.max(1, many + d)); $('#many').textContent = many; $('#less').disabled = many < 2; $('#plus').disabled = many > 9; };
+$('#less').onclick = () => count(-1); $('#plus').onclick = () => count(1);
+$('#buy').onsubmit = (e) => { e.preventDefault(); addToCart(K, $('.swatches :checked').value, many); };
+/* journey */
+const map = $('.trek .tmap');
+onSeen(map, () => play(map)); $('#again').onclick = () => play(map);
+</script>
+</body>
+</html>

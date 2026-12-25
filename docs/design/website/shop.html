@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bracelets, Wanderwild</title>
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="site.css">
+<style>
+.top-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px 40px; padding-block: 62px 32px; }
+.top-line .lead { margin-top: 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(284px, 1fr)); gap: 22px; padding-bottom: 90px; }
+.digital { display: flex; flex-direction: column; background: var(--night2); border-color: var(--night2); border-bottom-color: var(--night); color: var(--onDark); --focus: var(--gold); }
+.digital .shot { background: var(--night); display: grid; place-items: center; flex: 1; aspect-ratio: 1/.86; overflow: visible; }
+.digital .cardback { --w: 158px; transform: rotate(-6deg) translateY(14px); }
+.digital p { color: var(--onDark); }
+.digital .note { padding-top: 6px; font: 400 1rem/1.4 Nunito, sans-serif; color: var(--onDarkSoft); }
+.digital .btn { margin: 14px 18px 18px; min-height: 50px; }
+.code { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px 40px; padding: 30px 36px; border-radius: 28px; background: var(--tan); }
+.code h2 { font-size: 1.75rem; }
+.code p { margin-top: 6px; }
+@media (max-width: 760px) {
+  .top-line { padding-block: 40px 24px; }
+  .grid { grid-template-columns: 1fr; gap: 18px; padding-bottom: 60px; }
+  .code { padding: 24px 22px; }
+}
+</style>
+</head>
+<body>
+<main id="main" class="wrap">
+  <div class="top-line"><div><h1>Bracelets</h1><p class="lead">Every one comes with a card that matches you with a real animal.</p></div>
+    <div class="chips" id="sets" role="group" aria-label="Show a habitat"></div></div>
+  <div class="grid" id="grid"></div>
+  <section class="code"><div><h2>Already have a card?</h2><p>Enter its code and meet your animal.</p></div><a class="btn alt" href="code.html">Enter your code</a></section>
+</main>
+<script src="data.js"></script>
+<script src="map-data.js"></script>
+<script src="site.js"></script>
+<script>
+$('#sets').innerHTML = '<button type="button" data-s="">All</button>' + Object.entries(SETS).map(([s, [n, i]]) => `<button type="button" class="${s}" data-s="${s}">${icon(i)}${n}</button>`).join('');
+$('#grid').innerHTML = Object.keys(ANIMALS).map(tile).join('') + `<article class="tile digital" id="digital"><span class="shot">${cardBack()}</span>
+  <h3>Digital adoption</h3><p>${money(DIGITAL)}</p><p class="note">No bracelet and nothing to post. We email you a code, and it matches you with a surprise animal.</p><button type="button" class="btn" data-add="digital">Add to cart</button></article>`;
+function only(set) {
+  $$('#sets button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === set));
+  $$('#grid .tile[data-set]').forEach((t) => (t.hidden = !!set && t.dataset.set !== set));
+}
+$('#sets').onclick = (e) => { const b = e.target.closest('button'); if (b) { only(b.dataset.s); history.replaceState(null, '', b.dataset.s ? '#' + b.dataset.s : location.pathname); } };
+const fromHash = () => { const h = location.hash.slice(1); only(SETS[h] ? h : ''); if (h === 'digital') $('#digital').scrollIntoView({ block: 'center' }); };
+addEventListener('hashchange', fromHash); fromHash();
+</script>
+</body>
+</html>
