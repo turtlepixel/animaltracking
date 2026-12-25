@@ -1,4 +1,4 @@
-# Wanderwild — setting up on a new computer
+# Wanderling — setting up on a new computer
 
 Everything needed to get from a fresh `git clone` to a running app.
 
@@ -14,7 +14,7 @@ Everything needed to get from a fresh `git clone` to a running app.
 |---|---|
 | **Node.js 22.x** | Developed on v22.14.0 / npm 10.9. Node 24 works but a lint plugin prints a harmless deprecation warning. |
 | **Git** | — |
-| **A phone with the dev build** | The app uses native modules (Mapbox, camera), so **Expo Go will not work** — you need the custom dev build. If your phone already has "Wanderwild (dev)" installed, nothing to do. Otherwise see §6. |
+| **A phone with the dev build** | The app uses native modules (Mapbox, camera), so **Expo Go will not work** — you need the custom dev build. If your phone already has "Wanderling (dev)" installed, nothing to do. Otherwise see §6. |
 | **Supabase account access** | The project is hosted, not local. Project ref: `ylieimszldbvcqvggwoy`. |
 
 ```bash
@@ -86,7 +86,7 @@ npx supabase db query --linked "select count(*) from animals;"   # expect 32
 cd mobile
 npm start
 ```
-Then open the **Wanderwild dev build** on your phone (not Expo Go) and connect.
+Then open the **Wanderling dev build** on your phone (not Expo Go) and connect.
 
 ### If the phone can't connect to the dev server
 This bites whenever the network changes. Symptom: `failed to connect to /192.168.x.x (port 8081)`.

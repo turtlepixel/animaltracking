@@ -220,7 +220,7 @@ export default function ProductDetail() {
       {/* Sticky bottom bar — the total is display-only; checkout re-prices on the server. */}
       <View style={[styles.bar, { paddingBottom: insets.bottom + 12 }]}>
         {isDigital ? (
-          <Text style={styles.webNote}>Digital adoptions are available on wanderwild.com.</Text>
+          <Text style={styles.webNote}>Digital adoptions are available on meetwanderling.com.</Text>
         ) : (
           <>
             <View style={styles.barRow}>

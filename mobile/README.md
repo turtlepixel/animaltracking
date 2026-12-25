@@ -1,4 +1,4 @@
-# Wanderwild — mobile app (Expo / React Native)
+# Wanderling — mobile app (Expo / React Native)
 
 Cross-platform iOS + Android client: unlock a real tracked animal, follow its journey,
 and buy keepsakes **in-app** (physical goods, so no IAP commission — see
@@ -12,7 +12,7 @@ npm install
 cp .env.example .env      # fill EXPO_PUBLIC_SUPABASE_URL / _ANON_KEY from your Supabase project
 npm start
 ```
-Open the **Wanderwild dev build** on your phone — native Mapbox and camera mean
+Open the **Wanderling dev build** on your phone — native Mapbox and camera mean
 **Expo Go will not work**. Full new-machine setup: [`../SETUP.md`](../SETUP.md).
 
 The app signs each visitor in **anonymously** on first launch so `claim_animal()` works

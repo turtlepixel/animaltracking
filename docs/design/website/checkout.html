@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Checkout, Wanderwild</title>
+<title>Checkout, Wanderling</title>
 <link rel="icon" href="img/icon.png">
 <link rel="stylesheet" href="site.css">
 <style>
@@ -49,7 +49,7 @@ h1 { font-size: clamp(2.25rem, 4vw, 3.5rem); }
 const fromApp = new URLSearchParams(location.search).get('from') === 'app';
 const order = readCart().length || !fromApp ? readCart() : [{ k: 'turtle', c: 'Reef', q: 1 }]; // the app sends its own cart; this is an example
 const t = totals(order), first = order.find((l) => l.k !== 'digital');
-if (fromApp) $('header.top').insertAdjacentHTML('beforebegin', '<p class="from">Continuing from your Wanderwild app</p>');
+if (fromApp) $('header.top').insertAdjacentHTML('beforebegin', '<p class="from">Continuing from your Wanderling app</p>');
 const field = (id, label, more = '', half = '', error = '') => `<div class="${half}"><label for="${id}">${label}</label><input id="${id}" name="${id}" ${more} data-error="${error}" aria-describedby="${id}-e"><span class="err" id="${id}-e" role="alert"></span></div>`;
 
 if (!order.length) $('#main').innerHTML = `<div class="none"><img src="${bracelet('turtle')}" alt=""><h1>Your cart is empty</h1><p>Choose an animal and we’ll match you with a real one.</p><a class="btn" href="animals.html">Choose your animal</a></div>`;
@@ -81,7 +81,7 @@ if (form) {
     const wrong = $$('input', form).filter((i) => !test(i));
     if (wrong.length) return wrong[0].focus();
     const name = ($('#name')?.value || '').trim().split(' ')[0], email = $('#email').value.trim();
-    const steps = [t.posted ? 'Get the Wanderwild app while your parcel travels.' : 'Get the Wanderwild app.', t.posted ? 'Scan the card that comes with your bracelet.' : 'Type in the code from our email.', 'Meet your animal and follow its journey.'];
+    const steps = [t.posted ? 'Get the Wanderling app while your parcel travels.' : 'Get the Wanderling app.', t.posted ? 'Scan the card that comes with your bracelet.' : 'Type in the code from our email.', 'Meet your animal and follow its journey.'];
     $('#main').innerHTML = `<div class="thanks" tabindex="-1">${cardBack()}<h1></h1><p class="sent"></p>
       <ol>${steps.map((s, i) => `<li><span aria-hidden="true">${i + 1}</span>${s}</li>`).join('')}</ol>
       ${fromApp ? '<button type="button" class="btn" id="back">Back to the app</button><p id="note" role="status"></p>' : '<a class="btn" href="index.html">Back to the start</a>'}</div>`;

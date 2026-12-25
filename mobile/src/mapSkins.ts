@@ -47,8 +47,9 @@ export const MAP_SKINS: Record<MapSkinId, MapSkin> = {
     preview: colors.sandDim,
     basemap: { ...CLEAN, theme: 'default', lightPreset: 'day' },
   },
+  // The id keeps the app's old name because it is saved on phones.
   wanderwild: {
-    label: 'Wanderwild',
+    label: 'Wanderling',
     styleURL: STANDARD,
     projection: 'globe',
     premium: false,

@@ -30,7 +30,8 @@ export default function Pay() {
   }, [isMock, url]);
 
   function handleNavigation(request: ShouldStartLoadRequest): boolean {
-    if (request.url.startsWith('wanderwild://')) {
+    // The old wanderwild:// scheme still arrives until the payment functions are redeployed.
+    if (/^(wanderling|wanderwild):\/\//.test(request.url)) {
       if (request.url.includes('order/')) {
         const id = request.url.split('order/')[1]?.split(/[?#]/)[0] || orderId;
         router.replace(`/order/${id}?fresh=1`);

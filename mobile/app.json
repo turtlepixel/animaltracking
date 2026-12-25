@@ -1,18 +1,18 @@
 {
   "expo": {
-    "name": "Wanderwild",
+    "name": "Wanderling",
     "slug": "wanderwild",
     "version": "0.1.0",
-    "scheme": "wanderwild",
+    "scheme": "wanderling",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.wanderwild.app"
+      "bundleIdentifier": "com.wanderling.app"
     },
     "android": {
-      "package": "com.wanderwild.app",
+      "package": "com.wanderling.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FDF1E1"
@@ -28,7 +28,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Wanderwild uses the camera to scan the QR code on your keepsake."
+          "cameraPermission": "Wanderling uses the camera to scan the QR code on your keepsake."
         }
       ],
       [

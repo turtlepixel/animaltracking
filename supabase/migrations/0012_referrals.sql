@@ -42,7 +42,7 @@ alter table products add constraint products_unlock_chk
 insert into products (id, type, title, price_cents, currency, variants, description, images, conservation_cents, active, reward_only)
 values (
   'b0000004-0000-4000-8000-000000000004', 'bracelet', 'The VIP Bracelet', 0, 'EUR', '[]'::jsonb,
-  'A thank-you for inviting five friends to Wanderwild. It unlocks a surprise animal from any habitat.',
+  'A thank-you for inviting five friends to Wanderling. It unlocks a surprise animal from any habitat.',
   coalesce((select images from products where id = 'b0000001-0000-4000-8000-000000000001'), '[]'::jsonb),
   0, true, true
 )

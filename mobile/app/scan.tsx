@@ -24,7 +24,7 @@ export default function Scan() {
     if (locked.current) return;
     const code = extractCode(raw);
     if (!code) {
-      setError("That QR code isn't a Wanderwild card.");
+      setError("That QR code isn't a Wanderling card.");
       return;
     }
     locked.current = true;
@@ -55,7 +55,7 @@ export default function Scan() {
                 <View style={styles.noCamIcon}>
                   <Icon name="scan" size={30} color={colors.primary} />
                 </View>
-                <Text style={styles.noCamText}>{blocked ? 'Camera access is off for Wanderwild.' : 'Wanderwild needs your camera to scan the card.'}</Text>
+                <Text style={styles.noCamText}>{blocked ? 'Camera access is off for Wanderling.' : 'Wanderling needs your camera to scan the card.'}</Text>
                 <Button
                   size="sm"
                   label={blocked ? 'Open settings' : 'Allow camera'}

@@ -9,7 +9,7 @@ import path from 'node:path';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, 'assets', 'variants');
 mkdirSync(OUT, { recursive: true });
-const UA = 'WanderwildApp/1.0 (contact@wanderwild.example)';
+const UA = 'WanderlingApp/1.0 (contact@wanderling.example)';
 
 // slug -> photos needed (= animal count) + iNat taxon name.
 const SPECIES = [

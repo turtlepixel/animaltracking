@@ -1,8 +1,8 @@
-# Wanderwild — image & video prompts (Higgsfield)
+# Wanderling — image & video prompts (Higgsfield)
 
 The Higgsfield free trial only runs from **Claude chat (claude.ai) or Cowork with
 the Higgsfield connector on** — not from Claude Code. So: paste each batch below
-into Claude chat, download what you like, save it into **`Downloads/wanderwild/`**
+into Claude chat, download what you like, save it into **`Downloads/wanderling/`**
 with the exact filename given, then tell Claude Code "assets are in" and it
 cuts them out, sizes them, checks them and wires them into the app.
 
@@ -88,7 +88,7 @@ Composition (all 7, important): the animal is the clear hero, large, fully visib
 
 Save as: `turtle-banner`, `wolf-banner`, `tortoise-banner`, `elephant-banner`,
 `humpback-banner`, `osprey-banner`, `vulture-banner` (png, jpg or webp) into
-`Downloads/wanderwild/`. Claude Code then sizes and compresses them, checks the
+`Downloads/wanderling/`. Claude Code then sizes and compresses them, checks the
 crop in both card shapes, and loads them with
 `tools/photos/set-banners.mjs` (needs `supabase/.env`).
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Enter your code, Wanderwild</title>
+<title>Enter your code, Wanderling</title>
 <link rel="icon" href="img/icon.png">
 <link rel="stylesheet" href="site.css">
 <style>
@@ -44,7 +44,7 @@
 <script>
 $('#art').innerHTML = cardBack(icon('scan'));
 $('#edge').innerHTML = wave('coral', 'gold', 'cream');
-$('#faq').innerHTML = faq([['Where is my code?', 'It’s printed under the QR code on the card that came with your keepsake. Digital adoptions get theirs by email.'], ['Can I choose which animal I get?', 'You choose the kind of animal when you pick a bracelet. Which one you meet is a surprise.'], FAQ[3], ['My code doesn’t work', 'Check for mixed-up letters and numbers first. If it still won’t go, write to <a href="mailto:support@wanderwild.com">support@wanderwild.com</a>.']]);
+$('#faq').innerHTML = faq([['Where is my code?', 'It’s printed under the QR code on the card that came with your keepsake. Digital adoptions get theirs by email.'], ['Can I choose which animal I get?', 'You choose the kind of animal when you pick a bracelet. Which one you meet is a surprise.'], FAQ[3], ['My code doesn’t work', 'Check for mixed-up letters and numbers first. If it still won’t go, write to <a href="mailto:support@meetwanderling.com">support@meetwanderling.com</a>.']]);
 // Same grouping as the app (mobile/src/claimCode.ts): capitals, dashes after every four, 12 characters at most.
 const tidy = (raw) => (raw.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 12).match(/.{1,4}/g) || []).join('-');
 const box = $('#code');
@@ -54,7 +54,7 @@ $('#form').onsubmit = (e) => {
   const n = box.value.replace(/-/g, '').length;
   if (n < 8) { $('#err').textContent = n ? 'That code looks too short. Check the card and try again.' : 'Type the code from your card first.'; box.setAttribute('aria-invalid', true); return box.focus(); }
   $('#open').classList.add('ready'); $('#art .cardback').innerHTML = LOGO;
-  $('#say').innerHTML = `<h1 tabindex="-1">Your animal is ready</h1><p>Open the Wanderwild app to meet it. We’ll carry your code <b style="color:var(--onDark);white-space:nowrap">${box.value}</b> across for you.</p>
+  $('#say').innerHTML = `<h1 tabindex="-1">Your animal is ready</h1><p>Open the Wanderling app to meet it. We’ll carry your code <b style="color:var(--onDark);white-space:nowrap">${box.value}</b> across for you.</p>
     <div class="stores"><span class="btn alt" aria-disabled="true">App Store, coming soon</span><span class="btn alt" aria-disabled="true">Google Play, coming soon</span></div><p>This is a mockup, so any code works here.</p>`;
   $('#say h1').focus();
 };

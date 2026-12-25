@@ -1,4 +1,4 @@
-# In-App Checkout Plan (Wanderwild)
+# In-App Checkout Plan (Wanderling)
 
 Status: PLAN — not yet built. Assumptions locked with the user:
 **Stripe · worldwide · self-fulfill to start · digital-adoption stays web-only.**

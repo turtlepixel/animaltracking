@@ -257,7 +257,7 @@ export default function JourneyMap() {
 
   function onShare() {
     if (!animal) return;
-    Share.share({ message: `Follow ${animal.name}'s real journey on Wanderwild` }).catch(() => {});
+    Share.share({ message: `Follow ${animal.name}'s real journey on Wanderling` }).catch(() => {});
   }
 
   const start = n > 0 ? pts[0] : null;

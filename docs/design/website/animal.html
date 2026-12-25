@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wanderwild</title>
+<title>Wanderling</title>
 <link rel="icon" href="img/icon.png">
 <link rel="stylesheet" href="site.css">
 <style>
@@ -138,7 +138,7 @@ const asked = new URLSearchParams(location.search).get('a');
 const K = ANIMALS[asked] ? asked : 'turtle', A = ANIMALS[K], lead = PEOPLE[A.lead];
 const MANY = { turtle: 'sea turtles', whale: 'humpback whales', wolf: 'gray wolves', elephant: 'African elephants', tortoise: 'giant tortoises', osprey: 'ospreys', vulture: 'turkey vultures' }[K];
 const shot = A.photos[1] || A.photos[0], credit = PHOTO_CREDITS.find(([f]) => f === shot);
-document.title = `Follow a real ${low(A.name)}, Wanderwild`;
+document.title = `Follow a real ${low(A.name)}, Wanderling`;
 document.body.classList.add(A.set);
 
 $('#main').innerHTML = `

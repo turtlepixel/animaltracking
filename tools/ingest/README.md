@@ -1,6 +1,6 @@
 # Movebank ingest
 
-Turns a Movebank **Data Repository** DOI into Wanderwild SQL: a `data_sources`
+Turns a Movebank **Data Repository** DOI into Wanderling SQL: a `data_sources`
 row, one `animals` row per tracked individual, and their `journey_points` —
 with **real coordinates** pulled straight from the study CSV.
 

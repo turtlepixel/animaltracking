@@ -58,8 +58,8 @@ Deno.serve(async (req) => {
           orderid: order.id,
           amount: priced.total, // cents
           currency: priced.currency,
-          accepturl: `wanderwild://order/${order.id}`,
-          cancelurl: `wanderwild://shop`,
+          accepturl: `wanderling://order/${order.id}`,
+          cancelurl: `wanderling://shop`,
           callbackurl: `${fnBase}/payment-callback?provider=paysera`,
           test,
           p_email: order.email ?? '',

@@ -96,7 +96,7 @@ export default function Atlas() {
   function onShare() {
     const n = adoptions.length;
     Share.share({
-      message: n > 0 ? `I'm following ${n} real wild animal${n === 1 ? '' : 's'} on Wanderwild` : 'Follow real wild animals on Wanderwild',
+      message: n > 0 ? `I'm following ${n} real wild animal${n === 1 ? '' : 's'} on Wanderling` : 'Follow real wild animals on Wanderling',
     }).catch(() => {});
   }
 

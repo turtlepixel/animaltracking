@@ -2,7 +2,7 @@ import React from 'react';
 import Svg, { Circle, ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
 import { colors } from '@/theme';
 
-// The Wanderwild mark: sun, land or sky, and water inside a round emblem.
+// The Wanderling mark: sun, land or sky, and water inside a round emblem.
 // Two refined directions from the logo concepts; LOGO_VARIANT picks the one in use.
 //   sunrise — a rising sun with rays over waves (concept 5)
 //   peak    — a sun behind mountains, reflected in water (concept 4)

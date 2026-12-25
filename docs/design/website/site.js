@@ -202,7 +202,7 @@ const FAQ = [ // the app's own answers, from mobile/src/content/faq.ts
 document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Skip to content</a>
 <p class="bar">Free shipping from ${money(FREE_FROM)}</p>
 <header class="top"><div>
-  <a class="brand" href="index.html" aria-label="Wanderwild, home">${LOGO}<span>Wanderwild</span></a>
+  <a class="brand" href="index.html" aria-label="Wanderling, home">${LOGO}<span>Wanderling</span></a>
   <nav id="nav" aria-label="Main"><div class="menu"><button type="button" aria-expanded="false" aria-controls="drop">Choose your animal ${icon('down')}</button>
     <ul id="drop" hidden>${Object.keys(ANIMALS).map((k) => `<li><a href="${animalUrl(k)}">${medal(k)}${ANIMALS[k].name}</a></li>`).join('')}</ul></div>
     <a href="shop.html">Bracelets</a><a href="index.html#how">How it works</a><a href="index.html#helps">Who it helps</a><a href="code.html">Have a code?</a></nav>
@@ -210,13 +210,13 @@ document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Ski
   <button type="button" class="burger" aria-expanded="false" aria-controls="nav" aria-label="Menu">${icon('menu')}</button>
 </div></header>`);
 document.body.insertAdjacentHTML('beforeend', `<footer class="end"><div class="wrap">
-  <div class="about"><a class="brand" href="index.html" aria-label="Wanderwild, home">${LOGO}<span>Wanderwild</span></a>
+  <div class="about"><a class="brand" href="index.html" aria-label="Wanderling, home">${LOGO}<span>Wanderling</span></a>
     <ul><li><a href="animals.html">Choose your animal</a></li><li><a href="shop.html">Bracelets</a></li><li><a href="shop.html#digital">Digital adoption</a></li><li><a href="code.html">Have a code?</a></li></ul>
-    <ul><li><a href="index.html#how">How it works</a></li><li><a href="index.html#helps">Who it helps</a></li><li><a href="index.html#map">The map</a></li><li><a href="mailto:support@wanderwild.com">Contact</a></li></ul></div>
+    <ul><li><a href="index.html#how">How it works</a></li><li><a href="index.html#helps">Who it helps</a></li><li><a href="index.html#map">The map</a></li><li><a href="mailto:support@meetwanderling.com">Contact</a></li></ul></div>
   <form class="news" novalidate><h2>Hear when a new animal joins</h2><p>One short email each time. Nothing else.</p>
     <div class="field"><label for="news">Email</label><input id="news" type="email" autocomplete="email" placeholder="you@example.com" required><button class="btn alt">Sign up</button></div><p class="say" role="status"></p></form>
   <details class="fold credits"><summary>Photo credits${icon('down')}</summary><ul>${PHOTO_CREDITS.map(([f, by, url]) => `<li><a href="${url}">${f.replace(/-\d$/, '').replace(/^./, (c) => c.toUpperCase())}</a>: ${by}</li>`).join('')}</ul></details>
-  <p class="legal"><span>© 2026 Wanderwild</span><a href="https://wanderwild.com/terms">Terms</a><a href="https://wanderwild.com/privacy">Privacy</a><span>Design mockup: nothing here is for sale yet.</span></p>
+  <p class="legal"><span>© 2026 Wanderling</span><a href="https://meetwanderling.com/terms">Terms</a><a href="https://meetwanderling.com/privacy">Privacy</a><span>Design mockup: nothing here is for sale yet.</span></p>
 </div></footer>
 <dialog class="drawer" aria-labelledby="cart-h"><div class="head"><h2 id="cart-h">Your cart</h2><button type="button" class="x" aria-label="Close cart">${icon('close')}</button></div><div class="body"></div><div class="pay"></div></dialog>`);
 

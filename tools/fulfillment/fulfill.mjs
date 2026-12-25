@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Wanderwild self-fulfillment CLI.
+// Wanderling self-fulfillment CLI.
 //
 //   node fulfill.mjs list [--all]          paid orders (--all includes fulfilled)
 //   node fulfill.mjs cards <order-id>      write cards-<id>.html (print-ready QR cards)
@@ -18,7 +18,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ENV_PATH = path.resolve(HERE, '../../supabase/.env');
 // The QR encodes a URL; the app's extractCode() takes the code from /c/<CODE>,
 // so the link keeps working even after the web storefront domain changes.
-const CLAIM_BASE = process.env.WANDERWILD_CLAIM_BASE ?? 'https://wanderwild.example/c/';
+const CLAIM_BASE = process.env.WANDERLING_CLAIM_BASE ?? 'https://wanderling.example/c/';
 
 function loadEnv() {
   if (!existsSync(ENV_PATH)) {
@@ -140,11 +140,11 @@ async function cmdCards(prefix) {
       (c) => `
     <div class="card">
       <div class="card-inner">
-        <div class="brand">wanderwild</div>
+        <div class="brand">wanderling</div>
         <div class="headline">A wild animal is<br/>waiting to meet you</div>
         <img class="qr" src="${c.qr}" alt="QR"/>
         <div class="code">${c.code}</div>
-        <div class="hint">Scan with the Wanderwild app to reveal<br/>your animal and follow its real journey.</div>
+        <div class="hint">Scan with the Wanderling app to reveal<br/>your animal and follow its real journey.</div>
       </div>
     </div>`,
     )
@@ -152,7 +152,7 @@ async function cmdCards(prefix) {
 
   const html = `<!doctype html>
 <html><head><meta charset="utf-8"/>
-<title>Wanderwild cards — order ${order.id.slice(0, 8)}</title>
+<title>Wanderling cards — order ${order.id.slice(0, 8)}</title>
 <style>
   :root { --ink:#1d2b1f; --cream:#faf6ec; --green:#2e5d43; --sand:#c9a86a; }
   * { box-sizing: border-box; margin: 0; }

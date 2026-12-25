@@ -10,7 +10,7 @@ export function referralSlots(qualified: number, goal = REFERRAL_GOAL): boolean[
   return Array.from({ length: goal }, (_, i) => i < n);
 }
 
-/** A typed code or a wanderwild://invite/<code> link, normalised; null if it can't be a code. */
+/** A typed code or a wanderling://invite/<code> link, normalised; null if it can't be a code. */
 export function parseInviteCode(input: string): string | null {
   const raw = input.trim();
   const fromLink = raw.match(/invite\/([A-Za-z0-9-]+)/i)?.[1];
@@ -20,6 +20,6 @@ export function parseInviteCode(input: string): string | null {
 
 export function inviteMessage(code: string): string {
   return (
-    `Come follow real wild animals with me on Wanderwild! ` + `Get the app and enter my invite code ${code} (or open wanderwild://invite/${code}).`
+    `Come follow real wild animals with me on Wanderling! ` + `Get the app and enter my invite code ${code} (or open wanderling://invite/${code}).`
   );
 }

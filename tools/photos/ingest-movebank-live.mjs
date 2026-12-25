@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Movebank PUBLIC JSON API -> Wanderwild DB, for the RECENT (Belgian/Dutch
+// Movebank PUBLIC JSON API -> Wanderling DB, for the RECENT (Belgian/Dutch
 // LifeWatch-INBO) bird-tracking studies. Unlike tools/ingest/ingest-movebank.mjs
 // (which targets Movebank Data Repository DOIs and writes .sql files), this
 // script talks to the live `movebank.org/movebank/service/public/json` API and
@@ -63,7 +63,7 @@ function thin(points, maxPoints) {
 
 async function getJSON(url, attempt = 1) {
   try {
-    const r = await fetch(url, { headers: { 'User-Agent': 'WanderwildApp/1.0', Accept: 'application/json' } });
+    const r = await fetch(url, { headers: { 'User-Agent': 'WanderlingApp/1.0', Accept: 'application/json' } });
     if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
     return await r.json();
   } catch (e) {

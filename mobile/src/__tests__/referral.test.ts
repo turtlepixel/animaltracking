@@ -7,7 +7,7 @@ test('slots', () => {
 });
 test('parse', () => {
   expect(parseInviteCode(' ab12-cd34 ')).toBe('AB12CD34');
-  expect(parseInviteCode('wanderwild://invite/ab12cd34')).toBe('AB12CD34');
+  expect(parseInviteCode('wanderling://invite/ab12cd34')).toBe('AB12CD34');
   expect(parseInviteCode('abc')).toBeNull();
   expect(parseInviteCode('')).toBeNull();
 });

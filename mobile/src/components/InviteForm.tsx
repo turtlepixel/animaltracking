@@ -15,7 +15,7 @@ import type { ReferralStatus } from '@/types';
 
 /**
  * Invite friends: your own code to share (and the reward it earns) first, then
- * a box for a friend's code. A deep link (wanderwild://invite/<code>) opens
+ * a box for a friend's code. A deep link (wanderling://invite/<code>) opens
  * with the friend's code filled in, so that box leads instead.
  */
 export function InviteForm({ initialCode = '' }: { initialCode?: string }) {

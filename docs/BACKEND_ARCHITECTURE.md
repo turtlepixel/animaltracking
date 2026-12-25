@@ -1,8 +1,8 @@
-# Wanderwild — Backend & Architecture Plan
+# Wanderling — Backend & Architecture Plan
 
 _Status: draft for review. Derived directly from the v2 clickable prototype (17 screens)._
 
-This document designs the backend, data model, and supporting systems for Wanderwild:
+This document designs the backend, data model, and supporting systems for Wanderling:
 a mobile + web app where a physical keepsake (or digital adoption) carries a QR code that
 unlocks a **real, satellite-tracked wild animal**, revealed at random. Users follow the
 animal's recorded journey, collect it as a card, learn about the species, and fund conservation.
@@ -143,11 +143,11 @@ reveal-time be decoupled.
 **Chosen model (competitor-proven): the app sells nothing; everything is sold on the web.**
 Both Fahlo and aninu avoid the App Store digital-goods rule entirely by making the app a **free
 unlock + tracking client** and selling **all** products (physical *and* digital adoption) on their
-**website via Stripe**. Wanderwild does the same:
+**website via Stripe**. Wanderling does the same:
 - 100% of revenue, no 30% platform cut, no digital-goods review risk.
 - The app = free download → scan QR / claim code → reveal → follow journey → collect. No checkout in-app.
 - **RevenueCat is not needed** for this model (it's an IAP/subscription layer). Only revisit it if we
-  later add an **in-app subscription** ("Wanderwild+") or in-app digital impulse buys — then it becomes
+  later add an **in-app subscription** ("Wanderling+") or in-app digital impulse buys — then it becomes
   the cleanest way to manage IAP across iOS+Android. For MVP: Stripe on web only.
 
 ### 5.5 Certificates
@@ -198,14 +198,14 @@ raw table writes.
 ## 7. Licensing, legal & privacy constraints (do not skip)
 
 - **Dataset licenses are not uniform.** Movebank studies are individually **CC0**, **CC-BY**, or
-  **CC-BY-NC**. Because Wanderwild is **commercial**:
+  **CC-BY-NC**. Because Wanderling is **commercial**:
   - ✅ **CC0** — use freely, no attribution required (attribution still nice).
   - ✅ **CC-BY** — usable commercially **but you must display attribution** → that's why
     `data_sources.attribution_text` exists and must render in the animal/journey UI.
   - ❌ **CC-BY-NC** — **non-commercial only. Cannot be used.** Screen these out at ingestion.
   - Store the license per source and **block NC data by policy**.
 - **Public-domain data ≠ partnership/endorsement.** Using CC0/CC-BY tracks is legal without a deal,
-  but don't imply a researcher/org endorses Wanderwild. Partnership outreach is a separate track.
+  but don't imply a researcher/org endorses Wanderling. Partnership outreach is a separate track.
 - **GDPR (EU):** consent for marketing, data export/delete, minimal PII, EU data residency options.
 - **Children:** the audience skews young (plush, dedications). Consider GDPR-K / COPPA — avoid
   collecting kids' data; parent-managed accounts.

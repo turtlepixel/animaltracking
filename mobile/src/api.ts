@@ -24,14 +24,14 @@ const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 /** Calls an Edge Function. With no connection, fetch's own error ("Network request failed") is no help to a shopper. */
 function callServer(name: string, init: RequestInit): Promise<Response> {
   return fetch(`${SUPABASE_URL}/functions/v1/${name}`, init).catch(() => {
-    throw new Error("We couldn't reach Wanderwild. Check your connection and try again.");
+    throw new Error("We couldn't reach Wanderling. Check your connection and try again.");
   });
 }
 
 /** Normalize whatever a QR encodes (URL or raw) down to the bare code. */
 export function extractCode(raw: string): string {
   const trimmed = raw.trim();
-  // If it's a URL like wanderwild://claim?code=WNDR8K4T or https://.../c/WNDR8K4T
+  // If it's a URL like wanderling://claim?code=WNDR8K4T or https://.../c/WNDR8K4T
   const m = trimmed.match(/(?:code=|\/c\/)([A-Za-z0-9-]+)/);
   const candidate = m ? m[1] : trimmed;
   return candidate.replace(/[^A-Za-z0-9]/g, '').toUpperCase();

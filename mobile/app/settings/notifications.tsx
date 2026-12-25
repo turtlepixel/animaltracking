@@ -63,7 +63,7 @@ export default function NotificationSettings() {
           <Icon name="bell" size={20} color={habitat.savanna.ink} />
           <Text style={styles.noteText}>
             Turn on the animals you'd like to hear about. Your phone sends a heads-up when one reaches a milestone on its journey, at 5 pm and never
-            more than twice a week. Nothing is sent from our servers. If none arrive, allow notifications for Wanderwild in your phone's settings.
+            more than twice a week. Nothing is sent from our servers. If none arrive, allow notifications for Wanderling in your phone's settings.
           </Text>
         </View>
 

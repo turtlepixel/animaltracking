@@ -137,7 +137,7 @@ export default function Settings() {
           <Text style={styles.logoutText}>{signingOut ? 'Signing out…' : 'Sign out'}</Text>
         </Pressable>
 
-        {version ? <Text style={styles.version}>Wanderwild {version}</Text> : null}
+        {version ? <Text style={styles.version}>Wanderling {version}</Text> : null}
       </View>
     </ScrollView>
   );

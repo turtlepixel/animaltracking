@@ -1,4 +1,4 @@
-# Wanderwild — Supabase backend
+# Wanderling — Supabase backend
 
 Database schema, seed data, and core server-side functions. Full design lives in
 [`../docs/BACKEND_ARCHITECTURE.md`](../docs/BACKEND_ARCHITECTURE.md).
@@ -29,7 +29,7 @@ no stubbing needed there.
 Supabase-specific bits (`auth.users`, `auth.uid()`, `authenticated`/`anon` roles) must be
 stubbed on vanilla Postgres. This exact flow was used to verify the migrations:
 ```bash
-docker run -d --name ww_pg -e POSTGRES_PASSWORD=pw -e POSTGRES_DB=wanderwild postgis/postgis:16-3.4
+docker run -d --name ww_pg -e POSTGRES_PASSWORD=pw -e POSTGRES_DB=wanderling postgis/postgis:16-3.4
 # create schema auth + auth.users + auth.uid(); create role authenticated; create role anon;
 # then psql the two migrations + seed.sql with -v ON_ERROR_STOP=1
 ```

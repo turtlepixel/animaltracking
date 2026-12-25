@@ -1,9 +1,9 @@
 // Contact and legal links shown in the app.
 // ASSUMPTIONS — confirm these addresses before launch.
-export const SUPPORT_EMAIL = 'support@wanderwild.com';
-export const TERMS_URL = 'https://wanderwild.com/terms';
-export const PRIVACY_URL = 'https://wanderwild.com/privacy';
-export const ABOUT_URL = 'https://wanderwild.com/about';
+export const SUPPORT_EMAIL = 'support@meetwanderling.com';
+export const TERMS_URL = 'https://meetwanderling.com/terms';
+export const PRIVACY_URL = 'https://meetwanderling.com/privacy';
+export const ABOUT_URL = 'https://meetwanderling.com/about';
 
 /** App store listing for 'Rate us'. Hidden while null (not published yet). */
 export const STORE_URL: string | null = null;

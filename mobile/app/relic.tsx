@@ -79,7 +79,7 @@ export default function RelicCard() {
                   <Chip icon="check" tone={biome} label={p.earnedAt ? `Earned ${relicDate(p.earnedAt)}` : 'Earned'} style={{ alignSelf: 'center', marginTop: 4 }} />
                   <Button
                     label="Share relic"
-                    onPress={() => Share.share({ message: `I earned the ${p.rule.title} relic on Wanderwild` }).catch(() => {})}
+                    onPress={() => Share.share({ message: `I earned the ${p.rule.title} relic on Wanderling` }).catch(() => {})}
                     style={styles.cta}
                   />
                 </>

@@ -134,8 +134,8 @@ export default function CameraMode() {
           </View>
           <Text style={styles.askText}>
             {blocked
-              ? 'Camera access is off for Wanderwild.'
-              : `Bring ${entry.animal.name}'s card into your room. Wanderwild needs your camera for this.`}
+              ? 'Camera access is off for Wanderling.'
+              : `Bring ${entry.animal.name}'s card into your room. Wanderling needs your camera for this.`}
           </Text>
           <Button
             label={blocked ? 'Open settings' : 'Allow camera'}

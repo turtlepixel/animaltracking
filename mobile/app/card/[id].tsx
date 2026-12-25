@@ -111,7 +111,7 @@ export default function CardScreen() {
           <RoundButton
             icon="share"
             accessibilityLabel="Share this card"
-            onPress={() => Share.share({ message: `I'm following ${a?.name}, a real ${speciesName.toLowerCase()}, on Wanderwild.` }).catch(() => {})}
+            onPress={() => Share.share({ message: `I'm following ${a?.name}, a real ${speciesName.toLowerCase()}, on Wanderling.` }).catch(() => {})}
           />
         ) : (
           <View style={{ width: 46 }} />

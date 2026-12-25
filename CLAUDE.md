@@ -1,8 +1,13 @@
-# Wanderwild — working notes
+# Wanderling — working notes
 
 Buy a keepsake → scan its QR → unlock a **real tracked wild animal** → follow its
 journey. Expo app + Supabase. See `PROJECT_SPEC.md` for product scope,
 `SETUP.md` to get running, `docs/CHECKOUT_PLAN.md` for commerce design.
+
+Renamed from Wanderwild on 2026-12-25. The old name stays on purpose in the
+AsyncStorage keys (`wanderwild.*.v1`), the `wanderwild` map skin id (both saved on
+phones), the Expo `slug` (it must match the EAS project), applied migrations and
+dated design docs. The domain is planned as `meetwanderling.com`.
 
 Supabase project ref: **`ylieimszldbvcqvggwoy`** (hosted; there is no local DB).
 

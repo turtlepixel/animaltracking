@@ -29,7 +29,7 @@ Deno.serve((req) => {
     <h1>🧪 Mock payment</h1>
     <div class="sub">Dev only — simulates the Paysera checkout for order<br/>${orderId}</div>
     <button class="pay" onclick="pay()">Pay now</button>
-    <button class="cancel" onclick="location.href='wanderwild://shop'">Cancel</button>
+    <button class="cancel" onclick="location.href='wanderling://shop'">Cancel</button>
     <div id="msg"></div>
   </div>
   <script>
@@ -39,7 +39,7 @@ Deno.serve((req) => {
         const r = await fetch(${JSON.stringify(callback)});
         const j = await r.json();
         document.getElementById('msg').textContent = j.ok ? 'Paid! Returning to app…' : 'Failed';
-        if(j.ok) setTimeout(()=>location.href='wanderwild://order/${orderId}', 800);
+        if(j.ok) setTimeout(()=>location.href='wanderling://order/${orderId}', 800);
       }catch(e){ document.getElementById('msg').textContent = 'Error: '+e; }
     }
   </script>

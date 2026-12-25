@@ -57,13 +57,13 @@ function Welcome() {
         <WelcomeBackdrop />
         <View style={[styles.brand, { top: insets.top + 14 }]}>
           <LogoMark size={28} />
-          <Text style={styles.brandText}>Wanderwild</Text>
+          <Text style={styles.brandText}>Wanderling</Text>
         </View>
       </View>
 
       <View style={[styles.panel, { paddingBottom: insets.bottom + 20 }]}>
         <Text style={styles.h1}>Follow a real wild animal</Text>
-        <Text style={styles.sub}>Every Wanderwild keepsake unlocks a living, satellite-tracked animal. Watch its journey and collect its card.</Text>
+        <Text style={styles.sub}>Every Wanderling keepsake unlocks a living, satellite-tracked animal. Watch its journey and collect its card.</Text>
         <View style={styles.reasons}>
           {REASONS.map((r) => (
             <View key={r.text} style={[styles.reason, { backgroundColor: r.tint }]}>

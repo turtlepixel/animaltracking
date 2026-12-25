@@ -1,5 +1,5 @@
 {
-  "name": "wanderwild-fulfillment",
+  "name": "wanderling-fulfillment",
   "private": true,
   "type": "module",
   "description": "Self-fulfillment CLI: list paid orders, print QR cards, mark shipped.",
