@@ -123,7 +123,7 @@ export default function Atlas() {
             return glyphKeyFor(s?.common_name ?? '', p.category);
           }}
           onSelect={(id) => {
-            // Hand the fly-in position over so tracking opens where the globe zoomed to.
+            // Hand the position over so tracking opens on the side of the globe this one turned to.
             const p = visiblePoints.find((x) => x.animal_id === id);
             router.push(p?.lat != null && p?.lng != null ? `/journey/${id}?lat=${p.lat}&lng=${p.lng}` : `/journey/${id}`);
           }}

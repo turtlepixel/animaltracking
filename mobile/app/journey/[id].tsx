@@ -29,6 +29,7 @@ import { effectiveSkin, journeyBasemap, MAP_SKINS } from '@/mapSkins';
 import { usePrefs } from '@/prefs';
 import { useImpactProgress } from '@/useImpactProgress';
 import { Button } from '@/components/Button';
+import { OVERVIEW_ZOOM, overviewCenter } from '@/components/Globe';
 import { Icon } from '@/components/Icon';
 import { MapPin } from '@/components/MapPin';
 import { RoundButton } from '@/components/RoundButton';
@@ -44,8 +45,8 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export default function JourneyMap() {
   const { id, lat, lng } = useLocalSearchParams<{ id: string; lat?: string; lng?: string }>();
-  // Opened from the globe fly-in: start at the same zoomed-in spot, then fit the track.
-  const startAt = lat && lng && Number.isFinite(+lat) && Number.isFinite(+lng) ? ([+lng, +lat] as [number, number]) : null;
+  // Opened from the Atlas: start on the side of the globe it had turned to.
+  const startAt = lat && lng && Number.isFinite(+lat) && Number.isFinite(+lng) ? { lng: +lng, lat: +lat } : { lng: -40, lat: 20 };
   const animalId = String(id);
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -61,6 +62,7 @@ export default function JourneyMap() {
   const [playing, setPlaying] = useState(false);
   const [mapReady, setMapReady] = useState(false);
   const [tilted, setTilted] = useState(false);
+  const [zoomedIn, setZoomedIn] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const camera = useRef<Camera>(null);
@@ -188,20 +190,37 @@ export default function JourneyMap() {
     };
   }, [pts, n]);
 
-  // Fit the camera to this animal's track once BOTH the map and the track are
-  // ready. defaultSettings only applies at mount (before the track loads), so we
-  // fit imperatively here — otherwise every animal opens on the default world view.
-  // The bottom padding keeps the track clear of the collapsed sheet.
+  // The whole globe, turned to the animal and centred between the header and the
+  // collapsed sheet. A young journey is only a few km wide: fitted to the screen
+  // it would show a flat patch of land, so the path is zoomed to when you play it.
+  const globeView = (p: { lng: number; lat: number }) => ({
+    centerCoordinate: overviewCenter(p),
+    zoomLevel: OVERVIEW_ZOOM,
+    padding: { paddingTop: insets.top + 60, paddingBottom: height * 0.3 + 30, paddingLeft: 0, paddingRight: 0 },
+  });
+
+  // defaultSettings only applies at mount (before the track loads), so turn to
+  // the animal here, once BOTH the map and the track are ready.
   useEffect(() => {
-    if (!mapReady || !bounds) return;
+    if (!mapReady || n === 0) return;
+    camera.current?.setCamera({ ...globeView(pts[n - 1]), animationDuration: 700 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapReady, pts]);
+
+  /** Zoom to the path. The bottom padding keeps it clear of the collapsed sheet. */
+  function showPath() {
+    if (!bounds) return;
     // Day 1 of a replay is a single spot: centre on it instead of fitting a box.
     if (bounds.ne[0] === bounds.sw[0] && bounds.ne[1] === bounds.sw[1]) {
       camera.current?.setCamera({ centerCoordinate: bounds.ne, zoomLevel: 5, animationDuration: 700 });
       return;
     }
-    camera.current?.fitBounds(bounds.ne, bounds.sw, [insets.top + 90, 70, height * 0.3 + 30, 70], 700);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mapReady, bounds]);
+    camera.current?.setCamera({
+      bounds,
+      padding: { paddingTop: insets.top + 90, paddingBottom: height * 0.3 + 90, paddingLeft: 70, paddingRight: 70 },
+      animationDuration: 700,
+    });
+  }
 
   // Play loop
   useEffect(() => {
@@ -223,14 +242,23 @@ export default function JourneyMap() {
   }, [playing]);
 
   function togglePlay() {
-    setProgress((p) => (p >= 1 ? 0 : p)); // restart if at end
+    // From the end: start again, close enough to watch it move.
+    if (progress >= 1) {
+      setProgress(0);
+      showPath();
+    }
     setPlaying((v) => !v);
   }
 
   function toggle3D() {
     const next = !tilted;
     setTilted(next);
-    camera.current?.setCamera({ pitch: next ? 62 : 0, animationDuration: 700 });
+    const tilt = () => camera.current?.setCamera({ pitch: next ? 62 : 0, animationDuration: 700 });
+    if (zoomedIn || !next) return tilt();
+    // Tilting the whole globe would drop the animal behind the horizon, so go to
+    // the path first. Fitting it already tilted would crop the animal.
+    showPath();
+    setTimeout(tilt, 750);
   }
 
   /** Select a stop (from its pin or its timeline row) and fly the map to it. */
@@ -269,6 +297,7 @@ export default function JourneyMap() {
       <MapView
         style={StyleSheet.absoluteFill}
         styleURL={skin.styleURL}
+        projection={skin.projection}
         scaleBarEnabled={false}
         compassEnabled={false}
         rotateEnabled
@@ -276,9 +305,10 @@ export default function JourneyMap() {
         logoPosition={{ top: insets.top + (replay ? 196 : 58), left: 18 }}
         attributionPosition={{ top: insets.top + (replay ? 196 : 58), left: 98 }}
         onDidFinishLoadingMap={() => setMapReady(true)}
+        onCameraChanged={(s) => setZoomedIn(s.properties.zoom > OVERVIEW_ZOOM + 0.4)}
         onPress={() => setSelected(null)}
       >
-        <Camera ref={camera} defaultSettings={startAt ? { centerCoordinate: startAt, zoomLevel: 4.6 } : undefined} />
+        <Camera ref={camera} defaultSettings={globeView(startAt)} />
         <StyleImport id="basemap" existing config={journeyBasemap(skin)} />
 
         {/* Real terrain relief — the ground rises under the animal when tilted. */}
@@ -300,7 +330,8 @@ export default function JourneyMap() {
           <LineLayer id="track-done-line" style={{ lineColor: colors.primary, lineWidth: 3, lineCap: 'round', lineJoin: 'round' }} />
         </ShapeSource>
 
-        {start ? (
+        {/* On the whole globe the start and the stops would pile up under the animal. */}
+        {start && zoomedIn ? (
           <MarkerView coordinate={[start.lng, start.lat]} anchor={{ x: 0.5, y: 0.5 }}>
             <View style={styles.startTag}>
               <View style={styles.startDot} />
@@ -310,7 +341,7 @@ export default function JourneyMap() {
         ) : null}
 
         {stops.map((stop) =>
-          stop.lng != null && stop.lat != null ? (
+          zoomedIn && stop.lng != null && stop.lat != null ? (
             <MarkerView key={stop.n} coordinate={[stop.lng, stop.lat]} anchor={{ x: 0.5, y: 1 }} allowOverlap>
               <Pressable onPress={() => focusStop(stop)} hitSlop={10} accessibilityLabel={`Stop ${stop.n}: ${stop.title}`}>
                 <MapPin n={stop.n} selected={selected === stop.n} />
@@ -357,7 +388,7 @@ export default function JourneyMap() {
         )}
       </View>
 
-      {n > 0 ? (
+      {n > 0 && mapReady ? (
         <View style={[styles.mapControls, { top: insets.top + 64 }]} pointerEvents="box-none">
           <RoundButton
             icon={playing ? 'pause' : 'play'}

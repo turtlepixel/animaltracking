@@ -42,7 +42,8 @@ Supabase project ref: **`ylieimszldbvcqvggwoy`** (hosted; there is no local DB).
   `src/components/card/`); `app/set/[id].tsx` is one habitat; `app/card/[id].tsx` flips to the
   documentary back, whose details open in a `Drawer`.
   The welcome screen is first-run only (`src/onboarding.ts`). Tracking screen =
-  `app/journey/[id].tsx` with a bottom sheet (Updates / About); `/animal/:id` and
+  `app/journey/[id].tsx`, which opens on the whole globe turned to the animal (playing the journey or
+  tapping a stop zooms to the path) with a bottom sheet (Updates / About); `/animal/:id` and
   `/my-animals` just redirect. "Your impact" (`app/impact.tsx`:
   partners you support, your species' status; no money figures until a donation
   ledger exists) opens from Ranger's kit. Each habitat's relics are on `app/biome/[id].tsx`.

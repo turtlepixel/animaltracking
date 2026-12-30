@@ -18,11 +18,11 @@ const COLOR: Record<string, string> = { sea: '#39D5C8', land: '#F2C14E', air: '#
 const SPIN_MAX_ZOOM = 2.6;
 
 // The whole globe, with a little sky around it on a phone-width screen.
-const OVERVIEW_ZOOM = 1;
+export const OVERVIEW_ZOOM = 1;
 /** Facing this animal, but near the equator: Mapbox draws the globe bigger the closer to a pole you look. */
-const overviewCenter = (p: GlobePoint): [number, number] => [p.lng!, Math.max(-25, Math.min(25, p.lat!))];
+export const overviewCenter = (p: Pick<GlobePoint, 'lng' | 'lat'>): [number, number] => [p.lng!, Math.max(-25, Math.min(25, p.lat!))];
 
-// How long the fly-in to a tapped animal takes before tracking opens.
+// How long the globe takes to turn to a tapped animal before tracking opens.
 const FLY_MS = 1300;
 
 export type GlobeProjection = 'globe' | 'mercator';
@@ -31,9 +31,8 @@ export type GlobeProjection = 'globe' | 'mercator';
  * Native Mapbox globe (no WebView). 3D globe projection with satellite tiles,
  * a photo-avatar marker per unlocked animal at its last-known position, and a
  * great-circle arc back to where it was tagged.
- * Tapping a marker flies the camera in to the animal with a "Loading…" pill,
- * then calls `onSelect` so the tracking screen opens already zoomed in; the
- * globe quietly zooms back out behind it for when you return.
+ * Tapping a marker turns the globe to the animal with a "Loading…" pill, then
+ * calls `onSelect`: the tracking screen opens on the same view of the globe.
  *
  * `styleURL` / `projection` switch the visual view; `spin` auto-rotates the
  * globe (pausing while the user is interacting).
@@ -74,14 +73,10 @@ export function Globe({
     if (flying || !p) return;
     setFlying(id);
     haptic('light');
-    moveCamera({ centerCoordinate: [p.lng!, p.lat!], zoomLevel: 4.6, animationDuration: FLY_MS, animationMode: 'flyTo' });
+    moveCamera({ centerCoordinate: overviewCenter(p), zoomLevel: OVERVIEW_ZOOM, animationDuration: FLY_MS, animationMode: 'flyTo' });
     setTimeout(() => {
       onSelect?.(id);
-      // Behind the tracking screen, settle back to the whole-globe view.
-      setTimeout(() => {
-        setFlying(null);
-        moveCamera({ centerCoordinate: overviewCenter(p), zoomLevel: OVERVIEW_ZOOM, animationDuration: 0 });
-      }, 700);
+      setFlying(null);
     }, FLY_MS + 150);
   }
 
