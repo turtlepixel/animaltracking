@@ -23,7 +23,8 @@ Supabase project ref: **`ylieimszldbvcqvggwoy`** (hosted; there is no local DB).
 - Other tests: `node --experimental-strip-types --test supabase/functions/_shared/shipping.test.ts supabase/functions/_shared/lines.test.ts`
   (shipping + colour rules) and `cd tools/content && node --test` (story + store CSV).
 - SQL against the hosted DB: `npx supabase db query --linked "<sql>"`.
-  Multi-line SQL can fail — keep it on one line.
+  Multi-line SQL can fail — keep it on one line. Apply a migration with `-f <file>`, never
+  `supabase db push`: the live DB has no migration history, so push would replay all of them.
 - Admin/content scripts in `tools/` read the service key from gitignored
   `supabase/.env`. They write to the **live** database — there's no staging.
 
@@ -115,6 +116,9 @@ Supabase project ref: **`ylieimszldbvcqvggwoy`** (hosted; there is no local DB).
 - **Keyboard on Android:** Expo SDK 54 edge-to-edge breaks `KeyboardAvoidingView`.
   `mobile/app/checkout.tsx` pads by live keyboard height and scrolls the focused
   field into view — copy that pattern for new forms.
+- **PostGIS sits in `public`**, so Supabase flags `spatial_ref_sys` (no RLS). We don't own that table: only
+  Supabase Support can move the extension to `extensions` (run `0018` first). Never `drop extension postgis`:
+  it deletes every animal's position and track. New functions using `st_*` need `search_path = public, extensions`.
 - **Edge Function HTML:** the `*.supabase.co` functions domain forces `text/plain` on
   HTML responses, so a page loaded by URL in a WebView renders as source. `mobile/app/pay.tsx`
   fetches the mock page and loads it inline instead.
